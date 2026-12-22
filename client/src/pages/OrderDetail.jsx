@@ -289,6 +289,10 @@ export default function OrderDetail() {
     setPaying(true);
     try {
       const { data } = await api.post('/payments/checkout', { orderId: order.id });
+      if (data.already_paid) {
+        navigate(`/payment/success?order_id=${order.id}`);
+        return;
+      }
       if (data.checkout_url) {
         window.location.href = data.checkout_url;
         return;
@@ -303,7 +307,10 @@ export default function OrderDetail() {
 
   const canCancel = order && ['pending', 'confirmed', 'processing', 'ready_for_pickup'].includes(order.status);
   const canReschedule = isBuyer && order && ['pending', 'confirmed', 'processing'].includes(order.status);
-  const canUpdateStatus = isSeller && order && getNextStatus(order.status);
+  // An online order only moves forward once the buyer has paid (the server enforces this too)
+  const awaitingPayment = order && order.payment_method?.startsWith('paymongo_')
+    && ['pending', 'failed'].includes(order.payment_status);
+  const canUpdateStatus = isSeller && order && !awaitingPayment && getNextStatus(order.status);
   const canRequestRefund = isBuyer && order && order.buyer_id && order.status === 'completed' && order.payment_status === 'paid' && order.refund_status !== 'requested' && order.refund_status !== 'refunded';
   const canRefundBusiness = isSeller && order && order.status === 'completed' && order.refund_status !== 'refunded';
   const reviewEnabled = isBuyer && order && order.status === 'completed' && !!order.buyer_id && !!order.business;
@@ -652,6 +659,11 @@ export default function OrderDetail() {
                   <CardTitle>Actions</CardTitle>
                 </CardHeader>
                 <div className="space-y-3">
+                  {isSeller && awaitingPayment && getNextStatus(order.status) && (
+                    <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                      Waiting for the buyer to pay online. You can continue once the payment arrives.
+                    </p>
+                  )}
                   {canUpdateStatus && (
                     <Button
                       className="w-full"

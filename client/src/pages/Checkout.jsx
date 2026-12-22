@@ -134,6 +134,11 @@ export default function Checkout() {
           return;
         }
 
+        if (paymentData.already_paid) {
+          navigate(`/payment/success?order_id=${firstOrder.id}`);
+          return;
+        }
+
         if (paymentData.checkout_url) {
           window.location.href = paymentData.checkout_url;
           return;

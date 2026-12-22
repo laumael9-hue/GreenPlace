@@ -387,6 +387,12 @@ function ListingFormModal({ open, onClose, categories, listing, onSubmit, submit
         {error && (
           <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">{error}</div>
         )}
+        {listing?.status === 'active' && (
+          <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            This listing is live. Changing its title, description, category, condition or material sends it back
+            for admin approval. Price and stock changes stay live.
+          </p>
+        )}
         <Input
           label="Title"
           value={form.title}
@@ -567,6 +573,12 @@ function ImageManagementModal({ open, onClose, listing, onUpdate }) {
             Upload Image
           </label>
         </div>
+
+        {listing?.status === 'active' && (
+          <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            This listing is live. Adding a photo sends it back for admin approval.
+          </p>
+        )}
 
         {images.length === 0 ? (
           <div className="text-center py-8 text-gray-400">

@@ -1,9 +1,11 @@
 const { supabaseAdmin } = require('../config/supabase');
 const paymongoService = require('../services/paymongo');
-const { checkPendingPaymentStatus } = require('./paymentController');
+const { checkPendingPaymentStatus, settleIfPaid } = require('../services/orderPayments');
 const { createNotification, getOrderImage, notifyBusinessNewOrder } = require('../services/notifications');
-const { reserveListingStock, releaseListingStock, releaseOrderStock } = require('../services/stock');
-const { cancelSupersededOnlineOrders, expireStaleOnlineOrders } = require('../services/unpaidOrders');
+const { reserveCheckoutStock, releaseCheckoutStock, releaseOrderStock } = require('../services/stock');
+const {
+  ONLINE_METHODS, holdExpiry, cancelUnpaidOnlineOrder, findUnpaidOnlineOrders, heldByOrders, startStaleOrderSweep,
+} = require('../services/unpaidOrders');
 const crypto = require('crypto');
 
 // ============================================================
@@ -44,16 +46,7 @@ const checkout = async (req, res) => {
       return res.status(400).json({ error: 'Invalid pickup time. Must be "morning" or "afternoon"' });
     }
 
-    // Free stock held by abandoned online orders, then replace this buyer's earlier unpaid
-    // order for the same items (e.g. after a declined GCash payment) so it does not linger
-    // as a duplicate in My Orders. Both run before stock is checked below.
-    await expireStaleOnlineOrders();
-    const { data: cartListingRows } = await supabaseAdmin
-      .from('cart_items')
-      .select('listing_id')
-      .eq('user_id', userId)
-      .in('id', cartItemIds);
-    await cancelSupersededOnlineOrders(userId, (cartListingRows || []).map((r) => r.listing_id));
+    startStaleOrderSweep();
 
     // Fetch cart items with listing details
     const { data: cartItems, error: cartError } = await supabaseAdmin
@@ -76,9 +69,34 @@ const checkout = async (req, res) => {
       return res.status(404).json({ error: 'Cart items not found' });
     }
 
-    // Validate all items are available
+    // This buyer's earlier unpaid online orders for the same items (e.g. after a declined GCash
+    // payment) are replaced by this one, so they do not pile up as duplicates in My Orders.
+    // They are only cancelled at the very end: a checkout that fails leaves them as they were.
+    const listingIds = cartItems.map((item) => item.listing?.id).filter(Boolean);
+    const earlierOrders = (await findUnpaidOnlineOrders(userId))
+      .filter((order) => order.items.some((item) => listingIds.includes(item.listing_id)));
+
+    const replacedOrders = [];
+    for (const order of earlierOrders) {
+      try {
+        const paid = await Promise.all(order.payments.map((payment) => settleIfPaid(payment, order.id)));
+        if (paid.includes(true)) {
+          return res.status(409).json({
+            error: `Your earlier order ${order.order_number} for these items has already been paid. You can find it in My Orders.`,
+          });
+        }
+        replacedOrders.push(order);
+      } catch (err) {
+        // PayMongo cannot say whether it was paid: leave that order alone and carry on.
+        console.error('Could not check earlier order:', order.id, err?.response?.data || err.message);
+      }
+    }
+
+    // Validate all items are available. Stock held by the orders being replaced counts too.
+    const ownHeld = heldByOrders(replacedOrders);
     const unavailableItems = cartItems.filter(item =>
-      !item.listing || item.listing.status !== 'active' || item.quantity > item.listing.quantity_available
+      !item.listing || item.listing.status !== 'active'
+      || item.quantity > item.listing.quantity_available + (ownHeld.get(item.listing.id)?.quantity || 0)
     );
 
     if (unavailableItems.length > 0) {
@@ -101,17 +119,12 @@ const checkout = async (req, res) => {
     // Every order holds its stock from the moment it is placed (cash and online alike), so the
     // last unit can never be sold twice. Online orders give it back if payment fails or is not
     // finished within the hold window (see services/unpaidOrders.js). Undo on any failure here.
-    const reserved = [];
-    const releaseReserved = async () => {
-      for (const r of reserved.splice(0)) await releaseListingStock(r.listingId, r.quantity);
-    };
-    for (const item of cartItems) {
-      const ok = await reserveListingStock(item.listing.id, item.quantity);
-      if (!ok) {
-        await releaseReserved();
-        return res.status(400).json({ error: `Some items are no longer available: ${item.listing.title}` });
-      }
-      reserved.push({ listingId: item.listing.id, quantity: item.quantity });
+    const reserved = cartItems.map((item) => ({ listingId: item.listing.id, quantity: item.quantity }));
+    const releaseReserved = () => releaseCheckoutStock(reserved.splice(0));
+    const shortListingId = await reserveCheckoutStock(reserved, replacedOrders.map((order) => order.id));
+    if (shortListingId) {
+      const title = cartItems.find((item) => item.listing.id === shortListingId)?.listing.title;
+      return res.status(400).json({ error: `Some items are no longer available: ${title}` });
     }
 
     const createdOrders = [];
@@ -167,6 +180,7 @@ const checkout = async (req, res) => {
           payment_method: paymentMethod,
           payment_status: 'pending',
           stock_reserved: true,
+          stock_hold_expires_at: holdExpiry(),
           pickup_address: pickupAddress,
           pickup_latitude: pickupLatitude,
           pickup_longitude: pickupLongitude,
@@ -238,6 +252,19 @@ const checkout = async (req, res) => {
       for (const item of items) {
         const idx = reserved.findIndex((r) => r.listingId === item.listing.id);
         if (idx !== -1) reserved.splice(idx, 1);
+      }
+    }
+
+    // The new order exists: now retire the ones it replaces.
+    for (const order of replacedOrders) {
+      const leftOut = order.items.filter((item) => !listingIds.includes(item.listing_id)).map((item) => item.title);
+      try {
+        await cancelUnpaidOnlineOrder(order.id, 'Replaced by a new checkout', {
+          notify: leftOut.length === 0 ? null : (number) =>
+            `Order ${number} was replaced by your new checkout. It also had: ${leftOut.join(', ')}. Order those again if you still want them.`,
+        });
+      } catch (err) {
+        console.error('Could not cancel replaced order:', order.id, err?.response?.data || err.message);
       }
     }
 
@@ -324,16 +351,11 @@ const createWalkInOrder = async (req, res) => {
     }
 
     // Reserve stock atomically before the order exists; undo if anything below fails.
-    const reservedItems = [];
-    const releaseReserved = async () => {
-      for (const r of reservedItems.splice(0)) await releaseListingStock(r.listingId, r.quantity);
-    };
-    for (const i of items) {
-      if (!(await reserveListingStock(i.listingId, i.quantity))) {
-        await releaseReserved();
-        return res.status(400).json({ error: `Some items are unavailable: ${listingsMap[i.listingId].title}` });
-      }
-      reservedItems.push({ listingId: i.listingId, quantity: i.quantity });
+    const reservedItems = items.map((i) => ({ listingId: i.listingId, quantity: i.quantity }));
+    const releaseReserved = () => releaseCheckoutStock(reservedItems.splice(0));
+    const shortListingId = await reserveCheckoutStock(reservedItems);
+    if (shortListingId) {
+      return res.status(400).json({ error: `Some items are unavailable: ${listingsMap[shortListingId]?.title || 'Unknown'}` });
     }
 
     // Build order items
@@ -702,7 +724,7 @@ const updateOrderStatus = async (req, res) => {
     // Fetch order
     const { data: order, error: fetchError } = await supabaseAdmin
       .from('orders')
-      .select('id, order_number, business_id, status, buyer_id, payment_method')
+      .select('id, order_number, business_id, status, buyer_id, payment_method, payment_status')
       .eq('id', id)
       .single();
 
@@ -723,6 +745,25 @@ const updateOrderStatus = async (req, res) => {
       }
     } else if (userRole !== 'admin') {
       return res.status(403).json({ error: 'Insufficient permissions' });
+    }
+
+    // An online order only moves forward once it is paid. Otherwise it would keep its stock with
+    // no time limit and could be handed over without payment. Ask PayMongo before refusing.
+    if (ONLINE_METHODS.includes(order.payment_method) && ['pending', 'failed'].includes(order.payment_status)) {
+      const { data: payment } = await supabaseAdmin
+        .from('payments')
+        .select('id, paymongo_payment_id, status')
+        .eq('order_id', id)
+        .maybeSingle();
+      const check = await checkPendingPaymentStatus(payment, id);
+      if (check.payment_status !== 'paid') {
+        return res.status(400).json({ error: 'The buyer has not paid for this online order yet. You can continue once the payment arrives.' });
+      }
+      if (check.order_status === status) {
+        const { data: paidOrder } = await supabaseAdmin.from('orders').select().eq('id', id).single();
+        return res.json({ message: `Order status updated to "${status}"`, order: paidOrder });
+      }
+      order.status = check.order_status || order.status;
     }
 
     // Validate status transitions

@@ -1,122 +1,51 @@
 const { supabaseAdmin } = require('../config/supabase');
 
-// Listing stock changes use optimistic compare-and-swap: the UPDATE only matches while
-// quantity_available still equals the value we read, so concurrent buyers cannot both
-// consume the same unit (or double-restore on racing cancels/refunds).
-const MAX_ATTEMPTS = 5;
+// All stock changes run inside Postgres functions (migration 034), so each one either
+// happens completely or not at all, and two requests can never take or return the same
+// unit twice. `orders.stock_reserved` says whether an order currently holds its items.
 
-// Take `quantity` units. Returns false when the listing is inactive or short on stock.
-// `force` is for money already received (paid PayMongo orders): never refuse, clamp at 0.
-const reserveListingStock = async (listingId, quantity, { force = false } = {}) => {
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const { data: current } = await supabaseAdmin
-      .from('listings')
-      .select('quantity_available, sold_count, status')
-      .eq('id', listingId)
-      .single();
-
-    if (!current) return false;
-    if (!force && (current.status !== 'active' || current.quantity_available < quantity)) return false;
-
-    const { data: updated } = await supabaseAdmin
-      .from('listings')
-      .update({
-        quantity_available: Math.max(0, current.quantity_available - quantity),
-        sold_count: (current.sold_count || 0) + quantity,
-      })
-      .eq('id', listingId)
-      .eq('quantity_available', current.quantity_available)
-      .select('id')
-      .maybeSingle();
-
-    if (updated) return true;
-  }
-  return false;
+const callOnce = async (fn, args) => {
+  const { data, error } = await supabaseAdmin.rpc(fn, args);
+  if (error) throw new Error(`${fn}: ${error.message}`);
+  return data;
 };
 
-const releaseListingStock = async (listingId, quantity) => {
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const { data: current } = await supabaseAdmin
-      .from('listings')
-      .select('quantity_available, sold_count')
-      .eq('id', listingId)
-      .single();
-
-    if (!current) return false;
-
-    const { data: updated } = await supabaseAdmin
-      .from('listings')
-      .update({
-        quantity_available: current.quantity_available + quantity,
-        sold_count: Math.max(0, (current.sold_count || 0) - quantity),
-      })
-      .eq('id', listingId)
-      .eq('quantity_available', current.quantity_available)
-      .select('id')
-      .maybeSingle();
-
-    if (updated) return true;
-  }
-  return false;
-};
-
-// ------------------------------------------------------------
-// Order-level helpers. `orders.stock_reserved` says whether an order currently holds
-// its items' stock. Each helper flips that flag atomically first, so two requests
-// (e.g. a webhook and a status poll) can never take or return the same stock twice.
-// ------------------------------------------------------------
-
-const getOrderItems = async (orderId) => {
-  const { data } = await supabaseAdmin
-    .from('order_items')
-    .select('listing_id, quantity')
-    .eq('order_id', orderId);
-  return data || [];
-};
-
-// Take stock for an existing order that is not holding any.
-// force=true is for money already received: never refuse, clamp at 0.
-// Returns true when the order holds stock afterwards.
-const reserveOrderStock = async (orderId, { force = false } = {}) => {
-  const { data: claimed } = await supabaseAdmin
-    .from('orders')
-    .update({ stock_reserved: true })
-    .eq('id', orderId)
-    .eq('stock_reserved', false)
-    .select('id')
-    .maybeSingle();
-  if (!claimed) return true; // already holding stock
-
-  const items = await getOrderItems(orderId);
-  const taken = [];
-  for (const item of items) {
-    if (!item.listing_id) continue;
-    const ok = await reserveListingStock(item.listing_id, item.quantity, { force });
-    if (!ok) {
-      for (const t of taken) await releaseListingStock(t.listing_id, t.quantity);
-      await supabaseAdmin.from('orders').update({ stock_reserved: false }).eq('id', orderId);
-      return false;
+// Giving stock back must not break the cancel/refund that triggered it: retry once, then log.
+const callSafely = async (fn, args) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await callOnce(fn, args);
+    } catch (err) {
+      if (attempt === 2) {
+        console.error('Stock release failed:', err.message, JSON.stringify(args));
+        return null;
+      }
     }
-    taken.push(item);
   }
-  return true;
 };
 
-// Give back the stock an order holds (cancel, refund, failed/expired payment).
-const releaseOrderStock = async (orderId) => {
-  const { data: claimed } = await supabaseAdmin
-    .from('orders')
-    .update({ stock_reserved: false })
-    .eq('id', orderId)
-    .eq('stock_reserved', true)
-    .select('id')
-    .maybeSingle();
-  if (!claimed) return false; // was not holding stock
+const toItems = (items) => items.map((i) => ({ listing_id: i.listingId, quantity: i.quantity }));
 
-  for (const item of await getOrderItems(orderId)) {
-    if (item.listing_id) await releaseListingStock(item.listing_id, item.quantity);
-  }
-  return true;
+// Take stock for an existing order that is not holding any. Returns false (nothing changed)
+// when an item is inactive or short. Throws if the database could not do it.
+// force=true is for money already received: never refuse, clamp at 0.
+const reserveOrderStock = (orderId, { force = false } = {}) =>
+  callOnce('reserve_order_stock', { p_order_id: orderId, p_force: force });
+
+// Give back the stock an order holds (cancel, refund, failed/expired payment). On a database
+// error the order keeps its flag, and the sweep in unpaidOrders.js tries again later.
+const releaseOrderStock = async (orderId) =>
+  (await callSafely('release_order_stock', { p_order_id: orderId })) === true;
+
+// Take stock for items that are about to become an order: [{ listingId, quantity }].
+// `replacesOrderIds` are the buyer's own unpaid orders whose stock moves over to this one.
+// Returns null on success, or the id of the first unavailable listing (nothing changed).
+const reserveCheckoutStock = (items, replacesOrderIds = []) =>
+  callOnce('reserve_checkout_stock', { p_items: toItems(items), p_replaces: replacesOrderIds });
+
+// Undo reserveCheckoutStock for items that did not end up in an order.
+const releaseCheckoutStock = async (items) => {
+  if (items.length > 0) await callSafely('release_checkout_stock', { p_items: toItems(items) });
 };
 
-module.exports = { reserveListingStock, releaseListingStock, reserveOrderStock, releaseOrderStock };
+module.exports = { reserveOrderStock, releaseOrderStock, reserveCheckoutStock, releaseCheckoutStock };

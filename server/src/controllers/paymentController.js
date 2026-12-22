@@ -2,54 +2,13 @@ const { supabaseAdmin } = require('../config/supabase');
 const paymongoService = require('../services/paymongo');
 const { createNotification, getOrderImage, notifyBusinessNewOrder } = require('../services/notifications');
 const { reserveOrderStock, releaseOrderStock } = require('../services/stock');
+const {
+  markPaymentPaid, markPaymentFailed, fetchIntent, checkPendingPaymentStatus,
+} = require('../services/orderPayments');
+const { holdExpiry } = require('../services/unpaidOrders');
 const crypto = require('crypto');
 
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
-
-// ============================================================
-// HELPER: Finalize a paid PayMongo order (shared by webhook + status polling)
-// Atomic guard: only the caller that flips payment_status to 'paid' runs side effects.
-// ============================================================
-
-const finalizePaidOrder = async (orderId) => {
-  const { data: claimed } = await supabaseAdmin
-    .from('orders')
-    .update({ payment_status: 'paid', status: 'confirmed', confirmed_at: new Date().toISOString() })
-    .eq('id', orderId)
-    .neq('payment_status', 'paid')
-    .select('id, buyer_id')
-    .maybeSingle();
-
-  if (!claimed) return false;
-
-  const { data: orderItems } = await supabaseAdmin
-    .from('order_items')
-    .select('listing_id, quantity')
-    .eq('order_id', orderId);
-
-  // Normally the order already holds its stock (reserved at checkout). If it was released
-  // (payment failed/expired first), money is now received, so take it back and never refuse.
-  await reserveOrderStock(orderId, { force: true });
-
-  if (orderItems) {
-    await supabaseAdmin
-      .from('cart_items')
-      .delete()
-      .eq('user_id', claimed.buyer_id)
-      .in('listing_id', orderItems.map((i) => i.listing_id));
-  }
-
-  await createNotification({
-    userId: claimed.buyer_id,
-    type: 'order',
-    title: 'Payment received',
-    body: 'Your payment has been received and your order is confirmed.',
-    data: { link: `/orders/${orderId}`, image: await getOrderImage(orderId) },
-  });
-  await notifyBusinessNewOrder(orderId);
-
-  return true;
-};
 
 // ============================================================
 // CREATE CHECKOUT: Create PayMongo payment for an order
@@ -87,13 +46,83 @@ const createCheckout = async (req, res) => {
       return res.status(400).json({ error: 'This order is already paid' });
     }
 
+    const methodType = paymongoService.METHOD_MAP[order.payment_method];
+
+    if (!methodType) {
+      return res.status(400).json({ error: 'Invalid payment method for PayMongo' });
+    }
+
+    // One order, one payable PayMongo payment at a time: look at the previous attempt first,
+    // so a payment page left open in another tab can never become a second charge.
+    const { data: payment, error: paymentError } = await supabaseAdmin
+      .from('payments')
+      .select('id, paymongo_payment_id, status')
+      .eq('order_id', order.id)
+      .single();
+
+    if (paymentError || !payment) {
+      console.error('Checkout payment row missing:', order.id, paymentError);
+      return res.status(500).json({ error: 'Could not start the payment. Please try again in a moment.' });
+    }
+
+    const previous = await fetchIntent(payment);
+
+    if (previous?.status === 'succeeded') {
+      await markPaymentPaid(payment, order.id);
+      return res.json({ payment_id: previous.id, checkout_url: null, status: previous.status, already_paid: true });
+    }
+    if (previous?.status === 'processing') {
+      return res.status(409).json({ error: 'Your payment is still being processed. Please check back in a moment.' });
+    }
+
+    // Restart the hold clock before anything else, so the stale-order sweep leaves this order
+    // alone while the buyer is paying. No row means it was cancelled in the meantime.
+    const { data: held } = await supabaseAdmin
+      .from('orders')
+      .update({ stock_hold_expires_at: holdExpiry() })
+      .eq('id', order.id)
+      .neq('status', 'cancelled')
+      .select('id')
+      .maybeSingle();
+
+    if (!held) {
+      return res.status(400).json({ error: 'This order was cancelled and can no longer be paid' });
+    }
+
     // A failed payment gave its stock back. Take it again before retrying, so the buyer
     // cannot pay for something that sold out in the meantime.
-    const stockOk = await reserveOrderStock(order.id);
+    // (Items of an order the shop already moved on with have left the shelf, so never refuse.)
+    const stockOk = await reserveOrderStock(order.id, { force: order.status !== 'pending' });
     if (!stockOk) {
       return res.status(409).json({
         error: 'Some items in this order sold out after your last payment attempt. Please check out again.',
       });
+    }
+
+    const markOrderPending = () => supabaseAdmin
+      .from('orders')
+      .update({ payment_status: 'pending' })
+      .eq('id', order.id)
+      .eq('payment_status', 'failed');
+
+    // Still waiting for the buyer: send them back to the same payment page.
+    if (previous?.status === 'awaiting_next_action') {
+      const previousUrl = previous.next_action?.redirect?.url;
+      if (previousUrl) {
+        await supabaseAdmin
+          .from('payments')
+          .update({ status: 'pending' })
+          .eq('id', payment.id)
+          .eq('status', 'failed');
+        await markOrderPending();
+        return res.status(201).json({
+          payment_id: previous.id,
+          client_key: previous.client_key,
+          checkout_url: previousUrl,
+          status: previous.status,
+        });
+      }
+      await paymongoService.cancelPaymentIntent(previous.id);
     }
 
     const amountInCentavos = Math.round(parseFloat(order.total) * 100);
@@ -108,12 +137,6 @@ const createCheckout = async (req, res) => {
       },
     });
 
-    const methodType = paymongoService.METHOD_MAP[order.payment_method];
-
-    if (!methodType) {
-      return res.status(400).json({ error: 'Invalid payment method for PayMongo' });
-    }
-
     const profile = req.user.profile || {};
     const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
     const method = await paymongoService.createPaymentMethod(methodType, {
@@ -126,29 +149,30 @@ const createCheckout = async (req, res) => {
     const attached = await paymongoService.attachPaymentMethod(intent.id, method.id, returnUrl);
 
     // Link the new intent to this order's payment row (also resets a failed attempt to pending).
-    await supabaseAdmin
+    // The buyer only gets the payment page once that worked, so every page they can pay on is
+    // one the webhook can match. If another tab linked one first, this one is dropped.
+    let link = supabaseAdmin
       .from('payments')
       .update({ paymongo_payment_id: intent.id, status: 'pending' })
-      .eq('order_id', orderId)
+      .eq('id', payment.id)
       .in('status', ['pending', 'failed']);
+    link = payment.paymongo_payment_id
+      ? link.eq('paymongo_payment_id', payment.paymongo_payment_id)
+      : link.is('paymongo_payment_id', null);
+    const { data: linked } = await link.select('id').maybeSingle();
 
-    if (order.payment_status === 'failed') {
-      await supabaseAdmin
-        .from('orders')
-        .update({ payment_status: 'pending' })
-        .eq('id', orderId);
+    if (!linked) {
+      await paymongoService.cancelPaymentIntent(intent.id).catch(() => {});
+      return res.status(409).json({ error: 'This payment was just started in another tab. Please try again.' });
     }
 
-    let checkoutUrl = null;
-    if (attached.next_action?.redirect?.url) {
-      checkoutUrl = attached.next_action.redirect.url;
-    }
+    await markOrderPending();
 
     res.status(201).json({
       payment_id: intent.id,
       client_key: intent.client_key,
-      checkout_url: checkoutUrl,
-      status: intent.status,
+      checkout_url: attached.next_action?.redirect?.url || null,
+      status: attached.status,
     });
   } catch (err) {
     console.error('Create checkout error:', err?.response?.data || err);
@@ -219,28 +243,13 @@ const handleWebhook = async (req, res) => {
     }
 
     if (eventType === 'payment.paid') {
-      await supabaseAdmin
-        .from('payments')
-        .update({
-          status: 'paid',
-          paid_at: new Date().toISOString(),
-        })
-        .eq('id', payment.id);
-
-      await finalizePaidOrder(payment.order_id);
+      await markPaymentPaid(payment, payment.order_id);
     } else if (eventType === 'payment.failed' || eventType === 'payment.expired') {
-      await supabaseAdmin
-        .from('payments')
-        .update({ status: 'failed' })
-        .eq('id', payment.id);
-
-      await supabaseAdmin
-        .from('orders')
-        .update({ payment_status: 'failed' })
-        .eq('id', payment.order_id);
-
-      // Failed/expired payment: put the items back on sale. "Pay Now" reserves them again.
-      await releaseOrderStock(payment.order_id);
+      // Puts the items back on sale; "Pay Now" reserves them again. Does nothing if the order
+      // has been paid or retried since.
+      if (!(await markPaymentFailed({ ...payment, paymongo_payment_id: paymentIntentId }, payment.order_id))) {
+        return res.status(200).json({ message: 'Payment already updated, skipping' });
+      }
 
       const { data: failedOrder } = await supabaseAdmin
         .from('orders')
@@ -266,47 +275,6 @@ const handleWebhook = async (req, res) => {
     console.error('Webhook error:', err);
     res.status(200).json({ message: 'Error logged' });
   }
-};
-
-// ============================================================
-// HELPER: Check pending PayMongo payment via API
-// ============================================================
-
-const checkPendingPaymentStatus = async (payment, orderId) => {
-  if (!payment || !payment.paymongo_payment_id || payment.status !== 'pending') {
-    return { payment, updated: false };
-  }
-
-  try {
-    const intent = await paymongoService.retrievePaymentIntent(payment.paymongo_payment_id);
-
-    if (intent.status === 'succeeded') {
-      await supabaseAdmin
-        .from('payments')
-        .update({ status: 'paid', paid_at: new Date().toISOString() })
-        .eq('id', payment.id);
-      await finalizePaidOrder(orderId);
-      payment.status = 'paid';
-
-      return { payment, updated: true, payment_status: 'paid', order_status: 'confirmed' };
-    } else if (intent.status === 'awaiting_payment_method' || intent.status === 'cancelled') {
-      await supabaseAdmin
-        .from('payments')
-        .update({ status: 'failed' })
-        .eq('id', payment.id);
-      await supabaseAdmin
-        .from('orders')
-        .update({ payment_status: 'failed' })
-        .eq('id', orderId);
-      await releaseOrderStock(orderId);
-      payment.status = 'failed';
-      return { payment, updated: true, payment_status: 'failed', order_status: null };
-    }
-  } catch (err) {
-    console.error('Failed to check intent status:', err.message);
-  }
-
-  return { payment, updated: false };
 };
 
 // ============================================================
@@ -397,25 +365,21 @@ const expirePayment = async (req, res) => {
       return res.status(400).json({ error: 'Payment is not pending' });
     }
 
-    if (payment.paymongo_payment_id) {
+    const intent = await fetchIntent(payment);
+    if (intent?.status === 'succeeded') {
+      await markPaymentPaid(payment, payment.order_id);
+      return res.status(400).json({ error: 'This payment has already been completed' });
+    }
+
+    if (intent?.status === 'awaiting_next_action') {
       try {
-        await paymongoService.cancelPaymentIntent(payment.paymongo_payment_id);
+        await paymongoService.cancelPaymentIntent(intent.id);
       } catch (cancelErr) {
         console.error('Failed to cancel intent:', cancelErr.message);
       }
     }
 
-    await supabaseAdmin
-      .from('payments')
-      .update({ status: 'failed' })
-      .eq('id', payment.id);
-
-    await supabaseAdmin
-      .from('orders')
-      .update({ payment_status: 'failed' })
-      .eq('id', payment.order_id);
-
-    await releaseOrderStock(payment.order_id);
+    await markPaymentFailed(payment, payment.order_id);
 
     res.json({ message: 'Payment expired' });
   } catch (err) {
@@ -1052,12 +1016,10 @@ const cancelRefund = async (req, res) => {
 };
 
 module.exports = {
-  finalizePaidOrder,
   createCheckout,
   handleWebhook,
   getPaymentStatus,
   expirePayment,
-  checkPendingPaymentStatus,
   uploadRefundImage,
   requestRefund,
   editRefund,
