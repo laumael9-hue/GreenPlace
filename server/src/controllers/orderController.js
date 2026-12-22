@@ -845,6 +845,35 @@ const updateOrderStatus = async (req, res) => {
 // CANCEL ORDER
 // ============================================================
 
+// Tell the other side: the shop when the buyer cancels, otherwise the buyer.
+const notifyOrderCancelled = async (order, byBuyer) => {
+  if (byBuyer) {
+    const { data: business } = await supabaseAdmin
+      .from('businesses')
+      .select('owner_id')
+      .eq('id', order.business_id)
+      .single();
+
+    if (business?.owner_id) {
+      await createNotification({
+        userId: business.owner_id,
+        type: 'order',
+        title: 'Order cancelled',
+        body: `Order ${order.order_number} was cancelled by the buyer.`,
+        data: { link: `/orders/${order.id}`, image: await getOrderImage(order.id) },
+      });
+    }
+  } else if (order.buyer_id) {
+    await createNotification({
+      userId: order.buyer_id,
+      type: 'order',
+      title: 'Order cancelled',
+      body: `Your order ${order.order_number} has been cancelled.`,
+      data: { link: `/orders/${order.id}`, image: await getOrderImage(order.id) },
+    });
+  }
+};
+
 const cancelOrder = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -888,6 +917,35 @@ const cancelOrder = async (req, res) => {
       return res.status(400).json({
         error: `Cannot cancel order with status "${order.status}"`
       });
+    }
+
+    // An unpaid online order may still have a payment page open. Ask PayMongo first (the
+    // buyer may already have paid), then cancel the order and close that page.
+    if (order.status === 'pending' && ONLINE_METHODS.includes(order.payment_method)
+      && ['pending', 'failed'].includes(order.payment_status)) {
+      let outcome;
+      try {
+        outcome = await cancelUnpaidOnlineOrder(id, cancellation_reason || null);
+      } catch (err) {
+        console.error('Could not cancel unpaid order:', id, err?.response?.data || err.message);
+        return res.status(502).json({ error: 'We could not check the payment for this order, so it was not cancelled. Please try again in a moment.' });
+      }
+
+      if (outcome === 'cancelled') {
+        await notifyOrderCancelled(order, isBuyer);
+        return res.json({ message: 'Order cancelled successfully' });
+      }
+      if (outcome === 'skipped') {
+        return res.status(409).json({ error: 'This order was just updated or its payment is still being processed. Please refresh and try again in a moment.' });
+      }
+
+      // It turned out to be paid: carry on below as a paid order, which refunds the buyer.
+      const { data: paidOrder } = await supabaseAdmin
+        .from('orders')
+        .select('status, payment_status')
+        .eq('id', id)
+        .single();
+      Object.assign(order, paidOrder);
     }
 
     // Claim the cancellation atomically: only the request that flips the status from what we
@@ -963,31 +1021,7 @@ const cancelOrder = async (req, res) => {
         .eq('method', 'cash_on_pickup');
     }
 
-    if (isBuyer) {
-      const { data: business } = await supabaseAdmin
-        .from('businesses')
-        .select('owner_id')
-        .eq('id', order.business_id)
-        .single();
-
-      if (business?.owner_id) {
-        await createNotification({
-          userId: business.owner_id,
-          type: 'order',
-          title: 'Order cancelled',
-          body: `Order ${order.order_number} was cancelled by the buyer.`,
-          data: { link: `/orders/${order.id}`, image: await getOrderImage(order.id) },
-        });
-      }
-    } else if (order.buyer_id) {
-      await createNotification({
-        userId: order.buyer_id,
-        type: 'order',
-        title: 'Order cancelled',
-        body: `Your order ${order.order_number} has been cancelled.`,
-        data: { link: `/orders/${order.id}`, image: await getOrderImage(order.id) },
-      });
-    }
+    await notifyOrderCancelled(order, isBuyer);
 
     res.json({ message: 'Order cancelled successfully' });
   } catch (err) {
