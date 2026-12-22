@@ -118,7 +118,7 @@ Open the [live demo](https://greenplace-three.vercel.app) and register as a resi
    | `NODE_ENV` | server | `production` when deployed |
    | `VITE_API_URL` | client | API base URL including `/api` |
 
-2. In Supabase, run the SQL files in `database/migrations/` in numeric order (001 to 033). They create the tables, Row Level Security policies and storage buckets. Optionally run `database/seeds/demo_data.sql` for sample shops, listings and forum posts.
+2. In Supabase, run the SQL files in `database/migrations/` in numeric order (001 to 034). They create the tables, Row Level Security policies and storage buckets. Optionally run `database/seeds/demo_data.sql` for sample shops, listings and forum posts.
 
 3. Start the API (runs on http://localhost:3001):
 

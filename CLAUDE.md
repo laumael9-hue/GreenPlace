@@ -55,6 +55,8 @@ Suspended accounts (`profiles.is_active = false`) are allowed through on GET/HEA
 
 **Listing status flow**: listings start as `draft`, transition to `pending` on publish (an admin publishing goes straight to `active`), then require admin approval in Admin > Listings: `active`, or `rejected` with a required `moderation_note` the seller sees. A rejected listing can be edited and resubmitted. Sellers are notified of the outcome; admins are notified of new submissions. Admins can also mark listings as `featured`.
 
+**Order stock and online payments**: stock only moves through the Postgres functions in migration `034` (wrapped by `server/src/services/stock.js`); never update `quantity_available` for an order directly. Payment outcomes go through `services/orderPayments.js`, which always asks PayMongo before treating an online order as unpaid. Unpaid online orders lose their stock when `orders.stock_hold_expires_at` passes; the sweep in `services/unpaidOrders.js` runs in the background and must not be awaited in request handlers. Editing the reviewed fields or photos of a live listing sends it back to `pending`.
+
 **Resident → Business conversion**: applying for a business creates a `businesses` row with `status='pending'` while `profiles.role` stays `resident`. `approveBusiness` in `businessController.js` flips the role to `business` and syncs Supabase auth metadata.
 
 **Navigation config**: `client/src/components/layout/navConfig.jsx` drives both `Sidebar` and `MobileMenu`. Edit this file to add or reorder nav items — do not hardcode nav links in layout components.

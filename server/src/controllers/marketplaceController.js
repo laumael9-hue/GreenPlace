@@ -1,6 +1,6 @@
 const { supabase, supabaseAdmin } = require('../config/supabase');
 const crypto = require('crypto');
-const { expireStaleOnlineOrders } = require('../services/unpaidOrders');
+const { startStaleOrderSweep, getOwnHeldStock } = require('../services/unpaidOrders');
 const { createNotification } = require('../services/notifications');
 
 const BUCKET_IMAGES = 'product-images';
@@ -71,8 +71,7 @@ const getCategoryBySlug = async (req, res) => {
 
 const getListings = async (req, res) => {
   try {
-    // Return stock held by abandoned GCash/Maya checkouts so shoppers see real numbers.
-    await expireStaleOnlineOrders();
+    startStaleOrderSweep();
     const {
       page = 1, limit = 20, search = '', category = '',
       minPrice, maxPrice, condition, sort = 'newest',
@@ -395,10 +394,14 @@ const getRecommendedListings = async (req, res) => {
   }
 };
 
+// { quantity, order_id } the viewer's own unpaid order is holding of this listing, or null.
+// Lets the product page say "finish paying" instead of "out of stock".
+const getViewerHold = async (viewer, listingId) =>
+  (viewer ? (await getOwnHeldStock(viewer.id)).get(listingId) : null) || null;
+
 const getListingBySlug = async (req, res) => {
   try {
-    // Return stock held by abandoned GCash/Maya checkouts so shoppers see real numbers.
-    await expireStaleOnlineOrders();
+    startStaleOrderSweep();
     const { slug } = req.params;
 
     const { data: listing, error } = await supabaseAdmin
@@ -439,6 +442,7 @@ const getListingBySlug = async (req, res) => {
       listing: {
         ...listing,
         listing_images: sortedImages,
+        viewer_hold: await getViewerHold(viewer, listing.id),
         view_count: (listing.view_count || 0) + (listing.status === 'active' ? 1 : 0),
       },
     });
@@ -450,8 +454,7 @@ const getListingBySlug = async (req, res) => {
 
 const getListingById = async (req, res) => {
   try {
-    // Return stock held by abandoned GCash/Maya checkouts so shoppers see real numbers.
-    await expireStaleOnlineOrders();
+    startStaleOrderSweep();
     const { id } = req.params;
 
     const { data: listing, error } = await supabaseAdmin
@@ -480,7 +483,13 @@ const getListingById = async (req, res) => {
     const sortedImages = (listing.listing_images || [])
       .sort((a, b) => a.sort_order - b.sort_order);
 
-    res.json({ listing: { ...listing, listing_images: sortedImages } });
+    res.json({
+      listing: {
+        ...listing,
+        listing_images: sortedImages,
+        viewer_hold: await getViewerHold(viewer, listing.id),
+      },
+    });
   } catch (err) {
     console.error('Get listing by id error:', err);
     res.status(500).json({ error: 'Failed to fetch listing' });
@@ -563,6 +572,23 @@ const createListing = async (req, res) => {
   }
 };
 
+const notifyAdminsOfSubmission = async (title) => {
+  const { data: admins } = await supabaseAdmin.from('profiles').select('id').eq('role', 'admin');
+  for (const admin of admins || []) {
+    await createNotification({
+      userId: admin.id,
+      type: 'system',
+      title: 'Listing waiting for approval',
+      body: `"${title}" was submitted and needs review.`,
+      data: { link: '/admin/listings' },
+    });
+  }
+};
+
+// What an admin approves: what the item is. Changing any of these on a live listing sends it
+// back for review. Price and stock can change freely.
+const REVIEWED_FIELDS = ['title', 'description', 'category_id', 'condition', 'material_type'];
+
 const updateListing = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -570,7 +596,7 @@ const updateListing = async (req, res) => {
 
     const { data: existing } = await supabaseAdmin
       .from('listings')
-      .select('id, seller_id')
+      .select(`id, seller_id, status, ${REVIEWED_FIELDS.join(', ')}`)
       .eq('id', id)
       .single();
 
@@ -607,6 +633,14 @@ const updateListing = async (req, res) => {
       return res.status(400).json({ error: 'No fields to update' });
     }
 
+    const needsReview = existing.status === 'active'
+      && req.user.profile.role !== 'admin'
+      && REVIEWED_FIELDS.some((field) => updates[field] !== undefined && (updates[field] || null) !== (existing[field] || null));
+    if (needsReview) {
+      updates.status = 'pending';
+      updates.moderation_note = null;
+    }
+
     const { data: updated, error: updateError } = await supabaseAdmin
       .from('listings')
       .update(updates)
@@ -618,7 +652,9 @@ const updateListing = async (req, res) => {
       return res.status(400).json({ error: updateError.message });
     }
 
-    res.json({ listing: updated });
+    if (needsReview) await notifyAdminsOfSubmission(updated.title);
+
+    res.json({ listing: updated, needsReview });
   } catch (err) {
     console.error('Update listing error:', err);
     res.status(500).json({ error: 'Failed to update listing' });
@@ -699,16 +735,7 @@ const publishListing = async (req, res) => {
     }
 
     if (!isAdmin) {
-      const { data: admins } = await supabaseAdmin.from('profiles').select('id').eq('role', 'admin');
-      for (const admin of admins || []) {
-        await createNotification({
-          userId: admin.id,
-          type: 'system',
-          title: 'Listing waiting for approval',
-          body: `"${updated.title}" was submitted and needs review.`,
-          data: { link: '/admin/listings' },
-        });
-      }
+      await notifyAdminsOfSubmission(updated.title);
     }
 
     res.json({
@@ -785,7 +812,7 @@ const uploadListingImage = async (req, res) => {
 
     const { data: existing } = await supabaseAdmin
       .from('listings')
-      .select('id, seller_id')
+      .select('id, title, seller_id, status')
       .eq('id', id)
       .single();
 
@@ -822,6 +849,21 @@ const uploadListingImage = async (req, res) => {
       .select('*', { count: 'exact', head: true })
       .eq('listing_id', id);
 
+    // A new photo on a live listing needs review as well. Take the listing out of the
+    // marketplace before the photo is attached, so it is never public unreviewed.
+    const needsReview = existing.status === 'active' && req.user.profile.role !== 'admin';
+    if (needsReview) {
+      const { error: reviewError } = await supabaseAdmin
+        .from('listings')
+        .update({ status: 'pending', moderation_note: null })
+        .eq('id', id);
+      if (reviewError) {
+        await supabaseAdmin.storage.from(BUCKET_IMAGES).remove([filePath]);
+        return res.status(400).json({ error: 'Failed to upload image' });
+      }
+      await notifyAdminsOfSubmission(existing.title);
+    }
+
     const { data: image, error: insertError } = await supabaseAdmin
       .from('listing_images')
       .insert({
@@ -841,6 +883,7 @@ const uploadListingImage = async (req, res) => {
     res.status(201).json({
       message: 'Image uploaded successfully',
       image,
+      needsReview,
     });
   } catch (err) {
     console.error('Upload listing image error:', err);
@@ -933,6 +976,9 @@ const getCart = async (req, res) => {
       return res.status(400).json({ error: error.message });
     }
 
+    // Stock this buyer's own unpaid orders are holding is still available to them
+    const ownHeld = (items || []).length > 0 ? await getOwnHeldStock(userId) : new Map();
+
     const enriched = (items || []).map(item => {
       const listing = item.listing || {};
       const images = listing.listing_images || [];
@@ -944,6 +990,7 @@ const getCart = async (req, res) => {
         ...item,
         listing: {
           ...listing,
+          quantity_available: (listing.quantity_available || 0) + (ownHeld.get(listing.id)?.quantity || 0),
           primary_image: primaryImage,
           listing_images: undefined,
         },
@@ -977,8 +1024,7 @@ const getCart = async (req, res) => {
 
 const addToCart = async (req, res) => {
   try {
-    // Return stock held by abandoned GCash/Maya checkouts so shoppers see real numbers.
-    await expireStaleOnlineOrders();
+    startStaleOrderSweep();
     const userId = req.user.id;
     const { listingId, quantity = 1 } = req.body;
 
@@ -1009,12 +1055,16 @@ const addToCart = async (req, res) => {
       return res.status(400).json({ error: 'You cannot add your own listing to your cart.' });
     }
 
-    if (listing.quantity_available < 1) {
+    // Stock held by the buyer's own unpaid order counts: checking out again replaces that order.
+    const available = listing.quantity_available
+      + ((await getOwnHeldStock(userId)).get(listingId)?.quantity || 0);
+
+    if (available < 1) {
       return res.status(400).json({ error: 'This item is out of stock.' });
     }
 
-    if (qty > listing.quantity_available) {
-      return res.status(400).json({ error: `Only ${listing.quantity_available} left in stock.` });
+    if (qty > available) {
+      return res.status(400).json({ error: `Only ${available} left in stock.` });
     }
 
     const { data: existingItem } = await supabaseAdmin
@@ -1028,9 +1078,9 @@ const addToCart = async (req, res) => {
 
     if (existingItem) {
       const newQty = existingItem.quantity + qty;
-      if (newQty > listing.quantity_available) {
+      if (newQty > available) {
         return res.status(400).json({
-          error: `You already have ${existingItem.quantity} in your cart. Only ${listing.quantity_available} left in stock.`,
+          error: `You already have ${existingItem.quantity} in your cart. Only ${available} left in stock.`,
         });
       }
 
@@ -1101,7 +1151,10 @@ const updateCartItem = async (req, res) => {
       .eq('id', cartItem.listing_id)
       .single();
 
-    if (qty > (listing?.quantity_available || 0)) {
+    const available = (listing?.quantity_available || 0)
+      + ((await getOwnHeldStock(userId)).get(cartItem.listing_id)?.quantity || 0);
+
+    if (qty > available) {
       return res.status(400).json({ error: 'Not enough quantity available' });
     }
 

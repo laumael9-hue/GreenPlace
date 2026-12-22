@@ -639,6 +639,22 @@ const updatePost = async (req, res) => {
   }
 };
 
+// Deleting a post also deletes the replies under it, so recount instead of subtracting one.
+const syncReplyCount = async (threadId) => {
+  const { count, error } = await supabaseAdmin
+    .from('forum_posts')
+    .select('id', { count: 'exact', head: true })
+    .eq('thread_id', threadId);
+  if (error || count === null) {
+    console.error('Reply count error:', error);
+    return;
+  }
+  await supabaseAdmin
+    .from('forum_threads')
+    .update({ reply_count: count })
+    .eq('id', threadId);
+};
+
 const deletePost = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -669,18 +685,7 @@ const deletePost = async (req, res) => {
 
     await removeStoredImages(post.images);
 
-    const { data: thread } = await supabaseAdmin
-      .from('forum_threads')
-      .select('reply_count')
-      .eq('id', post.thread_id)
-      .single();
-
-    if (thread && thread.reply_count > 0) {
-      await supabaseAdmin
-        .from('forum_threads')
-        .update({ reply_count: thread.reply_count - 1 })
-        .eq('id', post.thread_id);
-    }
+    await syncReplyCount(post.thread_id);
 
     res.json({ message: 'Post deleted successfully' });
   } catch (err) {
@@ -1153,18 +1158,7 @@ const moderatePost = async (req, res) => {
 
       await removeStoredImages(fullPost?.images);
 
-      const { data: thread } = await supabaseAdmin
-        .from('forum_threads')
-        .select('reply_count')
-        .eq('id', post.thread_id)
-        .single();
-
-      if (thread && thread.reply_count > 0) {
-        await supabaseAdmin
-          .from('forum_threads')
-          .update({ reply_count: thread.reply_count - 1 })
-          .eq('id', post.thread_id);
-      }
+      await syncReplyCount(post.thread_id);
 
       res.json({ message: 'Post deleted successfully' });
     } else {
@@ -1338,18 +1332,7 @@ const executeContentAction = async (targetType, targetId, action, adminId) => {
 
       await removeStoredImages(post.images);
 
-      const { data: thread } = await supabaseAdmin
-        .from('forum_threads')
-        .select('reply_count')
-        .eq('id', post.thread_id)
-        .single();
-
-      if (thread && thread.reply_count > 0) {
-        await supabaseAdmin
-          .from('forum_threads')
-          .update({ reply_count: thread.reply_count - 1 })
-          .eq('id', post.thread_id);
-      }
+      await syncReplyCount(post.thread_id);
     }
     return;
   }

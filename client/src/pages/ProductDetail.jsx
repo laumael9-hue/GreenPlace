@@ -225,6 +225,11 @@ export default function ProductDetail() {
     .filter((item) => item.listing?.id === listing?.id)
     .reduce((sum, item) => sum + (item.quantity || 0), 0);
 
+  // Stock this buyer's own unpaid order is holding. It is still theirs to buy: checking out
+  // again replaces that order.
+  const viewerHold = listing?.viewer_hold || null;
+  const availableQty = (listing?.quantity_available || 0) + (viewerHold?.quantity || 0);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -380,12 +385,12 @@ export default function ProductDetail() {
                   {CONDITION_LABELS[listing.condition] || listing.condition}
                 </div>
               )}
-              {listing.quantity_available > 0 ? (
+              {availableQty > 0 ? (
                 <div className="flex items-center gap-1.5 text-sm text-green-700 bg-green-50 border border-green-100 rounded-full px-3 py-1">
                   <Package className="w-4 h-4" />
                   {inCartQty > 0
-                    ? `${inCartQty} in your cart · ${listing.quantity_available} left`
-                    : `${listing.quantity_available} available`}
+                    ? `${inCartQty} in your cart · ${availableQty} left`
+                    : `${availableQty} available`}
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5 text-sm text-red-700 bg-red-50 border border-red-100 rounded-full px-3 py-1">
@@ -465,8 +470,17 @@ export default function ProductDetail() {
               </Card>
             )}
 
+            {viewerHold && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                Your unpaid order is holding {viewerHold.quantity} of this item.{' '}
+                <Link to={`/orders/${viewerHold.order_id}`} className="font-medium text-amber-900 underline">
+                  Finish paying
+                </Link>
+              </div>
+            )}
+
             {/* Quantity & Add to Cart */}
-            {!isAdmin && listing.quantity_available > 0 && (
+            {!isAdmin && availableQty > 0 && (
               <Card>
                 <div className="flex items-center gap-4">
                   <div>
@@ -480,7 +494,7 @@ export default function ProductDetail() {
                       </button>
                       <span className="w-12 text-center font-medium">{quantity}</span>
                       <button
-                        onClick={() => setQuantity(q => Math.min(Math.max(1, listing.quantity_available - inCartQty), q + 1))}
+                        onClick={() => setQuantity(q => Math.min(Math.max(1, availableQty - inCartQty), q + 1))}
                         className="w-9 h-9 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
                       >
                         <Plus className="w-4 h-4" />
