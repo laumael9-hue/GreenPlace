@@ -1,5 +1,5 @@
 const { supabase, supabaseAdmin } = require('../config/supabase');
-const { releaseOrderStock } = require('../services/stock');
+const { OPEN_ORDER_STATUSES, cancelUserOpenOrders } = require('../services/cancelOrder');
 const { createNotification } = require('../services/notifications');
 
 const BUCKET = 'profile-images';
@@ -27,11 +27,10 @@ const revokeAllSessions = async (userId) => {
   }
 };
 
-const OPEN_ORDER_STATUSES = ['pending', 'confirmed', 'processing'];
 const OPEN_DROP_OFF_STATUSES = ['scheduled', 'in_transit'];
 
-// Cancels everything still in flight for the user and takes their storefront down,
-// so a deleted account never leaves live orders, listings or a visible store behind.
+// Takes the user's storefront down and cancels their drop-offs, so a deleted account never
+// leaves live listings or a visible store behind. Open orders go first: cancelUserOpenOrders.
 const closeOutUserActivity = async (userId) => {
   const { data: businesses } = await supabaseAdmin
     .from('businesses')
@@ -40,25 +39,7 @@ const closeOutUserActivity = async (userId) => {
     .is('deleted_at', null);
   const businessIds = (businesses || []).map(b => b.id);
 
-  const { data: buyerOrders } = await supabaseAdmin
-    .from('orders')
-    .update({ status: 'cancelled', cancelled_at: new Date().toISOString(), cancellation_reason: 'Account deleted' })
-    .eq('buyer_id', userId)
-    .in('status', OPEN_ORDER_STATUSES)
-    .select('id');
-
-  // Their open orders no longer hold stock: put those items back on sale.
-  for (const order of buyerOrders || []) {
-    await releaseOrderStock(order.id);
-  }
-
   if (businessIds.length > 0) {
-    await supabaseAdmin
-      .from('orders')
-      .update({ status: 'cancelled', cancelled_at: new Date().toISOString(), cancellation_reason: 'Seller account deleted' })
-      .in('business_id', businessIds)
-      .in('status', OPEN_ORDER_STATUSES);
-
     await supabaseAdmin
       .from('businesses')
       .update({ deleted_at: new Date().toISOString() })
@@ -379,9 +360,18 @@ const deleteUser = async (req, res) => {
       return res.status(400).json({ error: 'Account is already deleted' });
     }
 
-    if (immediate) {
-      const deps = await checkDeletionDependencies(id);
+    const deps = await checkDeletionDependencies(id);
 
+    // Settle their orders before touching the account, so nobody's money is left behind.
+    const stuckOrders = await cancelUserOpenOrders(id);
+    if (stuckOrders > 0) {
+      return res.status(409).json({
+        error: `The account was not deleted: ${stuckOrders} open order(s) could not be cancelled or refunded. Please try again in a few minutes.`,
+        code: 'OPEN_ORDERS',
+      });
+    }
+
+    if (immediate) {
       await closeOutUserActivity(id);
       await revokeAllSessions(id);
       await anonymizeUser(id, req.user.id);
@@ -649,6 +639,10 @@ const runExpiredDeletions = async () => {
 
   for (const user of expiredUsers || []) {
     try {
+      // An order that cannot be refunded yet keeps the account; the next run tries again.
+      const stuckOrders = await cancelUserOpenOrders(user.id);
+      if (stuckOrders > 0) throw new Error(`${stuckOrders} open order(s) could not be cancelled`);
+
       await closeOutUserActivity(user.id);
       await revokeAllSessions(user.id);
       await anonymizeUser(user.id, null);

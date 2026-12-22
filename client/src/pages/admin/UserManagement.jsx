@@ -39,6 +39,7 @@ export default function UserManagement() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false);
   const [showImmediateDelete, setShowImmediateDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deactivateReason, setDeactivateReason] = useState('');
   const [dependencies, setDependencies] = useState(null);
@@ -233,6 +234,7 @@ export default function UserManagement() {
   const openDeleteConfirm = async (user) => {
     setSelectedUser(user);
     setDeleteConfirmText('');
+    setDeleteError('');
     setDependencies(null);
     setShowDeleteConfirm(true);
     await fetchDependencies(user.id);
@@ -241,6 +243,7 @@ export default function UserManagement() {
   const handleGracePeriodDelete = async () => {
     if (!selectedUser) return;
     setActionLoading(true);
+    setDeleteError('');
     try {
       const { data } = await api.delete(`/users/${selectedUser.id}`);
       setSelectedUser(prev => prev ? {
@@ -252,8 +255,8 @@ export default function UserManagement() {
       setDependencies(null);
       fetchUsers(pagination.page);
       fetchStats();
-    } catch {
-      // ignore
+    } catch (err) {
+      setDeleteError(err.response?.data?.error || 'Failed to delete user.');
     } finally {
       setActionLoading(false);
     }
@@ -261,12 +264,14 @@ export default function UserManagement() {
 
   const openImmediateDelete = async () => {
     setDeleteConfirmText('');
+    setDeleteError('');
     setShowImmediateDelete(true);
   };
 
   const handleImmediateDelete = async () => {
     if (!selectedUser || deleteConfirmText !== 'DELETE') return;
     setActionLoading(true);
+    setDeleteError('');
     try {
       await api.delete(`/users/${selectedUser.id}`, { data: { immediate: true } });
       setSelectedUser(null);
@@ -275,8 +280,8 @@ export default function UserManagement() {
       setDependencies(null);
       fetchUsers(pagination.page);
       fetchStats();
-    } catch {
-      // ignore
+    } catch (err) {
+      setDeleteError(err.response?.data?.error || 'Failed to delete user.');
     } finally {
       setActionLoading(false);
     }
@@ -831,6 +836,8 @@ export default function UserManagement() {
             </div>
           )}
 
+          {deleteError && <p role="alert" className="text-sm text-red-600">{deleteError}</p>}
+
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => { setShowDeleteConfirm(false); setDependencies(null); }}>
               Cancel
@@ -886,6 +893,8 @@ export default function UserManagement() {
               className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             />
           </div>
+
+          {deleteError && <p role="alert" className="text-sm text-red-600">{deleteError}</p>}
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowImmediateDelete(false)}>

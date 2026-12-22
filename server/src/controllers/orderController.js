@@ -1,11 +1,11 @@
 const { supabaseAdmin } = require('../config/supabase');
-const paymongoService = require('../services/paymongo');
 const { checkPendingPaymentStatus, settleIfPaid } = require('../services/orderPayments');
 const { createNotification, getOrderImage, notifyBusinessNewOrder } = require('../services/notifications');
 const { reserveCheckoutStock, releaseCheckoutStock, releaseOrderStock } = require('../services/stock');
 const {
   ONLINE_METHODS, holdExpiry, cancelUnpaidOnlineOrder, findUnpaidOnlineOrders, heldByOrders, startStaleOrderSweep,
 } = require('../services/unpaidOrders');
+const { cancelOpenOrder } = require('../services/cancelOrder');
 const crypto = require('crypto');
 
 // ============================================================
@@ -874,6 +874,14 @@ const notifyOrderCancelled = async (order, byBuyer) => {
   }
 };
 
+// Why cancelOpenOrder did not finish, in words for the buyer or shop.
+const CANCEL_FAILURES = {
+  unreachable: { status: 502, error: 'We could not check the payment for this order, so it was not cancelled. Please try again in a moment.' },
+  busy: { status: 409, error: 'This order was just updated or its payment is still being processed. Please refresh and try again in a moment.' },
+  refund_failed: { status: 502, error: 'Could not refund the payment. The order was not cancelled; please try again.' },
+  refund_not_recorded: { status: 500, error: 'Order cancelled and refunded, but recording the refund failed. Contact support.' },
+};
+
 const cancelOrder = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -919,106 +927,10 @@ const cancelOrder = async (req, res) => {
       });
     }
 
-    // An unpaid online order may still have a payment page open. Ask PayMongo first (the
-    // buyer may already have paid), then cancel the order and close that page.
-    if (order.status === 'pending' && ONLINE_METHODS.includes(order.payment_method)
-      && ['pending', 'failed'].includes(order.payment_status)) {
-      let outcome;
-      try {
-        outcome = await cancelUnpaidOnlineOrder(id, cancellation_reason || null);
-      } catch (err) {
-        console.error('Could not cancel unpaid order:', id, err?.response?.data || err.message);
-        return res.status(502).json({ error: 'We could not check the payment for this order, so it was not cancelled. Please try again in a moment.' });
-      }
-
-      if (outcome === 'cancelled') {
-        await notifyOrderCancelled(order, isBuyer);
-        return res.json({ message: 'Order cancelled successfully' });
-      }
-      if (outcome === 'skipped') {
-        return res.status(409).json({ error: 'This order was just updated or its payment is still being processed. Please refresh and try again in a moment.' });
-      }
-
-      // It turned out to be paid: carry on below as a paid order, which refunds the buyer.
-      const { data: paidOrder } = await supabaseAdmin
-        .from('orders')
-        .select('status, payment_status')
-        .eq('id', id)
-        .single();
-      Object.assign(order, paidOrder);
-    }
-
-    // Claim the cancellation atomically: only the request that flips the status from what we
-    // read proceeds to refund/restock, so racing cancels cannot refund or restock twice.
-    const { data: claimedOrder } = await supabaseAdmin
-      .from('orders')
-      .update({
-        status: 'cancelled',
-        cancelled_at: new Date().toISOString(),
-        cancellation_reason: cancellation_reason || null,
-      })
-      .eq('id', id)
-      .eq('status', order.status)
-      .select('id')
-      .maybeSingle();
-
-    if (!claimedOrder) {
-      return res.status(409).json({ error: 'This order was already updated. Please refresh.' });
-    }
-
-    // Paid PayMongo orders: refund the captured payment before cancelling
-    const needsRefund = order.payment_method !== 'cash_on_pickup' && order.payment_status === 'paid';
-    if (needsRefund) {
-      const { data: payment } = await supabaseAdmin
-        .from('payments')
-        .select('paymongo_payment_id, amount')
-        .eq('order_id', id)
-        .maybeSingle();
-
-      if (payment?.paymongo_payment_id) {
-        try {
-          await paymongoService.refundPayment(
-            payment.paymongo_payment_id,
-            Math.round(parseFloat(payment.amount) * 100),
-            'requested_by_customer'
-          );
-        } catch (refundErr) {
-          console.error('PayMongo refund on cancel failed:', refundErr?.response?.data || refundErr.message);
-          // Give the claim back so the order stays cancellable
-          await supabaseAdmin
-            .from('orders')
-            .update({ status: order.status, cancelled_at: null, cancellation_reason: null })
-            .eq('id', id);
-          return res.status(502).json({ error: 'Could not refund the payment. The order was not cancelled; please try again.' });
-        }
-      }
-    }
-
-    // Record the refund on the order (status was already set by the claim above)
-    if (needsRefund) {
-      const { error: updateError } = await supabaseAdmin
-        .from('orders')
-        .update({ payment_status: 'refunded', refund_status: 'refunded', refunded_at: new Date().toISOString() })
-        .eq('id', id);
-
-      if (updateError) {
-        console.error('Cancel order refund-record error:', updateError);
-        return res.status(500).json({ error: 'Order cancelled and refunded, but recording the refund failed. Contact support.' });
-      }
-    }
-
-    // Give back the stock this order holds (no-op if it was not holding any)
-    await releaseOrderStock(id);
-
-    // Update payment status
-    if (needsRefund) {
-      await supabaseAdmin.from('payments').update({ status: 'refunded' }).eq('order_id', id);
-    } else if (order.payment_method === 'cash_on_pickup') {
-      await supabaseAdmin
-        .from('payments')
-        .update({ status: 'refunded' })
-        .eq('order_id', id)
-        .eq('method', 'cash_on_pickup');
+    const outcome = await cancelOpenOrder(order, cancellation_reason || null);
+    if (outcome !== 'cancelled') {
+      const { status, error } = CANCEL_FAILURES[outcome];
+      return res.status(status).json({ error });
     }
 
     await notifyOrderCancelled(order, isBuyer);
