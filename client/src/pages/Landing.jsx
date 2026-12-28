@@ -60,7 +60,7 @@ function Shelf() {
           </p>
           <div className="mt-5 sm:mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
             <Link to="/marketplace" className={BUTTON_DARK}>Shop all products</Link>
-            <a href="#drop-off" className="hidden sm:inline py-3 font-semibold underline underline-offset-4 decoration-2 hover:decoration-white">
+            <a href="#drop-off" className="hidden sm:inline py-3 font-semibold underline underline-offset-4 decoration-2 hover:decoration-1">
               Find a drop-off point
             </a>
           </div>

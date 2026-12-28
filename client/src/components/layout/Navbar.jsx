@@ -81,7 +81,7 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
               type="search"
               aria-label="Search products"
               placeholder="Search products"
-              className="w-56 h-11 pl-10 pr-4 rounded-full bg-gray-100 text-[15px] placeholder-gray-500 outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-56 h-11 pl-10 pr-4 rounded-full bg-gray-100 text-[15px] placeholder-gray-500 outline-none focus:ring-2 focus:ring-primary-600"
             />
           </form>
           {isAuthenticated ? (

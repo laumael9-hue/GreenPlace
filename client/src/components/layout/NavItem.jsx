@@ -25,7 +25,7 @@ export default function NavItem({ to, icon, label, badge }) {
       {({ isActive }) => (
         <>
           {/* The page you are on gets the solid icon */}
-          <IconContext.Provider value={{ weight: (override ?? isActive) ? 'fill' : 'regular' }}>{icon}</IconContext.Provider>
+          <IconContext.Provider value={{ weight: (override ?? isActive) ? 'fill' : 'bold' }}>{icon}</IconContext.Provider>
           <span className="flex-1">{label}</span>
           {badge !== undefined && (
             <span key={badge} className="text-xs font-semibold bg-action text-onaction px-2 py-0.5 rounded-full animate-pop-in">

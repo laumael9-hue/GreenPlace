@@ -1,5 +1,5 @@
 const primary = {
-  50: '#f2f8ec', 100: '#e2f2d5', 200: '#cbe8b5', 300: '#a9d98c', 400: '#8acb67', 500: '#5fae45', 600: '#2f7d4c', 700: '#1c6241', 800: '#155036', 900: '#103e2b', 950: '#0b2c1f',
+  50: '#f3faec', 100: '#e4f6d5', 200: '#cdefb3', 300: '#b0e58c', 400: '#a0df76', 500: '#8fd663', 600: '#2c7a47', 700: '#1b603c', 800: '#164e32', 900: '#123f2a', 950: '#0d2e1f',
 };
 
 export default {
@@ -12,14 +12,14 @@ export default {
   green: primary, // "approved" and "free" use the brand green too
 
   // What each colour is for. Pages use these names, so the look changes here only.
-  brand: '#103e2b', // big coloured areas
-  onbrand: '#f3faec',
-  action: { DEFAULT: '#b4ec6b', hover: '#a4e054' }, // buttons and counters
-  onaction: '#103e2b',
-  chosen: '#103e2b', // the selected filter
+  brand: '#a6e67d', // big coloured areas
+  onbrand: '#123f2a',
+  action: { DEFAULT: '#123f2a', hover: '#1d5a3d' }, // buttons and counters
+  onaction: '#ffffff',
+  chosen: '#123f2a', // the selected filter
   onchosen: '#ffffff',
-  pop: { DEFAULT: '#b4ec6b', hover: '#c4f382' }, // the button on a brand area
-  onpop: '#103e2b',
-  mark: '#103e2b', // logo
-  onmark: '#b4ec6b',
+  pop: { DEFAULT: '#123f2a', hover: '#1d5a3d' }, // the button on a brand area
+  onpop: '#ffffff',
+  mark: '#123f2a', // logo
+  onmark: '#a6e67d',
 };
