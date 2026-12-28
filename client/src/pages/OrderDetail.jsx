@@ -320,7 +320,7 @@ export default function OrderDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
       </div>
     );
@@ -328,7 +328,7 @@ export default function OrderDetail() {
 
   if (error && !order) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <Card className="max-w-md mx-4">
           <div className="text-center py-12">
             <AlertCircle className="w-12 h-12 text-red-300 mx-auto mb-4" />
@@ -348,23 +348,23 @@ export default function OrderDetail() {
     : statusConfig[order.status] || statusConfig.pending;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-brand text-onbrand rounded-3xl">
-        <div className="px-5 sm:px-8 py-6 sm:py-8">
-          <Link to={isSeller || location.state?.fromBusinessOrders ? '/dashboard/orders' : '/orders'} className="flex items-center gap-2 text-sm text-onbrand/85 hover:text-onbrand font-medium mb-4">
+    <div className="min-h-screen">
+      <div>
+        <div className="pb-6">
+          <Link to={isSeller || location.state?.fromBusinessOrders ? '/dashboard/orders' : '/orders'} className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-950 font-medium mb-4">
             <ArrowLeft className="w-4 h-4" />
             Back to Orders
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl sm:text-5xl font-semibold leading-none">Order {order.order_number}</h1>
-              <p className="text-sm text-onbrand/85 mt-1">
+              <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.05]">Order {order.order_number}</h1>
+              <p className="text-sm text-gray-600 mt-1">
                 Placed on {new Date(order.created_at).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
               {!order.buyer_id && order.guest_name && (
-                <p className="text-sm text-onbrand/85 mt-1">
-                  Walk-in: <span className="font-medium text-onbrand">{order.guest_name}</span>
-                  {order.guest_phone && <span className="text-onbrand/85 ml-2">({order.guest_phone})</span>}
+                <p className="text-sm text-gray-600 mt-1">
+                  Walk-in: <span className="font-medium text-gray-950">{order.guest_name}</span>
+                  {order.guest_phone && <span className="text-gray-600 ml-2">({order.guest_phone})</span>}
                 </p>
               )}
             </div>
@@ -378,7 +378,7 @@ export default function OrderDetail() {
       <div className="max-w-6xl py-6">
         {error && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+            <AlertCircle className="w-5 h-5 text-red-700 mt-0.5 flex-shrink-0" />
             <p className="text-sm text-red-700">{error}</p>
           </div>
         )}
@@ -395,7 +395,7 @@ export default function OrderDetail() {
                   <li key={step} aria-current={index === currentStepIndex ? 'step' : undefined} className={`relative flex sm:block gap-4 sm:pb-0 ${last ? '' : 'pb-5'}`}>
                     {!last && <span aria-hidden="true" className={`absolute left-[13px] top-7 bottom-0 w-0.5 sm:left-7 sm:right-0 sm:top-[13px] sm:bottom-auto sm:h-0.5 sm:w-auto ${index < currentStepIndex ? 'bg-primary-500' : 'bg-gray-200'}`} />}
                     <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-action text-onaction' : 'bg-gray-200'}`}>
-                      {done && <Check className="h-4 w-4" weight="bold" />}
+                      {done && <Check className="h-4 w-4" />}
                     </span>
                     <span className={`sm:mt-3 block leading-7 sm:leading-snug sm:pr-3 ${index === currentStepIndex ? 'font-semibold' : done ? '' : 'text-gray-600'}`}>
                       {statusConfig[step]?.label || step}
@@ -451,7 +451,7 @@ export default function OrderDetail() {
                                 onClick={() => openListingReview(item)}
                                 className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:text-primary-900"
                               >
-                                <Star className="w-3.5 h-3.5 text-yellow-400" weight="fill" />
+                                <Star className="w-3.5 h-3.5 text-yellow-400" solid />
                                 Review this product
                               </button>
                             )}
@@ -548,7 +548,7 @@ export default function OrderDetail() {
               {(canPayNow || payError || location.state?.paymentError) && (
                 <div className="mt-4 space-y-2">
                   {(payError || location.state?.paymentError) && (
-                    <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
                       {payError || location.state?.paymentError}
                     </p>
                   )}
@@ -640,7 +640,7 @@ export default function OrderDetail() {
 
             {/* View Receipt */}
             {['confirmed', 'processing', 'ready_for_pickup', 'completed'].includes(order.status) && (
-              <Link to={`/orders/${order.id}/receipt`}>
+              <Link to={`/orders/${order.id}/receipt`} className="block">
                 <Button variant="outline" className="w-full">
                   <FileText className="w-4 h-4" />
                   View Receipt
@@ -674,8 +674,8 @@ export default function OrderDetail() {
                   )}
                   {canCancel && (
                     <Button
-                      variant="danger"
-                      className="w-full"
+                      variant="outline"
+                      className="w-full text-red-700"
                       onClick={() => setShowCancelModal(true)}
                       disabled={actionLoading}
                     >
@@ -706,7 +706,7 @@ export default function OrderDetail() {
                   )}
                   {canLeaveReview && (
                     <Button className="w-full" onClick={() => setShowReviewModal(true)}>
-                      <Star className="w-4 h-4 text-yellow-400" weight="fill" />
+                      <Star className="w-4 h-4 text-yellow-400" solid />
                       Review {order.business?.name || 'the Business'}
                     </Button>
                   )}

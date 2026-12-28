@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, Printer, AlertTriangle } from '../icons';
+import { LogoMark } from '../components/ui/Logo';
 import api from '../lib/api';
 import Button from '../components/ui/Button';
 import palette from '../../palette.js';
@@ -28,7 +29,7 @@ const statusTailwind = {
   in_transit: 'text-blue-600',
   received: 'text-blue-600',
   processed: 'text-green-600',
-  cancelled: 'text-red-600',
+  cancelled: 'text-red-700',
 };
 
 const fmt = (amount) => parseFloat(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -40,8 +41,8 @@ const PRINT_STYLES = `
   .r{max-width:700px;margin:0 auto;padding:28px 36px}
   .hd{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #e5e7eb;margin-bottom:16px}
   .br{display:flex;align-items:center;gap:10px}
-  .lg{width:32px;height:32px;background:${GREEN};border-radius:6px;display:flex;align-items:center;justify-content:center}
-  .lg svg{width:20px;height:20px;color:#fff}
+  .lg{flex-shrink:0}
+  .lg svg{width:32px;height:32px;display:block}
   .bn{font-size:16px;font-weight:700;color:#111827}
   .bs{font-size:10px;color:#9ca3af}
   .tt{font-size:16px;font-weight:700;letter-spacing:.05em;color:#111827}
@@ -95,7 +96,7 @@ function buildPrintHtml(dropOff, { fmt, fmtDate, statusLabel, statusColor, resid
   return `<!DOCTYPE html><html><head><title>GreenPlace-DropOff-${esc(dropOff.reference_number)}</title>
 <style>${PRINT_STYLES}</style></head><body><div class="r">
   <div class="hd">
-    <div class="br"><div class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 19 1c1 2 2 4.5 2 8 0 5.5-4.78 11-10 11Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div><div><div class="bn">GreenPlace</div><div class="bs">Sustainable Living Platform</div></div></div>
+    <div class="br"><div class="lg"><svg viewBox="5 5 38 38"><path fill="${palette.primary[900]}" d="M42 6H27C14.8 6 6 14.5 6 26v2.5C6 37 13 42 21 42v-7c0-9 7-15 21-15Z"/><path fill="${palette.primary[500]}" d="M26 42h4.5C37.5 42 42 37 42 30.5V25C32 25 26 29 26 37Z"/></svg></div><div><div class="bn">GreenPlace</div><div class="bs">Sustainable Living Platform</div></div></div>
     <div class="tt">DROP-OFF RECEIPT</div>
   </div>
   <div class="g2 mb">
@@ -217,9 +218,7 @@ export default function DropOffReceipt() {
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden p-8">
           <div className="flex items-center justify-between pb-4 border-b border-gray-200 mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center">
-                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.9C15.5 4.9 17 3.5 19 1c1 2 2 4.5 2 8 0 5.5-4.78 11-10 11Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-              </div>
+              <LogoMark className="w-9 h-9" />
               <div>
                 <p className="text-lg font-bold text-gray-900">GreenPlace</p>
                 <p className="text-xs text-gray-500">Sustainable Living Platform</p>
@@ -304,7 +303,7 @@ export default function DropOffReceipt() {
 
           <div className="text-center pt-2">
             <p className="text-xs text-gray-500">Thank you for recycling and supporting sustainable living in Metro Cebu.</p>
-            <p className="text-[10px] text-gray-300 mt-0.5">GreenPlace — Connecting communities with eco-friendly waste management</p>
+            <p className="text-[10px] text-gray-600 mt-0.5">GreenPlace — Connecting communities with eco-friendly waste management</p>
           </div>
         </div>
       </div>

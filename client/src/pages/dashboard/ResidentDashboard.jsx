@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Search, Clock, AlertTriangle, X } from '../../icons';
+import { Link } from 'react-router-dom';
+import { Clock, AlertTriangle, Recycle, X } from '../../icons';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import ListingCard from '../../components/marketplace/ListingCard';
 import StoreCard from '../../components/marketplace/StoreCard';
+import ProductSearch from '../../components/layout/ProductSearch';
 import api from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -77,7 +78,7 @@ function BecomeBusinessCard() {
   }, []);
 
   if (loading) {
-    return <div className="h-24 bg-white rounded-xl border border-gray-100 animate-pulse" />;
+    return <div className="h-24 card animate-pulse" />;
   }
 
   if (!business) {
@@ -134,7 +135,7 @@ function BecomeBusinessCard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-red-50 rounded-2xl border border-red-200">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-6 h-6 text-red-600" />
+            <AlertTriangle className="w-6 h-6 text-red-700" />
           </div>
           <div>
             <h3 className="font-semibold text-gray-900">Application Needs Attention</h3>
@@ -158,9 +159,7 @@ function BecomeBusinessCard() {
 export default function ResidentDashboard() {
   const { profile } = useAuth();
   const { addItem } = useCart();
-  const navigate = useNavigate();
 
-  const [search, setSearch] = useState('');
   const [stores, setStores] = useState([]);
   const [picks, setPicks] = useState([]);
   const [recommendedPersonalized, setRecommendedPersonalized] = useState(false);
@@ -223,49 +222,30 @@ export default function ResidentDashboard() {
     return () => { cancelled = true; };
   }, [profile]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const q = search.trim();
-    navigate(q ? `/marketplace?search=${encodeURIComponent(q)}` : '/marketplace');
-  };
-
   const handleAddToCart = useCallback(async (listingId) => {
     setAddingToCart(listingId);
     await addItem(listingId, 1);
     setAddingToCart(null);
   }, [addItem]);
 
-
   return (
     <div className="space-y-12 sm:space-y-16">
-      <div className="bg-brand text-onbrand rounded-3xl p-5 sm:p-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6">
-        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.02]">Welcome back,<br />{profile?.first_name || 'neighbor'}</h1>
-        <div className="flex flex-col sm:flex-row gap-3 w-full xl:max-w-xl">
-          <form onSubmit={handleSearch} role="search" className="relative flex-1">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 pointer-events-none" />
-            <input
-              type="search"
-              aria-label="Search products"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search products"
-              className="w-full pl-12 pr-5 h-[52px] rounded-full bg-white text-gray-900 placeholder-gray-600 focus:ring-2 focus:ring-primary-950 outline-none"
-            />
-          </form>
-          <Link to="/establishments" className="inline-flex items-center justify-center min-h-[52px] px-7 rounded-full bg-pop text-onpop font-semibold hover:bg-pop-hover active:scale-[0.97] transition-[background-color,transform] duration-200">Find a drop-off point</Link>
-        </div>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <h1 className="text-[2.75rem] sm:text-6xl font-semibold leading-none tracking-[-0.035em]">Welcome back,<br />{profile?.first_name || 'neighbor'}</h1>
+        <ProductSearch className="md:hidden" inputClassName="h-[52px] bg-gray-100" />
+        <Link to="/establishments" className="self-start md:self-auto shrink-0"><Button size="lg"><Recycle className="w-5 h-5" /> Find a drop-off point</Button></Link>
       </div>
 
       {readyOrder && (
         <Link
           to={`/orders/${readyOrder.id}`}
-          className="!mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-x-6 gap-y-3 p-5 sm:px-8 sm:py-6 rounded-3xl bg-primary-100 text-gray-950 hover:bg-primary-200 transition-colors"
+          className="!mt-6 sm:!mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-x-6 gap-y-3 p-5 sm:px-8 sm:py-6 rounded-3xl bg-brand text-onbrand hover:bg-primary-300 transition-colors"
         >
           <span>
             <span className="block font-display text-2xl font-semibold tracking-tight text-balance">Your order is ready to pick up</span>
-            <span className="block mt-1 text-gray-700">{[readyOrder.business?.name, readyOrder.order_number].filter(Boolean).join(', ')}</span>
+            <span className="block mt-1">{[readyOrder.business?.name, readyOrder.order_number].filter(Boolean).join(', ')}</span>
           </span>
-          <span className="shrink-0 font-semibold underline underline-offset-4 decoration-2 decoration-primary-500">View order</span>
+          <span className="shrink-0 font-semibold underline underline-offset-4 decoration-2">View order</span>
         </Link>
       )}
 

@@ -8,7 +8,7 @@ export default function StoreCard({ business }) {
   return (
     <Link
       to={`/establishments/${business.slug}`}
-      className="block bg-white rounded-2xl border border-gray-200 p-5 hover:border-gray-400 transition-colors"
+      className="block card p-5 hover:bg-gray-100 transition-colors"
     >
       <div className="flex gap-3">
         {business.logo_url ? (
@@ -33,7 +33,7 @@ export default function StoreCard({ business }) {
           <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
             {(business.rating_count || 0) > 0 && (
               <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 text-yellow-400" weight="fill" />
+                <Star className="w-3 h-3 text-yellow-400" solid />
                 {parseFloat(business.rating_avg || 0).toFixed(1)}
                 <span>({business.rating_count})</span>
               </span>

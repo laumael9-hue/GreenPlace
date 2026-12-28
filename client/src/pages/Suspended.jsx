@@ -49,7 +49,7 @@ export default function Suspended() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
           <Link to="/" className="hover:opacity-90 transition-opacity">
@@ -61,7 +61,7 @@ export default function Suspended() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 text-center">
           <div className="mx-auto w-14 h-14 bg-red-50 rounded-full flex items-center justify-center">
-            <Ban className="w-7 h-7 text-red-600" />
+            <Ban className="w-7 h-7 text-red-700" />
           </div>
 
           <h2 className="mt-4 text-2xl font-bold text-gray-900">
@@ -96,7 +96,7 @@ export default function Suspended() {
                   {suspensionReason ? `Reason: ${suspensionReason}` : 'No reason provided'}
                 </p>
                 {profile?.suspended_at && (
-                  <p className="mt-1 text-xs text-red-600">
+                  <p className="mt-1 text-xs text-red-700">
                     Suspended on {new Date(profile.suspended_at).toLocaleDateString()}
                   </p>
                 )}

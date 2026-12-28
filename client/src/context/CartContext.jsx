@@ -128,7 +128,7 @@ export function CartProvider({ children }) {
         >
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <p className="flex-1 text-sm">{cartError}</p>
-          <button onClick={() => setCartError('')} className="text-red-400 hover:text-red-600" aria-label="Dismiss">
+          <button onClick={() => setCartError('')} className="text-red-400 hover:text-red-700" aria-label="Dismiss">
             <X className="w-4 h-4" />
           </button>
         </div>

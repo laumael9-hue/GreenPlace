@@ -139,7 +139,7 @@ export default function ListingModeration() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Marketplace Moderation</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Marketplace Moderation</h1>
           <p className="text-gray-500 mt-1">Review, archive, and restore marketplace listings.</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
@@ -155,7 +155,7 @@ export default function ListingModeration() {
         </div>
       )}
 
-      <Card padding={false}>
+      <Card padding={false} className="overflow-clip">
         <div className="p-4 border-b border-gray-100">
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -243,7 +243,7 @@ export default function ListingModeration() {
                         </Badge>
                         {l.is_featured && (
                           <Badge variant="warning">
-                            <Star className="w-3 h-3 mr-1" weight="fill" />
+                            <Star className="w-3 h-3 mr-1" solid />
                             Featured
                           </Badge>
                         )}
@@ -281,7 +281,7 @@ export default function ListingModeration() {
                           {actionLoading === l.id ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
                           ) : (
-                            <Star className={`w-4 h-4`} weight={l.is_featured ? 'fill' : undefined} />
+                            <Star className={`w-4 h-4`} solid={!!(l.is_featured)} />
                           )}
                         </button>
                         {l.status === 'pending' && (
@@ -298,7 +298,7 @@ export default function ListingModeration() {
                             <button
                               onClick={() => { setRejectTarget(l); setRejectReason(''); }}
                               disabled={actionLoading === l.id}
-                              className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                              className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
                               title="Reject listing"
                               aria-label={`Reject ${l.title}`}
                             >

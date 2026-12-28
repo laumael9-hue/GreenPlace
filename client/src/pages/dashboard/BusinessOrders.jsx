@@ -61,15 +61,15 @@ export default function BusinessOrders() {
   const refundRequestCount = orders.filter(o => o.refund_status === 'requested').length;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Incoming orders</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Incoming orders</h1>
         <Button onClick={() => setShowNewOrder(true)}>
           <Plus className="w-4 h-4" /> New order
         </Button>
       </div>
 
-      <div className="max-w-5xl py-6">
+      <div className="py-6">
         {pendingCount > 0 && (
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3 mb-6">
             <ClipboardList className="w-5 h-5 text-amber-600" />
@@ -80,7 +80,7 @@ export default function BusinessOrders() {
         )}
         {refundRequestCount > 0 && (
           <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3 mb-6">
-            <AlertCircle className="w-5 h-5 text-red-600" />
+            <AlertCircle className="w-5 h-5 text-red-700" />
             <p className="text-sm text-red-700">
               You have <strong>{refundRequestCount}</strong> refund {refundRequestCount === 1 ? 'request' : 'requests'} to review.
             </p>
@@ -128,9 +128,9 @@ export default function BusinessOrders() {
 
               return (
                 <Link key={order.id} to={`/orders/${order.id}`} state={{ fromBusinessOrders: true }}>
-                  <Card padding={false} className="p-4 sm:p-5 hover:border-gray-400 transition-colors duration-200 group">
+                  <Card padding={false} className="p-4 sm:p-5 hover:bg-gray-100 transition-colors duration-200 group">
                     <div className="flex items-center gap-4 sm:gap-5">
-                      <div className="w-20 aspect-[4/5] sm:w-24 bg-primary-50 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="w-20 aspect-[4/5] sm:w-24 bg-white rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
                         {firstItem?.listing_image ? (
                           <img src={firstItem.listing_image} alt="" className="w-full h-full object-cover" />
                         ) : (

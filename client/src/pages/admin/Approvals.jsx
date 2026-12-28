@@ -95,7 +95,7 @@ export default function Approvals() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Approvals</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Business Approvals</h1>
           <p className="text-gray-500 mt-1">Businesses that submitted their documents and are waiting for review.</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
@@ -120,7 +120,7 @@ export default function Approvals() {
       </div>
 
       {/* Queue */}
-      <Card padding={false}>
+      <Card padding={false} className="overflow-clip">
         <div className="p-4 border-b border-gray-100">
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">

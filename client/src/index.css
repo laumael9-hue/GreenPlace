@@ -17,7 +17,7 @@
     font-family: theme('fontFamily.sans');
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    @apply bg-gray-50 text-gray-900;
+    @apply bg-white text-gray-900;
   }
 
   h1, h2, h3 {
@@ -64,6 +64,25 @@
 
 #root {
   min-height: 100vh;
+}
+
+/* One card: a soft tint on the white page, no outline. Boxes inside it turn white. */
+@layer components {
+  .card {
+    border-radius: 1.5rem;
+    background-color: theme('colors.gray.50');
+  }
+  .card .bg-gray-50,
+  .card .bg-gray-50\/70 {
+    background-color: #fff;
+  }
+  .card .hover\:bg-gray-50:hover {
+    background-color: theme('colors.gray.100');
+  }
+  .card .border-gray-100,
+  .card .divide-gray-100 > * {
+    border-color: theme('colors.gray.200');
+  }
 }
 
 /* ---------- Controls: one text box, one chip, one tab, one checkbox ---------- */
@@ -291,12 +310,11 @@
     transition: top 0.4s, left 0.4s, width 0.4s, height 0.4s;
     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .glide-block,
+  .glide-block {
+    --glide: theme('colors.brand');
+  }
   .glide-soft {
     --glide: theme('colors.primary.100');
-  }
-  .glide-block:has(.is-active)::before {
-    border-radius: 0.75rem;
   }
   .glide-line {
     --glide: theme('colors.action.DEFAULT');
@@ -335,6 +353,11 @@
    Without support, or with reduced motion, everything shows in its finished state. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    .hero-object {
+      animation: hero-sink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 90vh;
+    }
     .scroll-open {
       animation: scroll-open linear both;
       animation-timeline: view();
@@ -365,6 +388,9 @@
       animation-range: entry 10% entry 100%;
     }
   }
+}
+@keyframes hero-sink {
+  to { translate: 0 18%; }
 }
 @keyframes scroll-open {
   from { clip-path: inset(0 max(1rem, calc((100vw - 76rem) / 2)) round 1.75rem); }

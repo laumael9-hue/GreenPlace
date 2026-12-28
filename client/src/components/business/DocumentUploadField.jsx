@@ -56,7 +56,7 @@ export default function DocumentUploadField({ id, label, file, error, onChange, 
           <button
             type="button"
             onClick={onRemove}
-            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
             aria-label={`Remove ${label}`}
           >
             <X className="w-4 h-4" />
@@ -68,7 +68,7 @@ export default function DocumentUploadField({ id, label, file, error, onChange, 
           onClick={() => inputRef.current?.click()}
           className={`mt-1 w-full flex items-center justify-center gap-2 px-3 py-3 border border-dashed rounded-xl text-sm transition-colors ${
             error
-              ? 'border-red-300 text-red-600 bg-red-50/40'
+              ? 'border-red-300 text-red-700 bg-red-50/40'
               : 'border-gray-300 text-gray-500 hover:border-primary-400 hover:text-primary-600'
           }`}
         >
@@ -78,7 +78,7 @@ export default function DocumentUploadField({ id, label, file, error, onChange, 
       )}
 
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-xs text-red-600">{error}</p>
+        <p id={`${id}-error`} className="mt-1 text-xs text-red-700">{error}</p>
       )}
     </div>
   );

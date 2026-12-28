@@ -31,9 +31,8 @@ function buildRings({ cx, cy, count, from, to, seedStart, seedStep, amplitude })
   });
 }
 
-// Decorative topographic lines. tone="light" draws white lines for green backgrounds;
-// tone="brand" draws green lines for white backgrounds.
-export default function ContourArt({ className = '', tone = 'light' }) {
+// Decorative topographic lines. Lime, for the forest green areas.
+export default function ContourArt({ className = '' }) {
   const rings = useMemo(
     () => [
       ...buildRings({ cx: 340, cy: 330, count: 26, from: 28, to: 300, seedStart: 0.4, seedStep: 0.1, amplitude: 0.2 }),
@@ -42,11 +41,9 @@ export default function ContourArt({ className = '', tone = 'light' }) {
     []
   );
 
-  const stroke = tone === 'light' ? '#ffffff' : palette.primary[600];
-
   return (
     <svg viewBox="0 0 720 720" className={className} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-      <g fill="none" stroke={stroke} strokeLinejoin="round">
+      <g fill="none" stroke={palette.brand} strokeLinejoin="round">
         <g strokeWidth="1.3">
           {rings.map((r, i) => (
             <path key={i} d={r.d} pathLength={1} opacity={r.opacity * 0.75} />

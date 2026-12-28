@@ -65,7 +65,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Moderator Dashboard</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Moderator Dashboard</h1>
         <p className="text-gray-500 mt-1">System overview and management.</p>
       </div>
 

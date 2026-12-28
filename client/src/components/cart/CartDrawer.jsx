@@ -53,7 +53,7 @@ export default function CartDrawer() {
           <h2 className="text-2xl font-semibold flex items-center gap-2.5" aria-live="polite">
             {added && (
               <span className="w-7 h-7 rounded-full bg-action text-onaction flex items-center justify-center animate-pop-in">
-                <Check className="w-4 h-4" weight="bold" />
+                <Check className="w-4 h-4" />
               </span>
             )}
             {added ? 'Added to your cart' : 'Your cart'}
@@ -101,7 +101,7 @@ export default function CartDrawer() {
                     <button
                       onClick={() => removeItem(item.id)}
                       aria-label={`Remove ${listing.title}`}
-                      className="w-11 h-11 -mr-2 shrink-0 flex items-center justify-center rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-11 h-11 -mr-2 shrink-0 flex items-center justify-center rounded-full text-gray-500 hover:text-red-700 hover:bg-red-50 transition-colors"
                     >
                       <Trash2 className="w-[18px] h-[18px]" />
                     </button>

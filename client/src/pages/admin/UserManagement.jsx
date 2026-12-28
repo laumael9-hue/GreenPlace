@@ -339,7 +339,7 @@ export default function UserManagement() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">User Management</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">User Management</h1>
         <p className="text-gray-500 mt-1">View and manage all user accounts.</p>
       </div>
 
@@ -398,7 +398,7 @@ export default function UserManagement() {
         </Button>
       </div>
 
-      <Card padding={false}>
+      <Card padding={false} className="overflow-clip">
         <div className="p-4 border-b border-gray-100">
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -598,7 +598,7 @@ export default function UserManagement() {
               {selectedUser.suspension_reason && (
                 <div className="col-span-2">
                   <p className="text-gray-500">Suspension Reason</p>
-                  <p className="font-medium text-red-600">{selectedUser.suspension_reason}</p>
+                  <p className="font-medium text-red-700">{selectedUser.suspension_reason}</p>
                 </div>
               )}
               {isPendingDeletion(selectedUser) && (
@@ -693,7 +693,7 @@ export default function UserManagement() {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <AlertTriangle className="w-5 h-5 text-red-700" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Suspend User</h3>
@@ -792,7 +792,7 @@ export default function UserManagement() {
             </div>
           )}
 
-          {deleteError && <p role="alert" className="text-sm text-red-600">{deleteError}</p>}
+          {deleteError && <p role="alert" className="text-sm text-red-700">{deleteError}</p>}
 
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => { setShowDeleteConfirm(false); setDependencies(null); }}>
@@ -819,7 +819,7 @@ export default function UserManagement() {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-              <Trash2 className="w-5 h-5 text-red-600" />
+              <Trash2 className="w-5 h-5 text-red-700" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Immediate Permanent Delete</h3>
@@ -850,7 +850,7 @@ export default function UserManagement() {
             />
           </div>
 
-          {deleteError && <p role="alert" className="text-sm text-red-600">{deleteError}</p>}
+          {deleteError && <p role="alert" className="text-sm text-red-700">{deleteError}</p>}
 
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowImmediateDelete(false)}>

@@ -253,7 +253,7 @@ export default function BusinessProfileManagement() {
               {statusConfig[business.status]?.label || business.status}
             </Badge>
             {business.status === 'rejected' && business.rejection_reason && (
-              <p className="text-sm text-red-600">Reason: {business.rejection_reason}</p>
+              <p className="text-sm text-red-700">Reason: {business.rejection_reason}</p>
             )}
           </div>
         </div>
@@ -413,7 +413,7 @@ export default function BusinessProfileManagement() {
                       onChange={(e) => handleMaterialChange(i, 'material_name', e.target.value)}
                       placeholder="e.g., Plastic Bottles" className="flex-1 mr-4" />
                     <button onClick={() => removeMaterial(i)}
-                      className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-6">
+                      className="p-2 text-red-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors mt-6">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -463,7 +463,7 @@ export default function BusinessProfileManagement() {
                 {uploadingDoc ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                 {uploadingDoc ? 'Uploading...' : 'Upload Document'}
               </Button>
-              {errors.document && <p className="text-xs text-red-600 mt-1">{errors.document}</p>}
+              {errors.document && <p className="text-xs text-red-700 mt-1">{errors.document}</p>}
               <p className="text-xs text-gray-500 mt-1">JPG, PNG, WebP, or PDF. Max 10MB.</p>
             </div>
             {documents.length === 0 ? (
@@ -482,7 +482,7 @@ export default function BusinessProfileManagement() {
                       </div>
                     </div>
                     <button onClick={() => handleDeleteDocument(doc.id)}
-                      className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                      className="p-1.5 text-red-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -494,9 +494,9 @@ export default function BusinessProfileManagement() {
       )}
 
       {/* Danger Zone */}
-      <Card className="border-red-200">
+      <Card className="!bg-red-50">
         <CardHeader>
-          <CardTitle className="text-red-600">Danger Zone</CardTitle>
+          <CardTitle className="text-red-700">Danger Zone</CardTitle>
         </CardHeader>
         <div className="flex items-center justify-between">
           <div>
@@ -513,7 +513,7 @@ export default function BusinessProfileManagement() {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <AlertTriangle className="w-5 h-5 text-red-700" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Delete Business</h3>

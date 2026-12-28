@@ -38,7 +38,7 @@ export default function BusinessDocumentsReview({ documents = [], onUpdated }) {
         <FileText className="w-3.5 h-3.5" />
         Documents ({documents.length})
       </p>
-      {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mb-2 text-sm text-red-700">{error}</p>}
       <div className="space-y-2 text-sm">
         {documents.map((doc) => {
           const status = doc.verification_status || 'pending';
@@ -61,7 +61,7 @@ export default function BusinessDocumentsReview({ documents = [], onUpdated }) {
                     type="button"
                     onClick={() => { setRejectingId(doc.id); setNotes(''); }}
                     disabled={busyId === doc.id}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 rounded-md transition-colors disabled:opacity-50"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     Reject

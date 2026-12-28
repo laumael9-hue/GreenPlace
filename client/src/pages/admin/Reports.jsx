@@ -208,7 +208,7 @@ export default function Reports() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Reports</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Reports</h1>
           <p className="text-gray-500 mt-1">Cross-content moderation: listings, threads, and posts.</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
@@ -382,7 +382,7 @@ export default function Reports() {
       <Modal open={showResolveModal} onClose={() => setShowResolveModal(false)} title="Resolve Report">
         <form onSubmit={handleResolve} className="space-y-4">
           {resolveError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {resolveError}
             </p>
           )}
@@ -410,13 +410,13 @@ export default function Reports() {
               className="field w-full"
             >
               {(contentActionOptions[selectedReport?.target_type] || contentActionOptions.post).map((opt) => (
-                <option key={opt.value} value={opt.value} className={opt.danger ? 'text-red-600' : ''}>
+                <option key={opt.value} value={opt.value} className={opt.danger ? 'text-red-700' : ''}>
                   {opt.label}
                 </option>
               ))}
             </select>
             {resolveStatus === 'resolved' && resolveAction === 'remove' && (
-              <p className="mt-1.5 text-xs text-red-600">
+              <p className="mt-1.5 text-xs text-red-700">
                 This permanently deletes the content. Other pending reports on it will be auto-resolved.
               </p>
             )}

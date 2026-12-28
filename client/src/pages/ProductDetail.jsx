@@ -274,7 +274,7 @@ export default function ProductDetail() {
     // Same outer structure as the loaded page below, so the photo that grew out of the
     // product card stays in place while the details arrive.
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         <div className="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
           <div className="h-12" />
           <div className="grid lg:grid-cols-[11fr_9fr] gap-6 lg:gap-14">
@@ -298,7 +298,7 @@ export default function ProductDetail() {
 
   if (error || !listing) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Product Not Found</h1>
@@ -312,7 +312,7 @@ export default function ProductDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28">
         <nav aria-label="Breadcrumb" className="h-12 flex items-center gap-2 text-[15px] text-gray-600 whitespace-nowrap">
           <Link to="/marketplace" className="py-2 hover:underline underline-offset-4">Marketplace</Link>
@@ -384,7 +384,7 @@ export default function ProductDetail() {
             )}
             <p className="mt-4 text-lg leading-relaxed">
               {pickupPlace && <><span className="font-semibold">Pick up at {pickupPlace}.</span>{' '}</>}
-              Pay cash when you collect it.
+              Pay cash when you collect it, or online with GCash or Maya.
             </p>
 
             <div className="mt-6 space-y-6">
@@ -400,7 +400,7 @@ export default function ProductDetail() {
                     {listing.is_featured && <Badge variant="warning">Featured</Badge>}
                   </div>
                 </div>
-                {modError && <p className="mb-3 text-sm text-red-600">{modError}</p>}
+                {modError && <p className="mb-3 text-sm text-red-700">{modError}</p>}
                 {listing.status !== 'archived' && (
                   <textarea
                     rows={2}
@@ -423,7 +423,7 @@ export default function ProductDetail() {
                     </Button>
                   )}
                   <Button className="flex-1" variant="outline" onClick={handleFeatureToggle} disabled={modLoading}>
-                    <Star className={`w-4 h-4`} weight={listing.is_featured ? 'fill' : undefined} />
+                    <Star className={`w-4 h-4`} solid={!!(listing.is_featured)} />
                     {listing.is_featured ? 'Unfeature' : 'Feature'}
                   </Button>
                 </div>
@@ -518,7 +518,7 @@ export default function ProductDetail() {
                     Message seller
                   </Button>
                 )}
-                {messageError && <p className="w-full text-red-600">{messageError}</p>}
+                {messageError && <p className="w-full text-red-700">{messageError}</p>}
               </div>
             )}
 
@@ -625,7 +625,7 @@ export default function ProductDetail() {
       <Modal open={showReport} onClose={() => setShowReport(false)} title="Report Listing">
         <form onSubmit={handleReport} className="space-y-4">
           {reportError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {reportError}
             </p>
           )}

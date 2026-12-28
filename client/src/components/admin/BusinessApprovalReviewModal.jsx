@@ -7,7 +7,7 @@ import Button from '../ui/Button';
 
 const STATUS_ICON = {
   approved: <CheckCircle className="w-5 h-5 text-green-600" aria-label="Approved" />,
-  rejected: <XCircle className="w-5 h-5 text-red-600" aria-label="Rejected" />,
+  rejected: <XCircle className="w-5 h-5 text-red-700" aria-label="Rejected" />,
   pending: <Clock className="w-5 h-5 text-amber-600" aria-label="Pending review" />,
   missing: <Minus className="w-5 h-5 text-gray-300" aria-label="Not submitted" />,
 };
@@ -149,7 +149,7 @@ export default function BusinessApprovalReviewModal({ business, onClose, onChang
                   </div>
 
                   {doc.status === 'rejected' && doc.notes && (
-                    <p className="mt-2 text-xs text-red-600">Reason: {doc.notes}</p>
+                    <p className="mt-2 text-xs text-red-700">Reason: {doc.notes}</p>
                   )}
 
                   {doc.id && rejectingDocId !== doc.id && (
@@ -162,7 +162,7 @@ export default function BusinessApprovalReviewModal({ business, onClose, onChang
                           type="button"
                           onClick={() => { setRejectingDocId(doc.id); setDocReason(''); }}
                           disabled={busyId === doc.id || doc.status === 'rejected'}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-40"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 rounded-md transition-colors disabled:opacity-40"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           Reject
@@ -235,7 +235,7 @@ export default function BusinessApprovalReviewModal({ business, onClose, onChang
                     type="button"
                     onClick={startRejectBusiness}
                     disabled={!data.canReject || deciding}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-red-600 border border-red-200 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-red-700 border border-red-200 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <XCircle className="w-4 h-4" />
                     Reject business

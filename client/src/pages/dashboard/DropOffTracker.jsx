@@ -133,7 +133,7 @@ export default function DropOffTracker() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Drop-off Tracker</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Drop-off Tracker</h1>
           <p className="text-gray-500 mt-1">Record residents selling materials to your facility.</p>
         </div>
         <Button onClick={() => setShowNewModal(true)}>
@@ -144,7 +144,7 @@ export default function DropOffTracker() {
       {actionError && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between gap-3">
           <p className="text-sm text-red-700">{actionError}</p>
-          <button onClick={() => setActionError('')} className="p-1 text-red-400 hover:text-red-600">
+          <button onClick={() => setActionError('')} className="p-1 text-red-400 hover:text-red-700">
             <XCircle className="w-4 h-4" />
           </button>
         </div>
@@ -158,7 +158,7 @@ export default function DropOffTracker() {
       </div>
 
       {/* Search */}
-      <Card padding={false}>
+      <Card padding={false} className="overflow-clip">
         <div className="p-4 border-b border-gray-100">
           <form onSubmit={handleSearch} className="flex gap-3">
             <div className="relative flex-1">

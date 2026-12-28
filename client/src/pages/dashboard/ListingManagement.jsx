@@ -89,7 +89,7 @@ export default function ListingManagement() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">My Listings</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">My Listings</h1>
           <p className="text-gray-500">{total} total listings</p>
         </div>
         <Button onClick={() => setShowCreateModal(true)}>
@@ -287,10 +287,12 @@ function ListingRow({ listing, onEdit, onImages, onDelete, onPublish }) {
             <span>{listing.quantity_available} in stock</span>
             <span>{listing.view_count || 0} views</span>
             <span>{listing.sold_count || 0} sold</span>
-            <span className="flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 text-yellow-400" weight="fill" />
-              {(parseFloat(listing.rating_avg) || 0).toFixed(1)} ({listing.rating_count || 0})
-            </span>
+            {listing.rating_count > 0 && (
+              <span className="flex items-center gap-1">
+                <Star className="w-3.5 h-3.5 text-yellow-500" solid />
+                {(parseFloat(listing.rating_avg) || 0).toFixed(1)} ({listing.rating_count})
+              </span>
+            )}
           </div>
 
           <div className="mt-2 -ml-3 flex flex-wrap items-center [&_button]:px-3">
@@ -305,7 +307,7 @@ function ListingRow({ listing, onEdit, onImages, onDelete, onPublish }) {
                 <Eye className="w-3.5 h-3.5" /> {listing.status === 'rejected' ? 'Resubmit for approval' : 'Submit for approval'}
               </Button>
             )}
-            <Button variant="ghost" size="sm" onClick={onDelete} className="text-red-600 hover:text-red-700 hover:bg-red-50">
+            <Button variant="ghost" size="sm" onClick={onDelete} className="text-red-700 hover:text-red-700 hover:bg-red-50">
               <Trash2 className="w-3.5 h-3.5" /> Delete
             </Button>
           </div>
@@ -385,7 +387,7 @@ function ListingFormModal({ open, onClose, categories, listing, onSubmit, submit
     <Modal open={open} onClose={onClose} title={isEdit ? 'Edit Listing' : 'Create Listing'} maxWidth="max-w-2xl">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">{error}</div>
+          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{error}</div>
         )}
         {listing?.status === 'active' && (
           <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
@@ -600,9 +602,9 @@ function ImageManagementModal({ open, onClose, listing, onUpdate }) {
                     className="w-8 h-8 bg-white rounded-full flex items-center justify-center hover:bg-red-50 transition-colors"
                   >
                     {deletingId === img.id ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-red-600" />
+                      <Loader2 className="w-4 h-4 animate-spin text-red-700" />
                     ) : (
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                      <Trash2 className="w-4 h-4 text-red-700" />
                     )}
                   </button>
                 </div>

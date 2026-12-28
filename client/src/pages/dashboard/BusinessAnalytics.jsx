@@ -73,7 +73,7 @@ export default function BusinessAnalytics() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Analytics</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Analytics</h1>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 animate-pulse">
           {[...Array(4)].map((_, i) => (
@@ -89,12 +89,12 @@ export default function BusinessAnalytics() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Analytics</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Analytics</h1>
           <p className="text-gray-500 mt-1">View your business performance metrics.</p>
         </div>
         <Card>
           <div className="text-center py-12">
-            <p className="text-sm text-red-600 font-medium">{error}</p>
+            <p className="text-sm text-red-700 font-medium">{error}</p>
             <button
               type="button"
               onClick={fetchStats}
@@ -121,7 +121,7 @@ export default function BusinessAnalytics() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Analytics</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Analytics</h1>
           <p className="text-gray-500 mt-1">View your business performance metrics.</p>
         </div>
         <div className="glide segments self-start">

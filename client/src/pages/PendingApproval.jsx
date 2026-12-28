@@ -135,7 +135,7 @@ export default function PendingApproval() {
       : 'Upload all 3 required documents, then submit your business for review.';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <header className="bg-white border-b border-gray-100">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Logo size="lg" />
@@ -199,7 +199,7 @@ export default function PendingApproval() {
               </div>
             )}
 
-            <ul className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-100">
+            <ul className="card divide-y divide-gray-100">
               {data.documents.map((doc) => {
                 const meta = SLOT_STATUS[doc.status] || SLOT_STATUS.missing;
                 const Icon = meta.icon;
@@ -210,7 +210,7 @@ export default function PendingApproval() {
                       <div className="flex items-start gap-3 min-w-0">
                         <Icon className={`w-5 h-5 mt-0.5 shrink-0 ${
                           doc.status === 'approved' ? 'text-green-600'
-                            : doc.status === 'rejected' ? 'text-red-600'
+                            : doc.status === 'rejected' ? 'text-red-700'
                               : doc.status === 'pending' ? 'text-amber-600' : 'text-gray-400'
                         }`}
                         />
@@ -222,7 +222,7 @@ export default function PendingApproval() {
                             </p>
                           )}
                           {doc.status === 'rejected' && (
-                            <p className="mt-1 text-xs text-red-600">
+                            <p className="mt-1 text-xs text-red-700">
                               {doc.notes ? `Rejected: ${doc.notes}` : 'Rejected. Please upload a corrected copy.'}
                             </p>
                           )}
@@ -254,7 +254,7 @@ export default function PendingApproval() {
                       </div>
                     </div>
                     {slotErrors[doc.type] && (
-                      <p className="mt-2 text-xs text-red-600">{slotErrors[doc.type]}</p>
+                      <p className="mt-2 text-xs text-red-700">{slotErrors[doc.type]}</p>
                     )}
                   </li>
                 );

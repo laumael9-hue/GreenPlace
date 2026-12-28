@@ -85,7 +85,7 @@ export default function Notifications() {
     <div className="max-w-3xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Notifications</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Notifications</h1>
           {unreadCount > 0 && (
             <p className="text-sm text-gray-500 mt-1">{unreadCount} unread</p>
           )}
@@ -111,7 +111,7 @@ export default function Notifications() {
         ))}
       </div>
 
-      <Card padding={false}>
+      <Card padding={false} className="overflow-clip">
         {loading ? (
           <div className="flex justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
@@ -165,7 +165,7 @@ export default function Notifications() {
                     type="button"
                     aria-label="Delete notification"
                     onClick={(e) => removeNotification(e, item.id)}
-                    className="shrink-0 p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    className="shrink-0 p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

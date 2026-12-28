@@ -48,7 +48,7 @@ export default function ForumBookmarks() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Saved Posts</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Saved Posts</h1>
         <p className="text-gray-500 mt-1">Posts you&apos;ve saved for later.</p>
       </div>
 
@@ -69,7 +69,7 @@ export default function ForumBookmarks() {
                 className="absolute top-3 right-3 p-1.5 rounded-full text-yellow-500 hover:bg-yellow-50 transition-colors z-10"
                 title="Remove bookmark"
               >
-                <Bookmark className="w-5 h-5" weight="fill" />
+                <Bookmark className="w-5 h-5" solid />
               </button>
               <Link to={`/forum/thread/${thread.slug}`} className="block">
                 <div className="flex items-start gap-3 pr-8">

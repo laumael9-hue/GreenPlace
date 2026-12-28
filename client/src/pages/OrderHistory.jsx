@@ -56,14 +56,10 @@ export default function OrderHistory() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-brand text-onbrand rounded-3xl">
-        <div className="px-5 sm:px-8 py-5 sm:py-8">
-          <h1 className="text-4xl sm:text-5xl font-semibold leading-none">My orders</h1>
-        </div>
-      </div>
+    <div className="min-h-screen">
+      <h1 className="text-4xl sm:text-5xl font-semibold leading-none">My orders</h1>
 
-      <div className="max-w-5xl py-6">
+      <div className="py-6">
         {/* Filter */}
         <div className="glide flex gap-2 mb-6 overflow-x-auto pb-2 [scrollbar-width:none]">
           {filterOptions.map(opt => (
@@ -80,7 +76,7 @@ export default function OrderHistory() {
         {loading ? (
           <div className="space-y-4" aria-label="Loading orders">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-200/70 p-5 animate-pulse">
+              <div key={i} className="card p-5 animate-pulse">
                 <div className="flex items-center justify-between">
                   <div className="h-4 bg-gray-200 rounded w-40" />
                   <div className="h-5 bg-gray-200 rounded-full w-20" />
@@ -119,9 +115,9 @@ export default function OrderHistory() {
 
               return (
                 <Link key={order.id} to={`/orders/${order.id}`}>
-                  <Card padding={false} className="p-4 sm:p-5 hover:border-gray-400 transition-colors duration-200 group">
+                  <Card padding={false} className="p-4 sm:p-5 hover:bg-gray-100 transition-colors duration-200 group">
                     <div className="flex items-center gap-4 sm:gap-5">
-                      <div className="w-20 aspect-[4/5] sm:w-24 bg-primary-50 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="w-20 aspect-[4/5] sm:w-24 bg-white rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
                         {firstItem?.listing_image ? (
                           <img src={firstItem.listing_image} alt="" className="w-full h-full object-cover" />
                         ) : (

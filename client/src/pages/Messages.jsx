@@ -80,7 +80,7 @@ function MenuItem({ icon: Icon, onClick, danger, children }) {
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left hover:bg-gray-50 ${
-        danger ? 'text-red-600' : 'text-gray-700'
+        danger ? 'text-red-700' : 'text-gray-700'
       }`}
     >
       <Icon className="w-4 h-4 shrink-0" />
@@ -535,7 +535,7 @@ export default function Messages() {
   // Render
   // ----------------------------------------------------------
   return (
-    <div className="flex h-[calc(100vh-9rem)] min-h-[480px] bg-white border border-gray-200 rounded-xl overflow-hidden">
+    <div className="flex h-[calc(100vh-9rem)] min-h-[480px] bg-white border border-gray-200 rounded-3xl overflow-hidden">
       {/* Conversations list */}
       <div
         className={`${
@@ -923,7 +923,7 @@ export default function Messages() {
                 </p>
               ) : (
                 <>
-                  {sendError && <p className="text-xs text-red-600 mb-2">{sendError}</p>}
+                  {sendError && <p className="text-xs text-red-700 mb-2">{sendError}</p>}
                   {messages.length === 0 && !msgLoading && (
                     <div className="flex gap-2 overflow-x-auto pb-2 mb-1">
                       {QUICK_REPLIES.map((reply) => (
@@ -1028,7 +1028,7 @@ export default function Messages() {
               <span>Also block {otherName} so they can&apos;t message me</span>
             </label>
           )}
-          {reportError && <p className="text-sm text-red-600">{reportError}</p>}
+          {reportError && <p className="text-sm text-red-700">{reportError}</p>}
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setReportTarget(null)}>
               Cancel

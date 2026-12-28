@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Search, ShoppingBag, ChevronDown, User, LayoutDashboard, LogOut } from '../../icons';
+import { Menu, X, ShoppingBag, ChevronDown, User, LayoutDashboard, LogOut } from '../../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import Avatar from '../ui/Avatar';
 import { roleLabel } from '../../lib/roleLabel';
 import Logo from '../ui/Logo';
+import ProductSearch from './ProductSearch';
 
 export default function Navbar({ onMenuToggle, menuOpen }) {
   const { isAuthenticated, profile, logout } = useAuth();
@@ -20,12 +21,6 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
     } finally {
       navigate('/login', { replace: true });
     }
-  };
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const q = new FormData(e.currentTarget).get('search').trim();
-    navigate(q ? `/marketplace?search=${encodeURIComponent(q)}` : '/marketplace');
   };
 
   const pill = (to) => {
@@ -49,7 +44,7 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
 
   return (
     <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-3">
-      <div className="flex items-center justify-between h-16 px-4 sm:px-6 mx-auto rounded-full max-w-7xl bg-white border border-gray-200">
+      <div className="flex items-center justify-between h-16 px-4 sm:px-6 mx-auto rounded-full max-w-[82rem] bg-white shadow-[0_8px_28px_-12px_rgb(13_46_31/0.25)]">
         <div className="flex items-center gap-4">
           <button
             onClick={onMenuToggle}
@@ -74,16 +69,7 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
 
         <div className="flex items-center gap-3">
           {/* The marketplace has its own search; the space stays so the menu does not shift */}
-          <form action="/marketplace" onSubmit={handleSearch} role="search" className={`relative hidden xl:block ${pathname === '/marketplace' ? 'invisible' : ''}`}>
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-            <input
-              name="search"
-              type="search"
-              aria-label="Search products"
-              placeholder="Search products"
-              className="w-56 h-11 pl-10 pr-4 rounded-full bg-gray-100 text-[15px] placeholder-gray-500 outline-none focus:ring-2 focus:ring-primary-600"
-            />
-          </form>
+          <ProductSearch className={`hidden xl:block w-60 ${pathname === '/marketplace' ? 'invisible' : ''}`} />
           {isAuthenticated ? (
             <>
               <button
@@ -132,7 +118,7 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
                     <div className="border-t border-gray-100 my-1" />
                     <button
                       onClick={() => { handleLogout(); setProfileOpen(false); }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-700 hover:bg-red-50 transition-colors"
                     >
                       <LogOut className="w-4 h-4" /> Sign Out
                     </button>

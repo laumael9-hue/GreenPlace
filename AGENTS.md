@@ -8,7 +8,7 @@ GreenPlace is a web platform for sustainable living in Metro Cebu. It connects r
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, Vite, Tailwind CSS, React Router, Axios, React-Leaflet, lucide-react |
+| Frontend | React 18, Vite, Tailwind CSS, React Router, Axios, React-Leaflet, MingCute icons in `src/icons.jsx` |
 | Backend | Node.js, Express.js, CommonJS modules |
 | Database | Supabase PostgreSQL (auth, storage, RLS) |
 | Payments | PayMongo (test mode), Cash on Pickup |
@@ -72,7 +72,7 @@ cd server && npm run dev      # Start with nodemon
 ```jsx
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Filter } from 'lucide-react';
+import { Search, Filter } from '../icons';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
@@ -106,7 +106,7 @@ export default function ComponentName() {
 - Custom `primary` color scale (primary-50 through primary-700)
 - Responsive: `sm:`, `lg:`, `xl:` breakpoints
 - Conditional classes: inline template literals with ternary
-- Icons: `lucide-react` exclusively
+- Icons: import from `src/icons.jsx` only (add `solid` for the filled drawing)
 
 ### State Management
 - React Context API (AuthContext, CartContext)
@@ -116,7 +116,7 @@ export default function ComponentName() {
 ### Import Order
 1. React core (`react`, `react-dom`)
 2. React Router (`react-router-dom`)
-3. Third-party icons (`lucide-react`)
+3. Icons (`src/icons.jsx`)
 4. Third-party libs (`react-leaflet`, `axios`)
 5. Internal API (`../lib/api`)
 6. Context hooks (`../context/AuthContext`)

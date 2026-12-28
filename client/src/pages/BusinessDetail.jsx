@@ -196,7 +196,7 @@ export default function BusinessDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
+      <div className="min-h-screen py-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="animate-pulse space-y-6">
             <div className="h-8 bg-gray-200 rounded w-48" />
@@ -211,7 +211,7 @@ export default function BusinessDetail() {
 
   if (error || !business) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <Store className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-2">Business Not Found</h1>
@@ -229,7 +229,7 @@ export default function BusinessDetail() {
   const lng = hasLocation ? parseFloat(business.longitude) : null;
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-2 pb-12">
+    <div className="min-h-screen pt-2 pb-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back link */}
         <Link to="/establishments" className="inline-flex items-center gap-1 min-h-[44px] text-gray-700 hover:text-gray-950 mb-2">
@@ -238,7 +238,7 @@ export default function BusinessDetail() {
         </Link>
 
         {/* Header */}
-        <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden mb-6">
+        <div className="card overflow-hidden mb-6">
           {business.cover_image_url ? (
             <img src={business.cover_image_url} alt="" className="w-full h-40 sm:h-56 object-cover" />
           ) : (
@@ -259,7 +259,7 @@ export default function BusinessDetail() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2">
                   {business.rating_avg > 0 && (
                     <span className="flex items-center gap-1 text-sm">
-                      <Star className="w-4 h-4 text-yellow-400" weight="fill" />
+                      <Star className="w-4 h-4 text-yellow-400" solid />
                       {parseFloat(business.rating_avg).toFixed(1)}
                       <span className="text-gray-600">({business.rating_count} reviews)</span>
                     </span>
@@ -328,7 +328,7 @@ export default function BusinessDetail() {
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">
                   <ShoppingBag className="w-5 h-5 inline mr-2 text-primary-600" />
                   Shop
-                  <span className="ml-2 text-sm font-normal text-gray-400">({shopTotal})</span>
+                  <span className="ml-2 text-sm font-normal text-gray-600">({shopTotal})</span>
                 </h2>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-8 stagger-in">
                   {shopListings.map((listing) => (
@@ -361,7 +361,7 @@ export default function BusinessDetail() {
             <Card className="p-6">
               <div className="flex items-center justify-between mb-4 gap-3">
                 <h2 className="text-lg font-semibold text-gray-900">
-                  <Star className="w-5 h-5 inline mr-2 text-yellow-400" weight="fill" />
+                  <Star className="w-5 h-5 inline mr-2 text-yellow-400" solid />
                   Reviews
                 </h2>
                 <Button size="sm" variant={myReview ? 'outline' : 'primary'} onClick={handleReviewClick}>
@@ -501,7 +501,7 @@ export default function BusinessDetail() {
                   Message Business
                 </Button>
                 {messageError && (
-                  <p className="text-xs text-red-600 mt-2">{messageError}</p>
+                  <p className="text-xs text-red-700 mt-2">{messageError}</p>
                 )}
                 {reportSent ? (
                   <p className="text-xs text-gray-500 mt-3 text-center">
@@ -578,7 +578,7 @@ export default function BusinessDetail() {
       <Modal open={showReport} onClose={() => setShowReport(false)} title="Report Business">
         <form onSubmit={handleReport} className="space-y-4">
           {reportError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {reportError}
             </p>
           )}

@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { IconContext } from '@phosphor-icons/react/dist/lib/context'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { MessagesProvider } from './context/MessagesContext'
@@ -17,9 +16,7 @@ createRoot(document.getElementById('root')).render(
         <CartProvider>
           <MessagesProvider>
             <NotificationsProvider>
-              <IconContext.Provider value={{ weight: 'bold' }}>
-                <App />
-              </IconContext.Provider>
+              <App />
             </NotificationsProvider>
           </MessagesProvider>
         </CartProvider>

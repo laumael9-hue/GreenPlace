@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
+import palette from '../../palette.js';
+import { placePin, chosenPin, youPin } from '../lib/mapPins';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
@@ -13,44 +15,6 @@ import PageHeader from '../components/layout/PageHeader';
 import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
 import EmptyState from '../components/ui/EmptyState';
-
-// ============================================================
-// Leaflet Icons
-// ============================================================
-
-const defaultIcon = L.icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-
-const selectedIcon = L.icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  iconSize: [30, 48],
-  iconAnchor: [15, 48],
-  popupAnchor: [1, -40],
-  shadowSize: [48, 48],
-  className: 'selected-marker',
-});
-
-const userIcon = L.icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-  className: 'user-marker',
-});
-
-L.Marker.prototype.options.icon = defaultIcon;
 
 // ============================================================
 // Constants
@@ -281,19 +245,19 @@ export default function FindEstablishments() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <PageHeader title="Find establishments" note="Recycling centers, junk shops and eco stores in Metro Cebu">
-        <div className="glide segments !bg-onbrand/15 self-start sm:self-center shrink-0">
+        <div className="glide segments self-start sm:self-center shrink-0">
           <button
             onClick={() => setViewMode('map')}
-            className={`segment ${viewMode === 'map' ? 'is-active' : '!text-onbrand'}`}
+            className={`segment ${viewMode === 'map' ? 'is-active' : ''}`}
           >
             <MapPin className="w-4 h-4 inline mr-1" />
             Map
           </button>
           <button
             onClick={() => setViewMode('list')}
-            className={`segment ${viewMode === 'list' ? 'is-active' : '!text-onbrand'}`}
+            className={`segment ${viewMode === 'list' ? 'is-active' : ''}`}
           >
             <Store className="w-4 h-4 inline mr-1" />
             List
@@ -510,7 +474,7 @@ export default function FindEstablishments() {
 
               {/* User location marker */}
               {userLocation && (
-                <Marker position={userLocation} icon={userIcon}>
+                <Marker position={userLocation} icon={youPin}>
                   <Popup>
                     <div className="text-center font-medium text-sm">Your Location</div>
                   </Popup>
@@ -523,7 +487,7 @@ export default function FindEstablishments() {
                   <Marker
                     key={biz.id}
                     position={[parseFloat(biz.latitude), parseFloat(biz.longitude)]}
-                    icon={selectedBusiness?.id === biz.id ? selectedIcon : defaultIcon}
+                    icon={selectedBusiness?.id === biz.id ? chosenPin : placePin}
                     eventHandlers={{
                       click: () => focusOnBusiness(biz),
                     }}
@@ -546,7 +510,7 @@ export default function FindEstablishments() {
                         <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
                           {biz.rating_avg > 0 && (
                             <span className="flex items-center gap-1">
-                              <Star className="w-3 h-3 text-yellow-400" weight="fill" />
+                              <Star className="w-3 h-3 text-yellow-400" solid />
                               {parseFloat(biz.rating_avg).toFixed(1)}
                               <span>({biz.rating_count})</span>
                             </span>
@@ -560,15 +524,15 @@ export default function FindEstablishments() {
                         </div>
                         <div className="flex flex-wrap gap-1 mb-2">
                           {biz.accepts_drop_offs && (
-                            <Badge variant="success" className="text-[10px] px-1.5 py-0.5">Drop-off</Badge>
+                            <Badge variant="success" className="!text-xs">Drop-off</Badge>
                           )}
                           {biz.has_marketplace && (
-                            <Badge variant="info" className="text-[10px] px-1.5 py-0.5">Marketplace</Badge>
+                            <Badge variant="info" className="!text-xs">Marketplace</Badge>
                           )}
                         </div>
                         <Link
                           to={`/establishments/${biz.slug}`}
-                          className="block w-full text-center text-xs bg-action text-onaction py-1.5 rounded-lg hover:bg-action-hover transition-colors"
+                          className="block w-full text-center text-sm font-semibold !text-onaction bg-action py-2.5 rounded-full hover:bg-action-hover transition-colors"
                         >
                           View Details
                         </Link>
@@ -581,36 +545,23 @@ export default function FindEstablishments() {
 
             {/* Cluster styles override */}
             <style>{`
-              .user-marker {
-                filter: hue-rotate(120deg);
-              }
-              .selected-marker {
-                filter: hue-rotate(220deg) brightness(1.2);
-                z-index: 1000 !important;
-              }
               .leaflet-popup-content-wrapper {
-                border-radius: 12px;
+                border-radius: 20px;
               }
               .leaflet-popup-content {
-                margin: 8px 12px;
+                margin: 12px 14px;
               }
-              .marker-cluster-small {
-                background-color: rgba(34, 197, 94, 0.2);
+              .leaflet-container {
+                font-family: inherit;
               }
-              .marker-cluster-small div {
-                background-color: rgba(34, 197, 94, 0.6);
+              .marker-cluster {
+                background-color: rgb(18 63 42 / 0.25);
               }
-              .marker-cluster-medium {
-                background-color: rgba(34, 197, 94, 0.3);
-              }
-              .marker-cluster-medium div {
-                background-color: rgba(34, 197, 94, 0.7);
-              }
-              .marker-cluster-large {
-                background-color: rgba(34, 197, 94, 0.4);
-              }
-              .marker-cluster-large div {
-                background-color: rgba(34, 197, 94, 0.8);
+              .marker-cluster div {
+                background-color: ${palette.primary[900]};
+                color: #fff;
+                font-weight: 600;
+                font-size: 14px;
               }
             `}</style>
           </div>
@@ -620,7 +571,7 @@ export default function FindEstablishments() {
             {loading ? (
               <div className="space-y-3">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="bg-white rounded-2xl border border-gray-200/70 p-4 animate-pulse">
+                  <div key={i} className="card p-4 animate-pulse">
                     <div className="flex gap-3">
                       <div className="w-12 h-12 bg-gray-200 rounded-lg" />
                       <div className="flex-1 space-y-2">
@@ -650,10 +601,10 @@ export default function FindEstablishments() {
                   <div
                     key={biz.id}
                     onClick={() => focusOnBusiness(biz)}
-                    className={`flex flex-col bg-white rounded-2xl border p-5 cursor-pointer transition-[border-color,box-shadow] duration-200 ${
+                    className={`flex flex-col card p-5 cursor-pointer transition-[background-color,box-shadow] duration-200 ${
                       selectedBusiness?.id === biz.id
-                        ? 'border-primary-600 shadow-[inset_0_0_0_1px_theme(colors.primary.600)]'
-                        : 'border-gray-200 hover:border-gray-400'
+                        ? 'shadow-[inset_0_0_0_2px_theme(colors.primary.900)]'
+                        : 'hover:bg-gray-100'
                     }`}
                   >
                     <div className="flex gap-3">
@@ -671,7 +622,7 @@ export default function FindEstablishments() {
                         <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
                           {biz.rating_avg > 0 && (
                             <span className="flex items-center gap-1">
-                              <Star className="w-3 h-3 text-yellow-400" weight="fill" />
+                              <Star className="w-3 h-3 text-yellow-400" solid />
                               {parseFloat(biz.rating_avg).toFixed(1)}
                               <span>({biz.rating_count})</span>
                             </span>

@@ -135,7 +135,7 @@ export default function ReviewModal({
           Post anonymously
         </label>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
 
         <div className="flex flex-wrap justify-end gap-3 pt-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>

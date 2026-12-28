@@ -159,7 +159,7 @@ export default function Profile() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Profile</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Profile</h1>
         <p className="text-gray-500 mt-1">Manage your account information.</p>
       </div>
 
@@ -225,13 +225,13 @@ export default function Profile() {
                 size="sm"
                 onClick={handleRemoveAvatar}
                 disabled={removing || isPendingDeletion}
-                className="text-red-600 hover:text-red-700"
+                className="text-red-700 hover:text-red-700"
               >
                 <Trash2 className="w-4 h-4" />
                 Remove
               </Button>
             )}
-            {errors.avatar && <p className="text-xs text-red-600">{errors.avatar}</p>}
+            {errors.avatar && <p className="text-xs text-red-700">{errors.avatar}</p>}
             <p className="text-xs text-gray-500">JPG, PNG or WebP. Max 5MB.</p>
           </div>
         </div>
@@ -355,7 +355,7 @@ export default function Profile() {
             {isPendingDeletion ? (
               <span className="font-medium text-amber-600">Pending Deletion</span>
             ) : (
-              <span className={`font-medium ${profile?.is_active ? 'text-green-600' : 'text-red-600'}`}>
+              <span className={`font-medium ${profile?.is_active ? 'text-green-600' : 'text-red-700'}`}>
                 {profile?.is_active ? 'Active' : 'Inactive'}
               </span>
             )}
@@ -370,9 +370,9 @@ export default function Profile() {
       </Card>
 
       {!isPendingDeletion && (
-        <Card className="border-red-200">
+        <Card className="!bg-red-50">
           <CardHeader>
-            <CardTitle className="text-red-600">Danger Zone</CardTitle>
+            <CardTitle className="text-red-700">Danger Zone</CardTitle>
           </CardHeader>
           <div className="space-y-3">
             <p className="text-sm text-gray-600">

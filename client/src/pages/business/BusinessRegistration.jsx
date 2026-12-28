@@ -367,14 +367,14 @@ export default function BusinessRegistration() {
         <Card>
           <div className="text-center py-8">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle className="w-8 h-8 text-red-600" />
+              <AlertTriangle className="w-8 h-8 text-red-700" />
             </div>
             <h2 className="text-xl font-bold text-gray-900">Application Needs Attention</h2>
             <p className="text-gray-500 mt-2">
               Your application for <strong>{existingBusiness.name}</strong> was not approved.
             </p>
             {existingBusiness.rejection_reason && (
-              <p className="text-sm text-red-600 mt-2 bg-red-50 border border-red-100 rounded-lg px-4 py-2 inline-block">
+              <p className="text-sm text-red-700 mt-2 bg-red-50 border border-red-100 rounded-lg px-4 py-2 inline-block">
                 {existingBusiness.rejection_reason}
               </p>
             )}
@@ -479,7 +479,7 @@ export default function BusinessRegistration() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Register Your Business</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Register Your Business</h1>
         <p className="text-gray-500 mt-1">Complete the steps below to register your waste management establishment.</p>
       </div>
 
@@ -705,7 +705,7 @@ export default function BusinessRegistration() {
                     />
                     <button
                       onClick={() => removeMaterial(i)}
-                      className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-6"
+                      className="p-2 text-red-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors mt-6"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

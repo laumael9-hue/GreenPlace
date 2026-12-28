@@ -12,8 +12,8 @@ const CONDITION_LABELS = {
 
 const peso = (amount) => `₱${parseFloat(amount).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
-// `photo` sets the photo's shape; `onGreen` tints the small text for the bright green shelf.
-export default function ListingCard({ listing, onAddToCart, addingToCart, className = '', photo = 'aspect-[4/5]', onGreen = false }) {
+// `photo` sets the photo's shape.
+export default function ListingCard({ listing, onAddToCart, addingToCart, className = '', photo = 'aspect-[4/5]' }) {
   const navigate = useNavigate();
   const isAdding = addingToCart === listing.id;
   const soldOut = listing.quantity_available < 1;
@@ -22,7 +22,6 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
   const city = listing.city || listing.business?.city;
   const to = `/marketplace/${listing.slug}`;
   const wasPrice = parseFloat(listing.original_price) > listing.price ? listing.original_price : null;
-  const quiet = onGreen ? 'text-onbrand/85' : 'text-gray-600';
 
   const link = {
     to,
@@ -33,7 +32,7 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
   return (
     <article data-card className={`group flex flex-col ${className}`}>
       <Link {...link} tabIndex={-1} aria-hidden="true" className="relative block">
-        <div data-card-photo className={`${photo} min-h-0 overflow-clip rounded-2xl ${onGreen ? 'bg-white/20' : 'bg-primary-50'}`}>
+        <div data-card-photo className={`${photo} min-h-0 overflow-clip rounded-2xl bg-primary-50`}>
           {listing.primary_image ? (
             <img
               src={listing.primary_image}
@@ -62,9 +61,9 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
           <p className="mt-0.5 font-display text-lg sm:text-xl font-semibold tabular-nums">
             {peso(listing.price)}
             {listing.unit && listing.unit !== 'piece' && (
-              <span className={`ml-1 font-sans text-sm font-normal ${quiet}`}>per {listing.unit}</span>
+              <span className="ml-1 font-sans text-sm font-normal text-gray-600">per {listing.unit}</span>
             )}
-            {wasPrice && <s className={`ml-2 font-sans text-sm font-normal ${quiet}`}>{peso(wasPrice)}</s>}
+            {wasPrice && <s className="ml-2 font-sans text-sm font-normal text-gray-600">{peso(wasPrice)}</s>}
           </p>
         </div>
         {onAddToCart && !soldOut && (
@@ -75,19 +74,19 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
             title="Add to cart"
             className="w-11 h-11 shrink-0 rounded-full bg-action text-onaction flex items-center justify-center hover:bg-action-hover active:scale-90 transition-[background-color,transform] duration-200"
           >
-            {isAdding ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" weight="bold" />}
+            {isAdding ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
           </button>
         )}
       </div>
-      <p className={`mt-1 text-sm leading-snug ${quiet}`}>
+      <p className="mt-1 text-sm leading-snug text-gray-600">
         {city ? `Pick up in ${city}` : 'Pick up at the shop'}
       </p>
-      <p className={`text-sm truncate ${quiet}`}>
+      <p className="text-sm truncate text-gray-600">
         {sellerName}{listing.condition && `, ${CONDITION_LABELS[listing.condition] || listing.condition}`}
       </p>
       {(listing.rating_count || 0) > 0 && (
-        <p className={`flex items-center gap-1 mt-0.5 text-sm ${quiet}`}>
-          <Star className={`w-3.5 h-3.5 ${onGreen ? '' : 'text-yellow-400'}`} weight="fill" />
+        <p className="flex items-center gap-1 mt-0.5 text-sm text-gray-600">
+          <Star className="w-3.5 h-3.5 text-yellow-500" solid />
           {parseFloat(listing.rating_avg || 0).toFixed(1)} ({listing.rating_count})
         </p>
       )}

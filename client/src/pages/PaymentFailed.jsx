@@ -8,12 +8,12 @@ export default function PaymentFailed() {
   const orderId = searchParams.get('order_id');
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Card>
           <div className="text-center py-8">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <XCircle className="w-8 h-8 text-red-600" />
+              <XCircle className="w-8 h-8 text-red-700" />
             </div>
             <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-2">Payment Failed</h1>
             <p className="text-gray-500 mb-1">Your payment could not be completed.</p>

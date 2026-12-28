@@ -31,7 +31,7 @@ export default function StarRating({ value = 0, onChange, size = 'md', className
           aria-label={`${star} star${star > 1 ? 's' : ''}`}
         >
           <Star
-            weight="fill"
+            solid
             className={`${starSize} ${
               star <= active ? 'text-yellow-400' : 'text-gray-300'
             }`}

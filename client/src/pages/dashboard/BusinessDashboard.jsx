@@ -70,7 +70,7 @@ export default function BusinessDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Dashboard</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Business Dashboard</h1>
           <p className="text-gray-500 mt-1">Get started by registering your business.</p>
         </div>
         <Card>
@@ -98,7 +98,7 @@ export default function BusinessDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Dashboard</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Business Dashboard</h1>
           <p className="text-gray-500 mt-1">Complete your registration to access all features.</p>
         </div>
 
@@ -129,7 +129,7 @@ export default function BusinessDashboard() {
         </Card>
 
         {business.rejection_reason && (
-          <Card className="border-red-200">
+          <Card className="!bg-red-50">
             <div className="p-4">
               <p className="text-sm text-red-800">
                 <strong>Rejection Reason:</strong> {business.rejection_reason}
@@ -154,7 +154,7 @@ export default function BusinessDashboard() {
     },
     rejected: {
       color: 'bg-red-50 border-red-200',
-      iconColor: 'text-red-600',
+      iconColor: 'text-red-700',
       icon: <AlertTriangle className="w-5 h-5" />,
       title: 'Registration Rejected',
       desc: business.rejection_reason
@@ -163,7 +163,7 @@ export default function BusinessDashboard() {
     },
     suspended: {
       color: 'bg-red-50 border-red-200',
-      iconColor: 'text-red-600',
+      iconColor: 'text-red-700',
       icon: <AlertTriangle className="w-5 h-5" />,
       title: 'Business Suspended',
       desc: 'Your business has been suspended. Contact support for more information.',
@@ -182,7 +182,7 @@ export default function BusinessDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Dashboard</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Business Dashboard</h1>
         <p className="text-gray-500 mt-1">Manage your business, listings, and orders.</p>
       </div>
 

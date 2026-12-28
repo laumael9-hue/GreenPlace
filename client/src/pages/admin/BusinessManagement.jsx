@@ -210,7 +210,7 @@ export default function BusinessManagement() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Management</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Business Management</h1>
           <p className="text-gray-500 mt-1">Review, approve, and manage business registrations.</p>
         </div>
         <div className="flex gap-2">
@@ -245,7 +245,7 @@ export default function BusinessManagement() {
       </div>
 
       {/* Search & Filter */}
-      <Card padding={false}>
+      <Card padding={false} className="overflow-clip">
         <div className="p-4 border-b border-gray-100">
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -568,7 +568,7 @@ export default function BusinessManagement() {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-              <XCircle className="w-5 h-5 text-red-600" />
+              <XCircle className="w-5 h-5 text-red-700" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Reject Business</h3>

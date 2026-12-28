@@ -86,7 +86,7 @@ export default function ReviewManagement() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Reviews</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Reviews</h1>
         <p className="text-gray-500 mt-1">See what customers are saying and respond to their feedback</p>
       </div>
 
@@ -109,7 +109,7 @@ export default function ReviewManagement() {
       {error && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between gap-3">
           <p className="text-sm text-red-700">{error}</p>
-          <button onClick={() => setError('')} className="p-1 text-red-400 hover:text-red-600">
+          <button onClick={() => setError('')} className="p-1 text-red-400 hover:text-red-700">
             <XCircle className="w-4 h-4" />
           </button>
         </div>
@@ -255,7 +255,7 @@ export default function ReviewManagement() {
               <p className="text-xs text-gray-500 text-right mt-1">{replyText.length}/1000</p>
             </div>
 
-            {replyError && <p className="text-sm text-red-600">{replyError}</p>}
+            {replyError && <p className="text-sm text-red-700">{replyError}</p>}
 
             <div className="flex flex-wrap justify-end gap-3">
               <Button type="button" variant="outline" onClick={() => setReplyTarget(null)} disabled={replyLoading}>

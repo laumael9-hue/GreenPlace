@@ -580,7 +580,7 @@ export default function ForumThread() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 {thread.is_announcement && (
-                  <span className="flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded">
+                  <span className="flex items-center gap-1 text-xs font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded">
                     <Megaphone className="w-3 h-3" />Announcement
                   </span>
                 )}
@@ -622,7 +622,7 @@ export default function ForumThread() {
                 }`}
                 title={thread.isBookmarked ? 'Remove bookmark' : 'Bookmark'}
               >
-                <Bookmark className={`w-5 h-5`} weight={thread.isBookmarked ? 'fill' : undefined} />
+                <Bookmark className={`w-5 h-5`} solid={!!(thread.isBookmarked)} />
               </button>
             )}
             <button
@@ -765,7 +765,7 @@ export default function ForumThread() {
       >
         <div className="space-y-4">
           {deleteError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
               {deleteError}
             </p>
           )}
@@ -789,7 +789,7 @@ export default function ForumThread() {
       <Modal open={showReport} onClose={() => setShowReport(false)} title="Report Content">
         <form onSubmit={handleReport} className="space-y-4">
           {reportError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
               {reportError}
             </p>
           )}

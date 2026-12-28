@@ -159,7 +159,7 @@ export default function Marketplace() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <PageHeader title="Marketplace">
         <div className="relative w-full sm:max-w-md">
           <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 pointer-events-none" />
@@ -169,7 +169,7 @@ export default function Marketplace() {
             placeholder="Search products"
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
-            className="w-full pl-12 pr-5 h-[52px] rounded-full border-0 outline-none focus:ring-2 focus:ring-primary-950 text-gray-900 bg-white placeholder-gray-600"
+            className="w-full pl-12 pr-5 h-[52px] rounded-full outline-none focus:ring-2 focus:ring-primary-900 text-gray-900 bg-gray-100 placeholder-gray-600"
           />
         </div>
       </PageHeader>

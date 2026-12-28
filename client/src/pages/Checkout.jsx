@@ -174,7 +174,7 @@ export default function Checkout() {
 
   if (selectedItems.length === 0 && items.length > 0) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <Card>
             <div className="text-center py-12">
@@ -193,7 +193,7 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <Card>
             <div className="text-center py-12">
@@ -215,7 +215,7 @@ export default function Checkout() {
     : (isPayMongo ? 'Pay now' : 'Place order');
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <PageHeader title="Checkout">
         <Link to="/cart" className="self-start sm:self-auto min-h-[44px] inline-flex items-center font-semibold underline underline-offset-4 decoration-2 hover:decoration-4">Back to cart</Link>
       </PageHeader>

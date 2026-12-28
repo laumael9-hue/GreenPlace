@@ -5,7 +5,7 @@ const primary = {
 export default {
   // Neutrals carry a little of the brand green, so black text and green belong together.
   gray: {
-    50: '#f7f9f6', 100: '#eef2ec', 200: '#dfe5dc', 300: '#c3ccc1', 400: '#8d998e', 500: '#5e6c62',
+    50: '#f3f7f0', 100: '#eaf0e6', 200: '#dce4d8', 300: '#c3ccc1', 400: '#8d998e', 500: '#5e6c62',
     600: '#48574d', 700: '#34443a', 800: '#20312a', 900: '#12241c', 950: '#0b1a14',
   },
   primary,
@@ -20,6 +20,4 @@ export default {
   onchosen: '#ffffff',
   pop: { DEFAULT: '#123f2a', hover: '#1d5a3d' }, // the button on a brand area
   onpop: '#ffffff',
-  mark: '#123f2a', // logo
-  onmark: '#a6e67d',
 };

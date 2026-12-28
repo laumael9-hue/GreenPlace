@@ -13,7 +13,7 @@ export default function Avatar({ src, name = '', size = 'md', className = '' }) 
 
   if (!src || imgError) {
     return (
-      <div className={`${sizeMap[size]} rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold ${className}`}>
+      <div className={`${sizeMap[size]} shrink-0 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center font-semibold ${className}`}>
         {initials || '?'}
       </div>
     );
@@ -24,7 +24,7 @@ export default function Avatar({ src, name = '', size = 'md', className = '' }) 
       src={src}
       alt={name}
       onError={() => setImgError(true)}
-      className={`${sizeMap[size]} rounded-full object-cover ${className}`}
+      className={`${sizeMap[size]} shrink-0 rounded-full object-cover ${className}`}
     />
   );
 }

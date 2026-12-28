@@ -115,14 +115,14 @@ export default function DropOffHistory() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Drop-off History</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Drop-off History</h1>
         <p className="text-gray-500 mt-1">View your past recycling drop-offs</p>
       </div>
 
       {actionError && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between gap-3">
           <p className="text-sm text-red-700">{actionError}</p>
-          <button onClick={() => setActionError('')} className="p-1 text-red-400 hover:text-red-600">
+          <button onClick={() => setActionError('')} className="p-1 text-red-400 hover:text-red-700">
             <XCircle className="w-4 h-4" />
           </button>
         </div>
@@ -347,7 +347,7 @@ export default function DropOffHistory() {
                     </div>
                   ) : (
                     <Button className="w-full" onClick={() => setShowReviewModal(true)}>
-                      <Star className="w-4 h-4 text-yellow-400" weight="fill" />
+                      <Star className="w-4 h-4 text-yellow-400" solid />
                       Review Facility
                     </Button>
                   )}

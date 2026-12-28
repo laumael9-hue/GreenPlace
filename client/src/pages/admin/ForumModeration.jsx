@@ -161,7 +161,7 @@ export default function ForumModeration() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Forum Moderation</h1>
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Forum Moderation</h1>
           <p className="text-gray-600 mt-1">Manage reports and moderate forum content.</p>
         </div>
         <Button className="self-start" onClick={() => navigate('/forum', { state: { newAnnouncement: true } })}>
@@ -406,7 +406,7 @@ export default function ForumModeration() {
                       <button
                         onClick={() => { setRemoveError(''); setRemoveTarget(thread); }}
                         disabled={actionLoading}
-                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        className="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
                         title="Remove thread"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -439,7 +439,7 @@ export default function ForumModeration() {
       <Modal open={!!removeTarget} onClose={() => setRemoveTarget(null)} title="Remove Thread" maxWidth="max-w-sm">
         <div className="space-y-4">
           {removeError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {removeError}
             </p>
           )}
@@ -460,7 +460,7 @@ export default function ForumModeration() {
       <Modal open={showResolveModal} onClose={() => setShowResolveModal(false)} title="Resolve Report">
         <form onSubmit={handleResolve} className="space-y-4">
           {resolveError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {resolveError}
             </p>
           )}
@@ -488,13 +488,13 @@ export default function ForumModeration() {
               className="field w-full"
             >
               {(contentActionOptions[selectedReport?.target_type] || contentActionOptions.post).map((opt) => (
-                <option key={opt.value} value={opt.value} className={opt.danger ? 'text-red-600' : ''}>
+                <option key={opt.value} value={opt.value} className={opt.danger ? 'text-red-700' : ''}>
                   {opt.label}
                 </option>
               ))}
             </select>
             {resolveStatus === 'resolved' && resolveAction === 'remove' && (
-              <p className="mt-1.5 text-xs text-red-600">
+              <p className="mt-1.5 text-xs text-red-700">
                 This permanently deletes the content. Other pending reports on it will be auto-resolved.
               </p>
             )}

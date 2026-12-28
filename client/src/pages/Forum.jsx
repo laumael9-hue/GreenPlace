@@ -23,8 +23,8 @@ function PostCard({ thread, onReact, onReport }) {
   const isOwnThread = !!user && thread.author?.id === user.id;
   return (
     <Link to={`/forum/thread/${thread.slug}`}>
-      <Card className={`hover:border-gray-400 transition-colors ${
-        thread.is_announcement ? 'border-red-200 bg-red-50/40' : ''
+      <Card className={`hover:bg-gray-100 transition-colors ${
+        thread.is_announcement ? '!bg-red-50' : ''
       }`}>
         <div className="flex items-start gap-3">
           <Avatar
@@ -43,7 +43,7 @@ function PostCard({ thread, onReact, onReport }) {
                 })}
               </span>
               {thread.is_announcement && (
-                <span className="flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                <span className="flex items-center gap-1 text-xs font-medium text-red-700 bg-red-50 px-2 py-0.5 rounded-full">
                   <Megaphone className="w-3 h-3" />
                   Announcement
                 </span>
@@ -328,7 +328,7 @@ export default function Forum() {
     return (
       <div className="max-w-2xl mx-auto space-y-4" aria-label="Loading forum">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="bg-white rounded-2xl border border-gray-200/70 p-5 animate-pulse">
+          <div key={i} className="card p-5 animate-pulse">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gray-200 rounded-full" />
               <div className="space-y-2">
@@ -351,7 +351,7 @@ export default function Forum() {
     <div className={`max-w-2xl mx-auto space-y-6 ${isAuthenticated ? '' : 'px-4 pt-6'}`}>
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Community</h1>
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.05]">Community</h1>
         <div className="flex items-center gap-2">
           {isAuthenticated && (
             <Link to="/bookmarks">
@@ -576,7 +576,7 @@ export default function Forum() {
       <Modal open={showReport} onClose={() => setShowReport(false)} title="Report Content">
         <form onSubmit={handleReport} className="space-y-4">
           {reportError && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
               {reportError}
             </p>
           )}

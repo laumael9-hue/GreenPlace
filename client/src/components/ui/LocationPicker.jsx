@@ -1,20 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
-import L from 'leaflet';
 import { MapPin, Crosshair } from '../../icons';
+import { placePin } from '../../lib/mapPins';
 import { searchAddresses, reverseGeocode } from '../../lib/geocoding';
 
 const CEBU_CENTER = [10.3157, 123.8854];
-
-const pickerIcon = L.icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
 
 function MapClickHandler({ onPositionChange }) {
   useMapEvents({
@@ -176,7 +166,7 @@ export default function LocationPicker({ latitude, longitude, address, onChange 
           <MapClickHandler onPositionChange={onChange} />
           <FlyToPosition center={hasPosition ? [currentLat, currentLng] : null} />
           {hasPosition && (
-            <Marker position={[currentLat, currentLng]} icon={pickerIcon} />
+            <Marker position={[currentLat, currentLng]} icon={placePin} />
           )}
         </MapContainer>
       </div>
