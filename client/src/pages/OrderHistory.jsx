@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ChevronRight, Store, ShoppingBag } from 'lucide-react';
+import { ShoppingBag, Package } from 'lucide-react';
 import api from '../lib/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -9,11 +9,13 @@ const statusConfig = {
   pending: { variant: 'warning', label: 'Pending', dot: 'bg-amber-400' },
   confirmed: { variant: 'info', label: 'Confirmed', dot: 'bg-blue-400' },
   processing: { variant: 'info', label: 'Processing', dot: 'bg-blue-400' },
-  ready_for_pickup: { variant: 'purple', label: 'Ready for Pickup', dot: 'bg-purple-400' },
+  ready_for_pickup: { variant: 'ready', label: 'Ready for Pickup', dot: 'bg-primary-500' },
   completed: { variant: 'success', label: 'Completed', dot: 'bg-green-400' },
   cancelled: { variant: 'danger', label: 'Cancelled', dot: 'bg-red-400' },
   refunded: { variant: 'danger', label: 'Refunded', dot: 'bg-red-400' },
 };
+
+const formatDay = (d) => new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
 
 export default function OrderHistory() {
   const [orders, setOrders] = useState([]);
@@ -56,24 +58,19 @@ export default function OrderHistory() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-primary-500 text-primary-950 rounded-3xl">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-3xl sm:text-5xl font-semibold text-primary-950">My Orders</h1>
-          <p className="mt-1 text-primary-950/80">{pagination.total} total orders</p>
+        <div className="px-5 sm:px-8 py-5 sm:py-8">
+          <h1 className="text-4xl sm:text-5xl font-semibold leading-none">My orders</h1>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-5xl py-6">
         {/* Filter */}
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+        <div className="glide flex gap-2 mb-6 overflow-x-auto pb-2 [scrollbar-width:none]">
           {filterOptions.map(opt => (
             <button
               key={opt.value}
               onClick={() => setFilter(opt.value)}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-                filter === opt.value
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:border-primary-300'
-              }`}
+              className={`chip ${filter === opt.value ? 'is-active' : ''}`}
             >
               {opt.label}
             </button>
@@ -110,7 +107,7 @@ export default function OrderHistory() {
             </div>
           </Card>
         ) : (
-          <div className="space-y-4 stagger-in">
+          <div className="grid gap-3">
             {orders.map(order => {
               const statusInfo = order.refund_status === 'refunded'
                 ? statusConfig.refunded
@@ -122,57 +119,33 @@ export default function OrderHistory() {
 
               return (
                 <Link key={order.id} to={`/orders/${order.id}`}>
-                  <Card padding={false} className="p-4 sm:p-6 hover:shadow-lg hover:border-primary-300 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group">
-                    <div className="flex items-center gap-4">
-                      {/* Item Image */}
-                      <div className="w-12 h-12 sm:w-20 sm:h-20 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden group-hover:ring-2 group-hover:ring-primary-200 transition-all">
+                  <Card padding={false} className="p-4 sm:p-5 hover:border-gray-400 transition-colors duration-200 group">
+                    <div className="flex items-center gap-4 sm:gap-5">
+                      <div className="w-20 aspect-[4/5] sm:w-24 bg-primary-50 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
                         {firstItem?.listing_image ? (
-                          <img
-                            src={firstItem.listing_image}
-                            alt={itemTitle}
-                            className="w-full h-full object-cover"
-                          />
+                          <img src={firstItem.listing_image} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          <Package className="w-6 h-6 sm:w-8 sm:h-8 text-gray-300" />
+                          <Package className="w-7 h-7 text-primary-300" />
                         )}
                       </div>
-
-                      {/* Order Info */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm font-bold text-gray-900 whitespace-nowrap">#{order.order_number}</span>
-                          <span className="flex items-center gap-1.5">
-                            <span className={`w-2 h-2 rounded-full ${statusInfo.dot}`}></span>
-                            <span className="text-xs font-medium text-gray-600">{statusInfo.label}</span>
-                          </span>
+                      <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-1.5">
+                        <div className="flex-1 min-w-0">
+                          <p className="flex items-center gap-2 font-medium">
+                            <span className={`w-2.5 h-2.5 shrink-0 rounded-full ${statusInfo.dot}`} />
+                            {statusInfo.label}
+                          </p>
+                          <p className="mt-1 font-display text-xl font-semibold leading-snug group-hover:underline underline-offset-4 decoration-2">
+                            {itemTitle}{itemQty > 1 && ` × ${itemQty}`}{itemCount > 1 && ` and ${itemCount - 1} more`}
+                          </p>
+                          <p className="mt-1 text-gray-600">
+                            {order.business?.name || 'Individual seller'}, {formatDay(order.created_at)}
+                            {order.preferred_pickup_date && `. Pickup ${formatDay(order.preferred_pickup_date + 'T00:00:00')}`}
+                          </p>
+                          <p className="text-sm text-gray-600">{order.order_number}</p>
                         </div>
-
-                        <p className="text-sm font-medium text-gray-700 truncate">
-                          {itemTitle}{itemCount > 1 ? ` +${itemCount - 1} more` : ''} × {itemQty}
+                        <p className="text-xl font-semibold tabular-nums">
+                          ₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
                         </p>
-
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-gray-400">
-                          <span className="flex items-center gap-1">
-                            <Store className="w-3 h-3" />
-                            {order.business?.name || 'Individual Seller'}
-                          </span>
-                          <span>•</span>
-                          <span>{new Date(order.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                          {order.preferred_pickup_date && (
-                            <>
-                              <span>•</span>
-                              <span>Pickup: {new Date(order.preferred_pickup_date + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Price + Arrow */}
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="text-base sm:text-lg font-bold text-primary-600">
-                          ₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
-                        </span>
-                        <ChevronRight className="hidden sm:block w-5 h-5 text-gray-300 group-hover:text-primary-400 transition-colors" />
                       </div>
                     </div>
                   </Card>

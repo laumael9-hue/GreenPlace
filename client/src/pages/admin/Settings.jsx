@@ -127,9 +127,9 @@ export default function SettingsPage() {
         <div key={field.key} className="flex items-center justify-between gap-4 py-3">
           <div>
             <p className="text-sm font-medium text-gray-700">{field.label}</p>
-            <p className="text-xs text-gray-400">{field.hint}</p>
+            <p className="text-xs text-gray-500">{field.hint}</p>
           </div>
-          <span className="text-xs text-gray-400">Not set</span>
+          <span className="text-xs text-gray-500">Not set</span>
         </div>
       );
     }
@@ -140,7 +140,7 @@ export default function SettingsPage() {
         <div key={field.key} className="flex items-center justify-between gap-4 py-3">
           <div>
             <p className="text-sm font-medium text-gray-700">{field.label}</p>
-            <p className="text-xs text-gray-400">{field.hint}</p>
+            <p className="text-xs text-gray-500">{field.hint}</p>
           </div>
           <button
             type="button"
@@ -163,7 +163,7 @@ export default function SettingsPage() {
 
     return (
       <div key={field.key} className="py-3">
-        <label htmlFor={field.key} className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor={field.key} className="block text-[15px] font-medium text-gray-900 mb-1">
           {field.label}
         </label>
         <input
@@ -172,9 +172,9 @@ export default function SettingsPage() {
           min={field.type === 'int' ? '0' : undefined}
           value={value}
           onChange={(e) => setValue(field.key, e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="field w-full"
         />
-        <p className="text-xs text-gray-400 mt-1">{field.hint}</p>
+        <p className="text-xs text-gray-500 mt-1">{field.hint}</p>
       </div>
     );
   };
@@ -183,7 +183,7 @@ export default function SettingsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">System Settings</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">System Settings</h1>
           <p className="text-gray-500 mt-1">Configure application-wide behavior.</p>
         </div>
         <div className="flex justify-center py-16">
@@ -197,7 +197,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">System Settings</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">System Settings</h1>
           <p className="text-gray-500 mt-1">Configure application-wide behavior.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      <p className="text-xs text-gray-400 flex items-center gap-1">
+      <p className="text-xs text-gray-500 flex items-center gap-1">
         <Settings className="w-3.5 h-3.5" />
         Changes are recorded in the moderator audit log. Keys: {Object.keys(descriptions).length} settings loaded.
       </p>

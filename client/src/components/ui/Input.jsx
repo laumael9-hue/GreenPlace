@@ -1,22 +1,35 @@
-export default function Input({ label, error, id, className = '', ...props }) {
-  const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
+import { useId, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+
+export default function Input({ label, error, hint, id, type, className = '', ...props }) {
+  const autoId = useId();
+  const inputId = id || autoId;
+  const [shown, setShown] = useState(false);
+  const isPassword = type === 'password';
   return (
     <div className={className}>
-      {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1.5">
-          {label}
-        </label>
-      )}
-      <input
-        id={inputId}
-        className={`block w-full px-3.5 py-2.5 bg-white text-gray-900 border rounded-xl shadow-sm focus:outline-none focus:ring-4 sm:text-sm transition-all duration-200 ease-out-expo ${
-          error
-            ? 'border-red-300 focus:ring-red-500/15 focus:border-red-500'
-            : 'border-gray-200 hover:border-gray-300 focus:ring-primary-500/15 focus:border-primary-500'
-        }`}
-        {...props}
-      />
-      {error && <p className="mt-1.5 text-xs text-red-600">{error}</p>}
+      {label && <label htmlFor={inputId} className="block font-medium mb-1.5">{label}</label>}
+      <div className="relative">
+        <input
+          id={inputId}
+          type={isPassword && shown ? 'text' : type}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? `${inputId}-note` : undefined}
+          className={`field w-full ${isPassword ? 'pr-12' : ''}`}
+          {...props}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setShown(!shown)}
+            aria-label={shown ? 'Hide password' : 'Show password'}
+            className="absolute inset-y-0 right-0 w-12 flex items-center justify-center rounded-xl text-gray-500 hover:text-gray-950 transition-colors"
+          >
+            {shown ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+          </button>
+        )}
+      </div>
+      {(error || hint) && <p id={`${inputId}-note`} className={`mt-1.5 text-sm ${error ? 'text-red-700' : 'text-gray-600'}`}>{error || hint}</p>}
     </div>
   );
 }

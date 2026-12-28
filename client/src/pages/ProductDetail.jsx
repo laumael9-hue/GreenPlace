@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ShoppingBag, Store, MapPin, Tag, Package, Minus, Plus, Loader2, Zap, Flag, Mail, Star, Archive, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Store, Package, Minus, Plus, Loader2, Flag, Star, Archive, RotateCcw } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -9,6 +9,8 @@ import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
 import Modal from '../components/ui/Modal';
 import StarRating from '../components/ui/StarRating';
+import ImageViewer from '../components/ui/ImageViewer';
+import ListingCard from '../components/marketplace/ListingCard';
 import ReviewSummary from '../components/reviews/ReviewSummary';
 import ReviewCard from '../components/reviews/ReviewCard';
 import ReviewModal from '../components/reviews/ReviewModal';
@@ -16,16 +18,21 @@ import { formatStatus } from '../lib/formatStatus';
 
 const CONDITION_LABELS = {
   new: 'New',
-  like_new: 'Like New',
+  like_new: 'Like new',
   good: 'Good',
   fair: 'Fair',
   used: 'Used',
 };
 
+const PHOTO_FRAME = 'relative aspect-[4/5] max-h-[58svh] w-full sm:max-h-none lg:aspect-auto lg:h-[min(46rem,calc(100vh-8.5rem))]';
+const PHOTO_COLUMN = '-mx-4 sm:mx-0 lg:sticky lg:top-24 lg:self-start';
+const ARROW = 'absolute top-1/2 -translate-y-1/2 w-11 h-11 bg-white rounded-full flex items-center justify-center hover:bg-primary-100 transition-colors';
+const peso = (amount) => `₱${parseFloat(amount).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+
 export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const { state, pathname } = useLocation();
   const { isAuthenticated, user, role } = useAuth();
   const isAdmin = role === 'admin';
   const { addItem, items: cartItems } = useCart();
@@ -38,7 +45,10 @@ export default function ProductDetail() {
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [addingToCart, setAddingToCart] = useState(false);
-  const [addedMessage, setAddedMessage] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(null);
+  const [more, setMore] = useState([]);
+  const [buyVisible, setBuyVisible] = useState(true);
+  const buyRef = useRef(null);
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reportDescription, setReportDescription] = useState('');
@@ -69,6 +79,31 @@ export default function ProductDetail() {
     fetchListing();
   }, [slug]);
 
+  // Other products to look at: the same shop first, then the rest of the marketplace
+  useEffect(() => {
+    if (!listing?.id) return;
+    let cancelled = false;
+    setSelectedImage(0);
+    setQuantity(1);
+    api.get('/marketplace/listings', { params: { limit: 20 } })
+      .then(({ data }) => {
+        if (cancelled) return;
+        const others = (data.listings || []).filter((l) => l.id !== listing.id && l.quantity_available > 0);
+        const sameShop = (l) => l.business && l.business.id === listing.business?.id;
+        setMore([...others.filter(sameShop), ...others.filter((l) => !sameShop(l))].slice(0, 4));
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [listing?.id, listing?.business?.id]);
+
+  // On phones a buy bar appears once the main button has scrolled out of view
+  useEffect(() => {
+    if (!buyRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => setBuyVisible(entry.isIntersecting), { rootMargin: '-88px 0px -60px' });
+    observer.observe(buyRef.current);
+    return () => observer.disconnect();
+  }, [listing?.id, loading]);
+
   const fetchReviews = useCallback(async (listingId, page = 1) => {
     if (!listingId) return;
     setReviewsLoading(true);
@@ -91,9 +126,11 @@ export default function ProductDetail() {
     if (listing?.id) fetchReviews(listing.id, 1);
   }, [listing?.id, fetchReviews]);
 
+  const askToLogIn = (reason) => navigate('/login', { state: { from: pathname, reason } });
+
   const handleReviewClick = () => {
     if (!isAuthenticated) {
-      navigate('/login');
+      askToLogIn('Log in to write a review.');
       return;
     }
     setShowReviewModal(true);
@@ -135,25 +172,21 @@ export default function ProductDetail() {
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      window.location.href = '/login';
+      askToLogIn(`Log in to buy ${listing.title}. We'll bring you straight back.`);
       return;
     }
     setAddingToCart(true);
-    const result = await addItem(listing.id, quantity);
+    await addItem(listing.id, quantity);
     setAddingToCart(false);
-    if (result.success) {
-      setAddedMessage(true);
-      setTimeout(() => setAddedMessage(false), 2000);
-    }
   };
 
   const handleBuyNow = async () => {
     if (!isAuthenticated) {
-      window.location.href = '/login';
+      askToLogIn(`Log in to buy ${listing.title}. We'll bring you straight back.`);
       return;
     }
     setAddingToCart(true);
-    const result = await addItem(listing.id, quantity);
+    const result = await addItem(listing.id, quantity, { showCart: false });
     setAddingToCart(false);
     if (result.success && result.cartItem) {
       sessionStorage.setItem('checkoutItems', JSON.stringify([result.cartItem.id]));
@@ -163,7 +196,7 @@ export default function ProductDetail() {
 
   const handleMessageSeller = async () => {
     if (!isAuthenticated) {
-      navigate('/login');
+      askToLogIn('Log in to message the seller.');
       return;
     }
     setMessaging(true);
@@ -173,7 +206,7 @@ export default function ProductDetail() {
       navigate(`/dashboard/messages/${data.conversation.id}`);
     } catch (err) {
       if (err?.response?.status === 401) {
-        navigate('/login');
+        askToLogIn('Please log in to continue.');
         return;
       }
       setMessageError(err?.response?.data?.error || 'Failed to start conversation');
@@ -184,7 +217,7 @@ export default function ProductDetail() {
 
   const openReport = () => {
     if (!isAuthenticated) {
-      navigate('/login');
+      askToLogIn('Please log in to continue.');
       return;
     }
     setReportReason('');
@@ -208,7 +241,7 @@ export default function ProductDetail() {
       setShowReport(false);
     } catch (err) {
       if (err?.response?.status === 401) {
-        navigate('/login');
+        askToLogIn('Please log in to continue.');
         return;
       }
       setReportError(err?.response?.data?.error || 'Failed to submit report. Please try again.');
@@ -231,25 +264,31 @@ export default function ProductDetail() {
   const viewerHold = listing?.viewer_hold || null;
   const availableQty = (listing?.quantity_available || 0) + (viewerHold?.quantity || 0);
 
+  const city = listing?.city || business?.city || seller?.city;
+  const pickupPlace = [business?.name || (seller && `${seller.first_name} ${seller.last_name}`), business?.address, city]
+    .filter((part, i, parts) => part && !parts.slice(0, i).some((earlier) => earlier?.includes(part)))
+    .join(', ');
+  const canBuy = !isAdmin && availableQty > 0;
+
   if (loading) {
     // Same outer structure as the loaded page below, so the photo that grew out of the
     // product card stays in place while the details arrive.
     return (
       <div className="min-h-screen bg-gray-50">
-        <div className="bg-white border-b border-gray-200 h-[45px]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <div data-product-photo style={{ viewTransitionName: 'product-photo' }} className="bg-gray-100 rounded-3xl overflow-hidden">
-                <div className="relative aspect-square">
-                  {state?.photo ? <img src={state.photo} alt="" className="w-full h-full object-contain" /> : <div className="skeleton w-full h-full" />}
+        <div className="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <div className="h-12" />
+          <div className="grid lg:grid-cols-[11fr_9fr] gap-6 lg:gap-14">
+            <div className={PHOTO_COLUMN}>
+              <div data-product-photo style={{ viewTransitionName: 'product-photo' }} className="bg-primary-50 sm:rounded-3xl overflow-hidden">
+                <div className={PHOTO_FRAME}>
+                  {state?.photo ? <img src={state.photo} alt="" className="w-full h-full object-cover" /> : <div className="skeleton w-full h-full" />}
                 </div>
               </div>
             </div>
-            <div role="status" aria-label="Loading product" className="space-y-4 pt-2">
-              <div className="skeleton h-10 w-3/4 rounded-lg" />
-              <div className="skeleton h-8 w-1/4 rounded-lg" />
-              <div className="skeleton h-40 rounded-2xl" />
+            <div role="status" aria-label="Loading product" className="space-y-5 pt-2">
+              <div className="skeleton h-12 w-3/4 rounded-xl" />
+              <div className="skeleton h-9 w-1/4 rounded-xl" />
+              <div className="skeleton h-[52px] mt-10 rounded-full" />
             </div>
           </div>
         </div>
@@ -262,7 +301,7 @@ export default function ProductDetail() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Product Not Found</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Product Not Found</h1>
           <p className="mt-2 text-gray-500">{error}</p>
           <Link to="/marketplace" className="mt-6 inline-block">
             <Button>Back to Marketplace</Button>
@@ -274,176 +313,81 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Breadcrumb */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <nav className="flex items-center gap-2 text-sm text-gray-500">
-            <Link to="/marketplace" className="hover:text-primary-600 transition-colors">Marketplace</Link>
-            <span>/</span>
-            {listing.category && (
-              <>
-                <Link
-                  to={`/marketplace?category=${listing.category.id}`}
-                  className="hover:text-primary-600 transition-colors"
-                >
-                  {listing.category.name}
-                </Link>
-                <span>/</span>
-              </>
-            )}
-            <span className="text-gray-900 truncate">{listing.title}</span>
-          </nav>
-        </div>
-      </div>
+      <div className="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28">
+        <nav aria-label="Breadcrumb" className="h-12 flex items-center gap-2 text-[15px] text-gray-600 whitespace-nowrap">
+          <Link to="/marketplace" className="py-2 hover:underline underline-offset-4">Marketplace</Link>
+          {listing.category && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link to={`/marketplace?category=${listing.category.id}`} className="py-2 truncate hover:underline underline-offset-4">{listing.category.name}</Link>
+            </>
+          )}
+        </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Image Gallery */}
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <div data-product-photo style={{ viewTransitionName: 'product-photo' }} className="bg-gray-100 rounded-3xl overflow-hidden">
-              <div className="relative aspect-square">
+        <div className="grid lg:grid-cols-[11fr_9fr] gap-6 lg:gap-14">
+          <div className={PHOTO_COLUMN}>
+            <div data-product-photo style={{ viewTransitionName: 'product-photo' }} className="bg-primary-50 sm:rounded-3xl overflow-hidden">
+              <div className={PHOTO_FRAME}>
                 {images.length > 0 ? (
-                  <>
-                    <img
-                      src={images[selectedImage]?.image_url}
-                      alt={listing.title}
-                      className="w-full h-full object-contain"
-                    />
-                    {images.length > 1 && (
-                      <>
-                        <button
-                          onClick={() => setSelectedImage(i => i > 0 ? i - 1 : images.length - 1)}
-                          className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white transition-colors"
-                        >
-                          <ChevronLeft className="w-5 h-5" />
-                        </button>
-                        <button
-                          onClick={() => setSelectedImage(i => i < images.length - 1 ? i + 1 : 0)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow hover:bg-white transition-colors"
-                        >
-                          <ChevronRight className="w-5 h-5" />
-                        </button>
-                      </>
-                    )}
-                  </>
+                  <button onClick={() => setViewerIndex(selectedImage)} aria-label="See the whole photo" className="block w-full h-full cursor-zoom-in">
+                    <img src={images[selectedImage]?.image_url} alt={listing.title} className="w-full h-full object-cover" />
+                  </button>
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <Package className="w-24 h-24 text-gray-300" />
+                    <Package className="w-24 h-24 text-primary-300" />
                   </div>
+                )}
+                {images.length > 1 && (
+                  <>
+                    <button onClick={() => setSelectedImage((i) => (i > 0 ? i - 1 : images.length - 1))} aria-label="Previous photo" className={`${ARROW} left-3`}>
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button onClick={() => setSelectedImage((i) => (i < images.length - 1 ? i + 1 : 0))} aria-label="Next photo" className={`${ARROW} right-3`}>
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
                 )}
               </div>
             </div>
 
-            {/* Thumbnail Strip */}
             {images.length > 1 && (
-              <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
+              <div className="mt-3 px-4 sm:px-0 flex gap-2 overflow-x-auto pb-2">
                 {images.map((img, i) => (
                   <button
                     key={img.id}
                     onClick={() => setSelectedImage(i)}
-                    className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-colors ${
-                      selectedImage === i ? 'border-primary-500 ring-2 ring-primary-100' : 'border-gray-200 hover:border-gray-300'
+                    aria-label={`Photo ${i + 1}`}
+                    aria-current={selectedImage === i}
+                    className={`shrink-0 w-16 h-20 rounded-xl overflow-hidden transition-opacity ${
+                      selectedImage === i ? 'ring-2 ring-primary-950 ring-inset p-1' : 'opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img.image_url} alt="" className="w-full h-full object-cover" />
+                    <img src={img.image_url} alt="" className="w-full h-full object-cover rounded-lg" />
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Product Info */}
-          <div className="space-y-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                {listing.category && (
-                  <Badge variant="neutral" className="mb-2">{listing.category.name}</Badge>
-                )}
-                <h1 className="text-3xl sm:text-5xl font-semibold text-gray-900">{listing.title}</h1>
-                <div className="flex items-center gap-2 mt-2">
-                  <StarRating value={parseFloat(listing.rating_avg) || 0} size="sm" />
-                  <span className="text-sm font-medium text-gray-700">
-                    {(parseFloat(listing.rating_avg) || 0).toFixed(1)}
-                  </span>
-                  <span className="text-sm text-gray-500">
-                    ({listing.rating_count || 0} review{listing.rating_count === 1 ? '' : 's'})
-                  </span>
-                </div>
-              </div>
-              {(!user || listing.seller?.id !== user.id) && (
-                <button
-                  onClick={openReport}
-                  className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-orange-500 transition-colors mt-1"
-                >
-                  <Flag className="w-4 h-4" />
-                  Report
-                </button>
-              )}
-            </div>
+          <div className="lg:pt-2">
+            <h1 className="text-4xl sm:text-5xl xl:text-6xl font-semibold leading-[1.02]">{listing.title}</h1>
+            <p className="mt-3 font-display text-3xl sm:text-4xl font-semibold tabular-nums">
+              {peso(listing.price)}
+              {listing.unit && listing.unit !== 'piece' && <span className="ml-2 font-sans text-lg font-normal text-gray-600">per {listing.unit}</span>}
+              {parseFloat(listing.original_price) > listing.price && <s className="ml-3 font-sans text-xl font-normal text-gray-600">{peso(listing.original_price)}</s>}
+            </p>
+            {listing.rating_count > 0 && (
+              <a href="#reviews" className="mt-2 inline-flex items-center gap-2 py-1 hover:underline underline-offset-4">
+                <StarRating value={parseFloat(listing.rating_avg) || 0} size="sm" />
+                {(parseFloat(listing.rating_avg) || 0).toFixed(1)} from {listing.rating_count} review{listing.rating_count === 1 ? '' : 's'}
+              </a>
+            )}
+            <p className="mt-4 text-lg leading-relaxed">
+              {pickupPlace && <><span className="font-semibold">Pick up at {pickupPlace}.</span>{' '}</>}
+              Pay cash when you collect it.
+            </p>
 
-            {/* Price */}
-            <div className="flex items-baseline gap-3">
-              <span className="text-4xl font-bold tracking-tight text-primary-600">
-                ₱{parseFloat(listing.price).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-              </span>
-              {listing.original_price && parseFloat(listing.original_price) > listing.price && (
-                <span className="text-lg text-gray-400 line-through">
-                  ₱{parseFloat(listing.original_price).toLocaleString('en-PH')}
-                </span>
-              )}
-              {listing.unit && listing.unit !== 'piece' && (
-                <span className="text-sm text-gray-500">/ {listing.unit}</span>
-              )}
-            </div>
-
-            {/* Meta */}
-            <div className="flex flex-wrap gap-3">
-              {listing.condition && (
-                <div className="flex items-center gap-1.5 text-sm text-gray-600 bg-white border border-gray-200/70 rounded-full px-3 py-1">
-                  <Tag className="w-4 h-4" />
-                  {CONDITION_LABELS[listing.condition] || listing.condition}
-                </div>
-              )}
-              {availableQty > 0 ? (
-                <div className="flex items-center gap-1.5 text-sm text-green-700 bg-green-50 border border-green-100 rounded-full px-3 py-1">
-                  <Package className="w-4 h-4" />
-                  {inCartQty > 0
-                    ? `${inCartQty} in your cart · ${availableQty} left`
-                    : `${availableQty} available`}
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 text-sm text-red-700 bg-red-50 border border-red-100 rounded-full px-3 py-1">
-                  <Package className="w-4 h-4" />
-                  Out of stock
-                </div>
-              )}
-              {listing.city && (
-                <div className="flex items-center gap-1.5 text-sm text-gray-600 bg-white border border-gray-200/70 rounded-full px-3 py-1">
-                  <MapPin className="w-4 h-4" />
-                  {listing.city}
-                </div>
-              )}
-              {listing.view_count > 0 && (
-                <span className="text-sm text-gray-400">{listing.view_count} views</span>
-              )}
-            </div>
-
-            {/* Description */}
-            <Card>
-              <h3 className="font-semibold text-gray-900 mb-2">Description</h3>
-              <p className="text-gray-600 whitespace-pre-wrap">{listing.description}</p>
-              {listing.material_type && (
-                <p className="mt-3 text-sm text-gray-500">
-                  <span className="font-medium">Material:</span> {listing.material_type}
-                </p>
-              )}
-              {listing.weight_kg && (
-                <p className="text-sm text-gray-500">
-                  <span className="font-medium">Weight:</span> {listing.weight_kg} kg
-                </p>
-              )}
-            </Card>
-
+            <div className="mt-6 space-y-6">
             {/* Admin moderation (replaces the purchase card for admins) */}
             {isAdmin && (
               <Card>
@@ -463,7 +407,7 @@ export default function ProductDetail() {
                     value={modReason}
                     onChange={(e) => setModReason(e.target.value)}
                     placeholder="Reason (optional), e.g., Reported for misleading content..."
-                    className="w-full mb-3 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                    className="field w-full mb-3 resize-none"
                   />
                 )}
                 <div className="flex gap-3">
@@ -498,147 +442,100 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {/* Quantity & Add to Cart */}
-            {!isAdmin && availableQty > 0 && (
-              <Card>
+            {!isAdmin && availableQty < 1 && <p className="text-lg font-semibold">Sold out</p>}
+            {canBuy && (
+              <div>
                 <div className="flex items-center gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                        className="w-9 h-9 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
-                      >
-                        <Minus className="w-4 h-4" />
-                      </button>
-                      <span className="w-12 text-center font-medium">{quantity}</span>
-                      <button
-                        onClick={() => setQuantity(q => Math.min(Math.max(1, availableQty - inCartQty), q + 1))}
-                        className="w-9 h-9 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-gray-500 mb-1">
-                      Subtotal: <span className="font-semibold text-gray-900">
-                        ₱{(parseFloat(listing.price) * quantity).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4 flex gap-3">
-                  <Button
-                    className="flex-1"
-                    onClick={handleAddToCart}
-                    disabled={addingToCart}
-                  >
-                    {addingToCart ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <ShoppingBag className="w-4 h-4" />
-                    )}
-                    {addedMessage ? 'Added to Cart!' : 'Add to Cart'}
-                  </Button>
-                  <Button
-                    className="flex-1"
-                    variant="primary"
-                    onClick={handleBuyNow}
-                    disabled={addingToCart}
-                  >
-                    <Zap className="w-4 h-4" />
-                    Buy Now
-                  </Button>
-                </div>
-              </Card>
-            )}
-
-            {/* Seller Info */}
-            {(business || seller) && (
-              <Card>
-                <h3 className="font-semibold text-gray-900 mb-3">
-                  {business ? 'Seller Business' : 'Seller'}
-                </h3>
-                <div className="flex items-center gap-3">
-                  {business?.logo_url ? (
-                    <img src={business.logo_url} alt="" className="w-12 h-12 rounded-lg object-cover" />
-                  ) : seller?.avatar_url ? (
-                    <img src={seller.avatar_url} alt="" className="w-12 h-12 rounded-full object-cover" />
-                  ) : (
-                    <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
-                      <Store className="w-6 h-6 text-primary-600" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    {business ? (
-                      <>
-                        <Link
-                          to={`/establishments/${business.slug}`}
-                          className="font-medium text-gray-900 hover:text-primary-600 transition-colors"
-                        >
-                          {business.name}
-                        </Link>
-                        {business.address && (
-                          <p className="text-sm text-gray-500 truncate">{business.address}</p>
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-medium text-gray-900">
-                          {seller?.first_name} {seller?.last_name}
-                        </p>
-                        {seller?.city && (
-                          <p className="text-sm text-gray-500">{seller.city}</p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  {business && (
-                    <Link
-                      to={`/establishments/${business.slug}`}
-                      className="text-sm text-primary-600 hover:text-primary-700 font-medium"
+                  <div role="group" aria-label="Quantity" className="flex items-center rounded-full border border-gray-300 bg-white">
+                    <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} aria-label="One fewer" className="w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-40 transition-colors">
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span aria-live="polite" className="w-8 text-center text-lg font-semibold tabular-nums">{quantity}</span>
+                    <button
+                      onClick={() => setQuantity((q) => Math.min(Math.max(1, availableQty - inCartQty), q + 1))}
+                      disabled={quantity >= availableQty - inCartQty}
+                      aria-label="One more"
+                      className="w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-40 transition-colors"
                     >
-                      View →
-                    </Link>
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <span className="text-gray-600">
+                    {inCartQty > 0 ? `${inCartQty} in your cart, ${availableQty} available` : `${availableQty} available`}
+                  </span>
+                </div>
+                <div ref={buyRef} className="mt-5 flex flex-col sm:flex-row gap-3">
+                  <Button size="lg" className="flex-1 min-h-[52px] font-semibold" onClick={handleAddToCart} disabled={addingToCart}>
+                    {addingToCart && <Loader2 className="w-5 h-5 animate-spin" />}
+                    Add to cart{quantity > 1 && `, ${peso(listing.price * quantity)}`}
+                  </Button>
+                  <Button size="lg" variant="outline" className="flex-1 min-h-[52px] font-semibold !border-primary-950 !text-primary-950" onClick={handleBuyNow} disabled={addingToCart}>
+                    Buy now
+                  </Button>
+                </div>
+              </div>
+            )}
+            </div>
+
+            <div className="mt-10 border-t border-gray-300 pt-6">
+              <p className="text-lg leading-relaxed whitespace-pre-wrap">{listing.description}</p>
+              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5">
+                {[
+                  ['Condition', CONDITION_LABELS[listing.condition] || listing.condition],
+                  ['Material', listing.material_type],
+                  ['Weight', listing.weight_kg && `${listing.weight_kg} kg`],
+                ].filter(([, value]) => value).map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-gray-600">{label}</dt>
+                    <dd className="font-medium">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {(business || seller) && (
+              <div className="mt-8 border-t border-gray-300 pt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+                {business?.logo_url || seller?.avatar_url ? (
+                  <img src={business?.logo_url || seller.avatar_url} alt="" className="w-14 h-14 rounded-full object-cover" />
+                ) : (
+                  <span className="w-14 h-14 rounded-full bg-primary-100 text-primary-950 flex items-center justify-center"><Store className="w-6 h-6" /></span>
+                )}
+                <div className="flex-1 min-w-[9rem]">
+                  {business ? (
+                    <Link to={`/establishments/${business.slug}`} className="font-display text-xl font-semibold hover:underline underline-offset-4 decoration-2">{business.name}</Link>
+                  ) : (
+                    <p className="font-display text-xl font-semibold">{seller.first_name} {seller.last_name}</p>
                   )}
+                  <p className="text-gray-600">
+                    {business?.rating_count > 0
+                      ? `${parseFloat(business.rating_avg).toFixed(1)} stars from ${business.rating_count} shop review${business.rating_count === 1 ? '' : 's'}`
+                      : city}
+                  </p>
                 </div>
                 {seller && (!user || seller.id !== user.id) && (
-                  <div className="mt-3 pt-3 border-t border-gray-100">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={handleMessageSeller}
-                      disabled={messaging}
-                    >
-                      {messaging ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Mail className="w-4 h-4" />
-                      )}
-                      Message Seller
-                    </Button>
-                    {messageError && (
-                      <p className="text-xs text-red-600 mt-2">{messageError}</p>
-                    )}
-                  </div>
+                  <Button variant="outline" className="min-h-[44px]" onClick={handleMessageSeller} disabled={messaging}>
+                    {messaging && <Loader2 className="w-4 h-4 animate-spin" />}
+                    Message seller
+                  </Button>
                 )}
-              </Card>
+                {messageError && <p className="w-full text-red-600">{messageError}</p>}
+              </div>
+            )}
+
+            {(!user || listing.seller?.id !== user.id) && (
+              <button onClick={openReport} className="mt-6 min-h-[44px] inline-flex items-center gap-2 text-[15px] text-gray-600 hover:text-gray-950 underline underline-offset-4">
+                <Flag className="w-4 h-4" />
+                Report this listing
+              </button>
             )}
           </div>
         </div>
 
-        {/* Reviews */}
-        <div className="mt-8">
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-4 gap-3">
-              <h2 className="text-lg font-semibold text-gray-900">
-                <Star className="w-5 h-5 inline mr-2 text-yellow-400" />
-                Reviews
-              </h2>
-              <Button size="sm" variant={myReview ? 'outline' : 'primary'} onClick={handleReviewClick}>
-                {myReview ? 'Edit Your Review' : 'Write a Review'}
+        <section id="reviews" className="scroll-mt-24 mt-16 sm:mt-24 max-w-3xl">
+            <div className="flex flex-wrap items-center justify-between mb-5 gap-3">
+              <h2 className="text-3xl sm:text-4xl font-semibold">Reviews</h2>
+              <Button variant="outline" className="min-h-[44px]" onClick={handleReviewClick}>
+                {myReview ? 'Edit your review' : 'Write a review'}
               </Button>
             </div>
 
@@ -648,13 +545,12 @@ export default function ProductDetail() {
               </div>
             ) : (
               <>
-                <ReviewSummary summary={reviewsSummary} />
+                {/* The star breakdown only says something once there are a few reviews */}
+                {reviewsPagination.total >= 5 && <ReviewSummary summary={reviewsSummary} />}
 
-                <div className="mt-4 pt-2 border-t border-gray-100">
+                <div className="border-t border-gray-300 pt-2">
                   {reviews.length === 0 ? (
-                    <p className="text-sm text-gray-500 py-4 text-center">
-                      No reviews yet. Be the first to review this product.
-                    </p>
+                    <p className="text-lg text-gray-600 py-4">No reviews yet.</p>
                   ) : (
                     reviews.map((review) => <ReviewCard key={review.id} review={review} />)
                   )}
@@ -687,9 +583,35 @@ export default function ProductDetail() {
                 )}
               </>
             )}
-          </Card>
-        </div>
+        </section>
+
+        {more.length > 0 && (
+          <section className="mt-16 sm:mt-24">
+            <h2 className="text-3xl sm:text-4xl font-semibold mb-7">More to look at</h2>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-10">
+              {more.map((l) => <ListingCard key={l.id} listing={l} />)}
+            </div>
+          </section>
+        )}
       </div>
+
+      {canBuy && (
+        <div
+          inert={buyVisible}
+          className={`lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white border-t border-gray-200 transition-transform duration-300 ease-out-expo ${buyVisible ? 'translate-y-full' : ''}`}
+        >
+          <p className="flex-1 min-w-0">
+            <span className="block truncate text-sm text-gray-600">{listing.title}</span>
+            <span className="font-display text-xl font-semibold tabular-nums">{peso(listing.price * quantity)}</span>
+          </p>
+          <Button size="lg" className="min-h-[52px] font-semibold" onClick={handleAddToCart} disabled={addingToCart}>
+            {addingToCart && <Loader2 className="w-5 h-5 animate-spin" />}
+            Add to cart
+          </Button>
+        </div>
+      )}
+
+      <ImageViewer images={images.map((img) => img.image_url)} index={viewerIndex} onClose={() => setViewerIndex(null)} />
 
       <ReviewModal
         open={showReviewModal}
@@ -708,11 +630,11 @@ export default function ProductDetail() {
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Reason</label>
             <select
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               required
             >
               <option value="">Select a reason...</option>
@@ -725,16 +647,16 @@ export default function ProductDetail() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Additional Details (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Additional Details (optional)</label>
             <textarea
               value={reportDescription}
               onChange={(e) => setReportDescription(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               placeholder="Provide more context..."
             />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setShowReport(false)}>Cancel</Button>
             <Button type="submit" variant="danger" disabled={reporting || !reportReason.trim()}>
               {reporting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Flag className="w-4 h-4 mr-2" />}

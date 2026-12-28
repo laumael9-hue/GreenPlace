@@ -40,7 +40,7 @@ export default function ReviewCard({ review, actions }) {
               <span className="text-sm font-semibold text-gray-900">{displayName(review)}</span>
               <StarRating value={review.rating} size="sm" />
             </div>
-            <span className="text-xs text-gray-400 flex items-center gap-1 whitespace-nowrap">
+            <span className="text-xs text-gray-500 flex items-center gap-1 whitespace-nowrap">
               <Calendar className="w-3 h-3" />
               {new Date(review.created_at).toLocaleDateString('en-PH', {
                 month: 'short',
@@ -75,7 +75,7 @@ export default function ReviewCard({ review, actions }) {
 
           {/* Business reply */}
           {review.business_reply && (
-            <div className="mt-3 ml-1 pl-3 border-l-2 border-primary-200 bg-gray-50 rounded-r-lg p-3">
+            <div className="mt-3 bg-gray-50 rounded-xl p-4">
               <p className="text-xs font-semibold text-primary-700 flex items-center gap-1">
                 <MessageSquare className="w-3 h-3" />
                 Business response

@@ -48,7 +48,7 @@ export default function ForumBookmarks() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Saved Posts</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Saved Posts</h1>
         <p className="text-gray-500 mt-1">Posts you&apos;ve saved for later.</p>
       </div>
 
@@ -83,7 +83,7 @@ export default function ForumBookmarks() {
                       <span className="font-semibold text-gray-900 text-sm">
                         {thread.author?.first_name} {thread.author?.last_name}
                       </span>
-                      <span className="text-xs text-gray-400">
+                      <span className="text-xs text-gray-500">
                         {new Date(thread.created_at).toLocaleDateString('en-US', {
                           month: 'short', day: 'numeric',
                         })}
@@ -106,7 +106,7 @@ export default function ForumBookmarks() {
                         ))}
                       </div>
                     )}
-                    <div className="flex items-center gap-4 mt-3 text-xs text-gray-400">
+                    <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
                       <span className="flex items-center gap-1">
                         <MessageCircle className="w-3.5 h-3.5" />
                         {thread.reply_count || 0}

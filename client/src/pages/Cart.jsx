@@ -1,11 +1,14 @@
 import { useState, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Trash2, Minus, Plus, ArrowLeft, Package, Loader2, AlertCircle, Store, ChevronRight, Check } from 'lucide-react';
+import { ShoppingBag, Trash2, Minus, Plus, Package, Loader2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import EmptyState from '../components/ui/EmptyState';
 import Modal from '../components/ui/Modal';
+import PageHeader from '../components/layout/PageHeader';
+
+const peso = (amount) => `₱${parseFloat(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 export default function Cart() {
   const navigate = useNavigate();
@@ -168,70 +171,39 @@ export default function Cart() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="mx-3 sm:mx-6 lg:mx-8 xl:mx-auto max-w-[76rem] rounded-3xl bg-primary-500 text-primary-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl sm:text-5xl font-semibold text-primary-950">Shopping Cart</h1>
-              <p className="mt-1 text-primary-950/80">
-                {itemCount} {itemCount === 1 ? 'item' : 'items'} from {storeGroups.length} {storeGroups.length === 1 ? 'store' : 'stores'}
-              </p>
-            </div>
-            <Link
-              to="/marketplace"
-              className="flex items-center gap-2 text-sm text-primary-950/80 hover:text-primary-950 font-medium"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Continue Shopping
-            </Link>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Your cart"
+        note={itemCount > 0 && `${itemCount} ${itemCount === 1 ? 'item' : 'items'} from ${storeGroups.length} ${storeGroups.length === 1 ? 'shop' : 'shops'}`}
+      >
+        <Link to="/marketplace" className="self-start sm:self-auto min-h-[44px] inline-flex items-center font-semibold underline underline-offset-4 decoration-2 hover:decoration-4">Keep shopping</Link>
+      </PageHeader>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-32 lg:pb-24">
         {items.length === 0 ? (
           <EmptyState
             icon={<ShoppingBag className="w-8 h-8" />}
             title="Your cart is empty"
-            description="Browse our marketplace to find eco-friendly products and recyclable materials."
+            description="Find something you like and it will show up here."
             action={
               <Link to="/marketplace">
-                <Button>Browse Marketplace</Button>
+                <Button>Shop all products</Button>
               </Link>
             }
           />
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Cart Items grouped by store */}
-            <div className="lg:col-span-2 space-y-4">
-              {/* Select All + Clear All bar */}
-              <div className="flex items-center justify-between mb-2">
-                <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                  <button
-                    type="button"
-                    onClick={toggleSelectAll}
-                    className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
-                      allSelected
-                        ? 'bg-primary-600 border-primary-600'
-                        : someSelected
-                          ? 'bg-primary-100 border-primary-500'
-                          : 'border-gray-300 hover:border-primary-400'
-                    }`}
-                  >
-                    {allSelected && <Check className="w-3 h-3 text-white" />}
-                    {!allSelected && someSelected && <div className="w-2 h-0.5 bg-primary-600 rounded" />}
-                  </button>
-                  <span className="text-sm font-medium text-gray-700">
-                    {allSelected ? 'Deselect All' : someSelected ? `Selected ${selectedSummary.totalSelectedItems} of ${activeItemIds.length}` : 'Select All'}
-                  </span>
+          <div className="grid lg:grid-cols-[1fr_24rem] gap-x-16 gap-y-10">
+            <div>
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-gray-300">
+                <label className="flex items-center gap-3 min-h-[44px] cursor-pointer font-medium">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    ref={(el) => { if (el) el.indeterminate = someSelected && !allSelected; }}
+                    onChange={toggleSelectAll}
+                  />
+                  {allSelected || !someSelected ? 'Select all' : `${selectedSummary.totalSelectedItems} of ${activeItemIds.length} selected`}
                 </label>
-                <button
-                  onClick={() => setShowClearConfirm(true)}
-                  className="text-sm text-red-600 hover:text-red-700 font-medium"
-                >
-                  Clear All
-                </button>
+                <button onClick={() => setShowClearConfirm(true)} className="min-h-[44px] font-medium underline underline-offset-4 hover:text-primary-700">Empty cart</button>
               </div>
 
               {selectedSummary.groups.map(group => (
@@ -249,81 +221,50 @@ export default function Cart() {
               ))}
             </div>
 
-            {/* Order Summary */}
-            <div className="lg:col-span-1">
-              <Card className="sticky top-28">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
-
-                <div className="space-y-3 text-sm">
-                  {selectedSummary.groups.filter(g => g.selectedCount > 0).length > 1 && (
-                    <div className="space-y-2">
-                      {selectedSummary.groups.filter(g => g.selectedCount > 0).map(group => (
-                        <div key={group.storeId} className="flex justify-between text-gray-500">
-                          <span className="truncate max-w-[180px]">
-                            {group.storeName}
-                            <span className="text-gray-400 ml-1">({group.selectedCount})</span>
-                          </span>
-                          <span className="font-medium text-gray-700 flex-shrink-0">
-                            ₱{group.selectedSubtotal.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                          </span>
-                        </div>
-                      ))}
-                      <div className="border-t border-gray-100 pt-2" />
+            <div>
+              <Card className="lg:sticky lg:top-28 !rounded-3xl">
+                <h2 className="text-2xl font-semibold mb-5">Summary</h2>
+                <dl className="space-y-3">
+                  {selectedSummary.groups.filter(g => g.selectedCount > 0).length > 1 && selectedSummary.groups.filter(g => g.selectedCount > 0).map(group => (
+                    <div key={group.storeId} className="flex justify-between gap-4">
+                      <dt className="truncate text-gray-600">{group.storeName}</dt>
+                      <dd className="tabular-nums">{peso(group.selectedSubtotal)}</dd>
                     </div>
-                  )}
-                  <div className="flex justify-between text-gray-600">
-                    <span>Subtotal ({selectedSummary.totalSelectedItems} items)</span>
-                    <span className="font-medium text-gray-900">
-                      ₱{selectedSummary.totalSubtotal.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                    </span>
+                  ))}
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-600">Pickup at the shop</dt>
+                    <dd>Free</dd>
                   </div>
-                  <div className="flex justify-between text-gray-600">
-                    <span>Shipping</span>
-                    <span className="text-gray-500">Calculated at checkout</span>
+                  <div className="flex items-baseline justify-between gap-4 pt-4 border-t border-gray-200">
+                    <dt className="font-semibold">Total</dt>
+                    <dd className="font-display text-3xl font-semibold tabular-nums">{peso(selectedSummary.totalSubtotal)}</dd>
                   </div>
-                  <div className="border-t border-gray-200 pt-3">
-                    <div className="flex justify-between">
-                      <span className="text-base font-semibold text-gray-900">Estimated Total</span>
-                      <span className="text-base font-bold text-primary-600">
-                        ₱{selectedSummary.totalSubtotal.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 space-y-3">
-                  <Button
-                    className="w-full"
-                    disabled={selectedSummary.totalSelectedItems === 0}
-                    onClick={handleCheckout}
-                  >
-                    Proceed to Checkout
-                  </Button>
-                  {selectedSummary.totalSelectedItems === 0 && someSelected === false && items.length > 0 && (
-                    <p className="text-xs text-center text-amber-600">
-                      Select items to proceed
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-4 p-3 bg-gray-50 rounded-xl">
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-xs text-gray-500">
-                      Items from different stores may be fulfilled separately. Items are not reserved.
-                    </p>
-                  </div>
-                </div>
+                </dl>
+                <Button size="lg" className="hidden lg:flex w-full mt-6" disabled={selectedSummary.totalSelectedItems === 0} onClick={handleCheckout}>
+                  Check out
+                </Button>
+                {selectedSummary.totalSelectedItems === 0 && <p className="mt-3 text-gray-600">Tick the items you want to buy.</p>}
+                <p className="mt-4 text-[15px] text-gray-600">
+                  Items are not reserved until you place the order.{storeGroups.length > 1 && ' Each shop prepares its own order.'}
+                </p>
               </Card>
+            </div>
+
+            <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white border-t border-gray-200">
+              <p className="flex-1">
+                <span className="block text-sm text-gray-600">Total</span>
+                <span className="font-display text-xl font-semibold tabular-nums">{peso(selectedSummary.totalSubtotal)}</span>
+              </p>
+              <Button size="lg" disabled={selectedSummary.totalSelectedItems === 0} onClick={handleCheckout}>Check out</Button>
             </div>
           </div>
         )}
       </div>
 
       {/* Clear Cart Confirmation Modal */}
-      <Modal open={showClearConfirm} onClose={() => setShowClearConfirm(false)} title="Clear Cart">
+      <Modal open={showClearConfirm} onClose={() => setShowClearConfirm(false)} title="Empty your cart?">
         <p className="text-gray-600 mb-6">
-          Are you sure you want to remove all items from your cart? This action cannot be undone.
+          This removes every item from your cart.
         </p>
         <div className="flex gap-3 justify-end">
           <Button variant="secondary" onClick={() => setShowClearConfirm(false)}>
@@ -331,7 +272,7 @@ export default function Cart() {
           </Button>
           <Button variant="danger" onClick={handleClearAll} disabled={clearing}>
             {clearing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            Clear Cart
+            Empty cart
           </Button>
         </div>
       </Modal>
@@ -340,57 +281,29 @@ export default function Cart() {
 }
 
 function StoreGroup({ group, selectedIds, updatingId, removingId, onUpdateQuantity, onRemove, onToggleStore, onToggleItem }) {
-  const { storeName, storeSlug, storeLogo, isBusiness, items, selectedCount, selectedSubtotal } = group;
+  const { storeName, storeSlug, isBusiness, items, selectedCount, selectedSubtotal } = group;
   const activeItems = items.filter(i => i.listing?.status === 'active');
   const activeItemIds = activeItems.map(i => i.id);
   const allStoreSelected = activeItemIds.length > 0 && activeItemIds.every(id => selectedIds.has(id));
   const someStoreSelected = activeItemIds.some(id => selectedIds.has(id));
 
   return (
-    <Card className="overflow-hidden">
-      {/* Store Header */}
-      <div className="px-4 py-3 bg-gray-50 border-b border-gray-100 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => onToggleStore(activeItemIds)}
-          className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
-            allStoreSelected
-              ? 'bg-primary-600 border-primary-600'
-              : someStoreSelected
-                ? 'bg-primary-100 border-primary-500'
-                : 'border-gray-300 hover:border-primary-400'
-          }`}
-        >
-          {allStoreSelected && <Check className="w-3 h-3 text-white" />}
-          {!allStoreSelected && someStoreSelected && <div className="w-2 h-0.5 bg-primary-600 rounded" />}
-        </button>
-        <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center overflow-hidden flex-shrink-0">
-          {storeLogo ? (
-            <img src={storeLogo} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <Store className="w-4 h-4 text-gray-400" />
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          {isBusiness && storeSlug ? (
-            <Link
-              to={`/establishments/${storeSlug}`}
-              className="text-sm font-semibold text-gray-900 hover:text-primary-600 transition-colors flex items-center gap-1"
-            >
-              {storeName}
-              <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-            </Link>
-          ) : (
-            <span className="text-sm font-semibold text-gray-900">{storeName}</span>
-          )}
-        </div>
-        <span className="text-xs text-gray-500 flex-shrink-0">
-          {selectedCount > 0 ? `${selectedCount}/${items.length}` : items.length} {items.length === 1 ? 'item' : 'items'}
-        </span>
+    <section className="py-6 border-b border-gray-300 last:border-0">
+      <div className="flex items-center gap-3">
+        {activeItems.length > 1 && (
+          <input
+            type="checkbox"
+            aria-label={`Select everything from ${storeName}`}
+            checked={allStoreSelected}
+            ref={(el) => { if (el) el.indeterminate = someStoreSelected && !allStoreSelected; }}
+            onChange={() => onToggleStore(activeItemIds)}
+          />
+        )}
+        <h2 className="text-xl font-semibold">
+          {isBusiness && storeSlug ? <Link to={`/establishments/${storeSlug}`} className="hover:underline underline-offset-4 decoration-2">{storeName}</Link> : storeName}
+        </h2>
       </div>
-
-      {/* Store Items */}
-      <div className="divide-y divide-gray-100">
+      <ul>
         {items.map(item => (
           <CartItem
             key={item.id}
@@ -403,20 +316,15 @@ function StoreGroup({ group, selectedIds, updatingId, removingId, onUpdateQuanti
             onToggleItem={onToggleItem}
           />
         ))}
-      </div>
-
-      {/* Store Subtotal */}
-      <div className="px-4 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-end">
-        <span className="text-sm text-gray-500">
-          {selectedCount > 0 && selectedCount < items.length ? 'Selected' : 'Store'} Subtotal:
-        </span>
-        <span className="ml-2 text-sm font-bold text-gray-900">
-          ₱{(selectedCount > 0 ? selectedSubtotal : group.subtotal).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-        </span>
-      </div>
-    </Card>
+      </ul>
+      {selectedCount > 1 && (
+        <p className="mt-4 text-right text-gray-600">From this shop <span className="ml-2 font-semibold text-gray-950 tabular-nums">{peso(selectedSubtotal)}</span></p>
+      )}
+    </section>
   );
 }
+
+const STEP = 'w-11 h-11 flex items-center justify-center rounded-full hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
 
 function CartItem({ item, isSelected, updatingId, removingId, onUpdateQuantity, onRemove, onToggleItem }) {
   const listing = item.listing || {};
@@ -425,101 +333,47 @@ function CartItem({ item, isSelected, updatingId, removingId, onUpdateQuantity, 
   const isUnavailable = listing.status !== 'active';
 
   return (
-    <div className={`p-4 ${isUnavailable ? 'bg-red-50' : ''} ${isSelected ? '' : 'opacity-60'}`}>
-      <div className="flex gap-3">
-        {/* Checkbox */}
-        <div className="flex items-start pt-2">
-          <button
-            type="button"
-            onClick={() => !isUnavailable && onToggleItem(item.id)}
-            disabled={isUnavailable}
-            className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors flex-shrink-0 ${
-              isUnavailable
-                ? 'border-gray-200 cursor-not-allowed'
-                : isSelected
-                  ? 'bg-primary-600 border-primary-600'
-                  : 'border-gray-300 hover:border-primary-400'
-            }`}
-          >
-            {isSelected && !isUnavailable && <Check className="w-3 h-3 text-white" />}
-          </button>
+    <li className={`flex gap-3 sm:gap-4 pt-5 transition-opacity duration-300 ${isRemoving ? 'opacity-40' : ''}`}>
+      <input
+        type="checkbox"
+        aria-label={`Select ${listing.title}`}
+        checked={isSelected && !isUnavailable}
+        disabled={isUnavailable}
+        onChange={() => onToggleItem(item.id)}
+        className="mt-1"
+      />
+      <Link to={`/marketplace/${listing.slug}`} tabIndex={-1} aria-hidden="true" className={`shrink-0 w-24 sm:w-28 aspect-[4/5] rounded-2xl overflow-hidden bg-primary-50 transition-opacity duration-300 ${isSelected ? '' : 'opacity-50'}`}>
+        {listing.primary_image ? (
+          <img src={listing.primary_image} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <span className="w-full h-full flex items-center justify-center"><Package className="w-7 h-7 text-primary-300" /></span>
+        )}
+      </Link>
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex items-start justify-between gap-3">
+          <Link to={`/marketplace/${listing.slug}`} className="font-display text-lg font-semibold leading-snug hover:underline underline-offset-4 decoration-2">{listing.title}</Link>
+          <p className="shrink-0 text-lg font-semibold tabular-nums">{peso(listing.price * item.quantity)}</p>
         </div>
+        {isUnavailable
+          ? <p className="mt-1 font-medium text-red-700">No longer available</p>
+          : item.quantity > 1 && <p className="mt-0.5 text-gray-600 tabular-nums">{peso(listing.price)} each</p>}
 
-        {/* Image */}
-        <Link to={`/marketplace/${listing.slug}`} className="flex-shrink-0">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 bg-gray-100 rounded-xl overflow-hidden">
-            {listing.primary_image ? (
-              <img src={listing.primary_image} alt={listing.title} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <Package className="w-6 h-6 text-gray-300" />
-              </div>
-            )}
-          </div>
-        </Link>
-
-        {/* Details */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <Link
-                to={`/marketplace/${listing.slug}`}
-                className="font-medium text-gray-900 hover:text-primary-600 transition-colors line-clamp-2 text-sm"
-              >
-                {listing.title}
-              </Link>
-              <p className="text-xs text-gray-400 mt-0.5">
-                ₱{parseFloat(listing.price || 0).toLocaleString('en-PH')} / {listing.unit || 'piece'}
-              </p>
-            </div>
-            <button
-              onClick={() => onRemove(item.id)}
-              disabled={isRemoving}
-              className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors flex-shrink-0"
-            >
-              {isRemoving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Trash2 className="w-4 h-4" />
-              )}
+        <div className="mt-auto pt-3 flex items-center justify-between gap-3">
+          <div role="group" aria-label={`Quantity of ${listing.title}`} className="flex items-center rounded-full border border-gray-300 bg-white">
+            <button onClick={() => onUpdateQuantity(item.id, item.quantity - 1)} disabled={isUpdating || item.quantity <= 1 || isUnavailable} aria-label="One fewer" className={STEP}>
+              <Minus className="w-4 h-4" />
+            </button>
+            <span aria-live="polite" className={`w-7 text-center font-semibold tabular-nums transition-opacity ${isUpdating ? 'opacity-40' : ''}`}>{item.quantity}</span>
+            <button onClick={() => onUpdateQuantity(item.id, item.quantity + 1)} disabled={isUpdating || item.quantity >= listing.quantity_available || isUnavailable} aria-label="One more" className={STEP}>
+              <Plus className="w-4 h-4" />
             </button>
           </div>
-
-          {isUnavailable && (
-            <div className="mt-1 text-xs text-red-600 font-medium">
-              No longer available
-            </div>
-          )}
-
-          <div className="mt-2 flex items-end justify-between">
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                disabled={isUpdating || item.quantity <= 1 || isUnavailable}
-                className="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Minus className="w-3 h-3" />
-              </button>
-              <span className="w-8 text-center text-sm font-medium">
-                {isUpdating ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : item.quantity}
-              </span>
-              <button
-                onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                disabled={isUpdating || item.quantity >= listing.quantity_available || isUnavailable}
-                className="w-7 h-7 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Plus className="w-3 h-3" />
-              </button>
-            </div>
-
-            <div className="text-right">
-              <p className="text-base font-bold text-primary-600">
-                ₱{(parseFloat(listing.price || 0) * item.quantity).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
-              </p>
-            </div>
-          </div>
+          <button onClick={() => onRemove(item.id)} disabled={isRemoving} aria-label={`Remove ${listing.title}`} className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full text-gray-600 hover:text-red-700 hover:bg-red-50 transition-colors">
+            <Trash2 className="w-5 h-5" />
+          </button>
         </div>
       </div>
-    </div>
+    </li>
   );
 }

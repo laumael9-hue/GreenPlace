@@ -159,7 +159,7 @@ export default function Profile() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Profile</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Profile</h1>
         <p className="text-gray-500 mt-1">Manage your account information.</p>
       </div>
 
@@ -232,7 +232,7 @@ export default function Profile() {
               </Button>
             )}
             {errors.avatar && <p className="text-xs text-red-600">{errors.avatar}</p>}
-            <p className="text-xs text-gray-400">JPG, PNG or WebP. Max 5MB.</p>
+            <p className="text-xs text-gray-500">JPG, PNG or WebP. Max 5MB.</p>
           </div>
         </div>
       </Card>
@@ -320,7 +320,7 @@ export default function Profile() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Bio</label>
             <textarea
               name="bio"
               rows={3}
@@ -328,7 +328,7 @@ export default function Profile() {
               onChange={handleChange}
               placeholder="Tell us about yourself..."
               disabled={isPendingDeletion}
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition-colors resize-none disabled:opacity-50 disabled:bg-gray-50"
+              className="field w-full resize-none"
             />
           </div>
 
@@ -425,7 +425,7 @@ export default function Profile() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">
               Type <span className="font-bold">DELETE</span> to confirm
             </label>
             <input
@@ -433,11 +433,11 @@ export default function Profile() {
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder="Type DELETE"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="field w-full"
             />
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowDeleteModal(false)}>
               Cancel
             </Button>

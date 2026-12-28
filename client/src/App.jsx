@@ -180,7 +180,7 @@ function NotFound() {
       <div className="text-center">
         <h1 className="text-6xl font-bold text-gray-300">404</h1>
         <p className="mt-4 text-lg text-gray-600">Page not found</p>
-        <Link to="/" className="mt-6 inline-block text-primary-600 hover:text-primary-500 font-medium">
+        <Link to="/" className="mt-6 inline-block text-primary-700 hover:text-primary-900 font-medium">
           Go home
         </Link>
       </div>

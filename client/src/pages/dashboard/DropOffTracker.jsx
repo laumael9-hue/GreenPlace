@@ -1,12 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Package, Search, Plus, CheckCircle2, Clock, Loader2, Eye,
-  DollarSign, User, ChevronLeft, ChevronRight, XCircle,
-} from 'lucide-react';
+import { Package, Search, Plus, CheckCircle2, Loader2, Eye, User, ChevronLeft, ChevronRight, XCircle } from 'lucide-react';
 import api from '../../lib/api';
 import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';
+import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import EmptyState from '../../components/ui/EmptyState';
@@ -125,17 +123,17 @@ export default function DropOffTracker() {
   ];
 
   const statCards = [
-    { label: 'Total Drop-offs', value: stats.total, icon: Package, color: 'bg-gray-100 text-gray-600' },
-    { label: 'Pending', value: stats.pending, icon: Clock, color: 'bg-amber-100 text-amber-600' },
-    { label: 'Completed', value: stats.completed, icon: CheckCircle2, color: 'bg-green-100 text-green-600' },
-    { label: 'Total Payout', value: `₱${stats.totalPayout.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`, icon: DollarSign, color: 'bg-primary-100 text-primary-600' },
+    { label: 'Total Drop-offs', value: stats.total },
+    { label: 'Pending', value: stats.pending },
+    { label: 'Completed', value: stats.completed },
+    { label: 'Total Payout', value: `₱${stats.totalPayout.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Drop-off Tracker</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Drop-off Tracker</h1>
           <p className="text-gray-500 mt-1">Record residents selling materials to your facility.</p>
         </div>
         <Button onClick={() => setShowNewModal(true)}>
@@ -153,17 +151,9 @@ export default function DropOffTracker() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {statCards.map((stat) => (
-          <Card key={stat.label} className="flex items-center gap-4 p-4">
-            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${stat.color}`}>
-              <stat.icon className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">{stat.label}</p>
-              <p className="text-lg font-bold text-gray-900">{stat.value}</p>
-            </div>
-          </Card>
+          <StatCard key={stat.label} {...stat} />
         ))}
       </div>
 
@@ -178,7 +168,7 @@ export default function DropOffTracker() {
                 placeholder="Search by resident, material, or date..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="field w-full pl-10 pr-4"
               />
             </div>
             <Button type="submit" size="sm">Search</Button>
@@ -186,16 +176,12 @@ export default function DropOffTracker() {
         </div>
 
         {/* Filter tabs */}
-        <div className="px-4 pt-3 flex gap-2 overflow-x-auto">
+        <div className="glide px-4 pt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
           {filterOptions.map(opt => (
             <button
               key={opt.value}
               onClick={() => setFilter(opt.value)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                filter === opt.value
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:border-primary-300'
-              }`}
+              className={`chip ${filter === opt.value ? 'is-active' : ''}`}
             >
               {opt.label}
             </button>
@@ -216,9 +202,9 @@ export default function DropOffTracker() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="text-left text-xs font-medium text-gray-500">
+                <tr className="text-left text-sm font-medium text-gray-600">
                   <th className="px-4 py-3">Resident</th>
                   <th className="px-4 py-3">Material</th>
                   <th className="px-4 py-3">Weight</th>
@@ -250,11 +236,11 @@ export default function DropOffTracker() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-600 max-w-[180px] truncate">{materialNames}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900 font-medium">{totalWeight.toFixed(1)} kg</td>
-                      <td className="px-4 py-3 text-sm font-bold text-primary-600">
+                      <td className="px-4 py-3 text-sm text-gray-900 font-medium whitespace-nowrap">{totalWeight.toFixed(1)} kg</td>
+                      <td className="px-4 py-3 text-sm font-bold text-gray-900">
                         ₱{parseFloat(dropOff.actual_value || dropOff.estimated_value || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-500">
+                      <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
                         {new Date(dropOff.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
                         {', '}
                         {new Date(dropOff.created_at).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', hour12: true })}
@@ -357,10 +343,10 @@ export default function DropOffTracker() {
                 <p className="text-xs text-gray-500">Resident</p>
                 <p className="text-sm font-medium text-gray-900">{selectedDropOff.resident_name}</p>
                 {selectedDropOff.guest_phone && (
-                  <p className="text-xs text-gray-400">{selectedDropOff.guest_phone}</p>
+                  <p className="text-xs text-gray-500">{selectedDropOff.guest_phone}</p>
                 )}
                 {selectedDropOff.resident?.phone && (
-                  <p className="text-xs text-gray-400">{selectedDropOff.resident.phone}</p>
+                  <p className="text-xs text-gray-500">{selectedDropOff.resident.phone}</p>
                 )}
               </div>
               <div>
@@ -380,7 +366,7 @@ export default function DropOffTracker() {
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Material</th>
+                      <th className="px-3 py-2 text-left text-sm font-medium text-gray-600">Material</th>
                       <th className="px-3 py-2 text-right text-xs font-medium text-gray-500">Weight</th>
                       <th className="px-3 py-2 text-right text-xs font-medium text-gray-500">Value</th>
                     </tr>
@@ -417,7 +403,7 @@ export default function DropOffTracker() {
               {selectedDropOff.actual_value && (
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Actual Payout</span>
-                  <span className="font-bold text-primary-600">
+                  <span className="font-bold text-gray-900">
                     ₱{parseFloat(selectedDropOff.actual_value).toFixed(2)}
                   </span>
                 </div>

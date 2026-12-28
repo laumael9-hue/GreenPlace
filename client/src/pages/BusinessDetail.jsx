@@ -31,7 +31,7 @@ const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 export default function BusinessDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { addItem } = useCart();
   const [business, setBusiness] = useState(null);
   const [shopListings, setShopListings] = useState([]);
@@ -214,9 +214,9 @@ export default function BusinessDetail() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Store className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 mb-2">Business Not Found</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-2">Business Not Found</h1>
           <p className="text-gray-500 mb-6">{error || 'This business does not exist or is no longer available.'}</p>
-          <Link to="/establishments" className="text-primary-600 hover:text-primary-700 font-medium">
+          <Link to="/establishments" className="text-primary-700 hover:text-primary-900 font-medium">
             ← Back to Establishments
           </Link>
         </div>
@@ -229,50 +229,50 @@ export default function BusinessDetail() {
   const lng = hasLocation ? parseFloat(business.longitude) : null;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 pt-2 pb-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back link */}
-        <Link to="/establishments" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-6">
+        <Link to="/establishments" className="inline-flex items-center gap-1 min-h-[44px] text-gray-700 hover:text-gray-950 mb-2">
           <ArrowLeft className="w-4 h-4" />
           Back to Establishments
         </Link>
 
         {/* Header */}
-        <div className="bg-white rounded-3xl border border-gray-200/70 shadow-sm overflow-hidden mb-6">
+        <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden mb-6">
           {business.cover_image_url ? (
             <img src={business.cover_image_url} alt="" className="w-full h-40 sm:h-56 object-cover" />
           ) : (
-            <div className="w-full h-32 sm:h-40 bg-primary-500" />
+            <div className="w-full h-20 sm:h-28 bg-primary-500" />
           )}
           <div className="p-6 pt-0">
             <div className="flex items-start gap-4">
               {business.logo_url ? (
-                <img src={business.logo_url} alt="" className="w-20 h-20 -mt-10 rounded-2xl object-cover bg-white ring-4 ring-white shadow-md" />
+                <img src={business.logo_url} alt="" className="w-20 h-20 -mt-10 rounded-2xl object-cover bg-white ring-4 ring-white" />
               ) : (
-                <div className="w-20 h-20 -mt-10 bg-primary-100 rounded-2xl ring-4 ring-white shadow-md flex items-center justify-center shrink-0">
+                <div className="w-20 h-20 -mt-10 bg-primary-100 rounded-2xl ring-4 ring-white flex items-center justify-center shrink-0">
                   <Store className="w-9 h-9 text-primary-600" />
                 </div>
               )}
               <div className="flex-1 pt-3">
-                <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{business.name}</h1>
-                <p className="text-gray-500 mt-1">{business.category}</p>
+                <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">{business.name}</h1>
+                <p className="text-gray-700 mt-1">{business.category}</p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2">
                   {business.rating_avg > 0 && (
                     <span className="flex items-center gap-1 text-sm">
                       <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
                       {parseFloat(business.rating_avg).toFixed(1)}
-                      <span className="text-gray-400">({business.rating_count} reviews)</span>
+                      <span className="text-gray-600">({business.rating_count} reviews)</span>
                     </span>
                   )}
                   <div className="flex flex-wrap gap-1.5">
-                    {business.accepts_drop_offs && <Badge variant="success" className="whitespace-nowrap">Accepts Drop-offs</Badge>}
-                    {business.has_marketplace && <Badge variant="info" className="whitespace-nowrap">Has Marketplace</Badge>}
+                    {business.accepts_drop_offs && <Badge variant="success" className="whitespace-nowrap">Takes drop-offs</Badge>}
+                    {business.has_marketplace && <Badge variant="neutral" className="whitespace-nowrap">Sells products</Badge>}
                   </div>
                 </div>
                 {shopTotal > 0 && (
                   <a
                     href="#shop"
-                    className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium text-primary-600 hover:text-primary-700"
+                    className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium text-primary-700 hover:text-primary-900"
                   >
                     <ShoppingBag className="w-4 h-4" />
                     Visit shop ({shopTotal} item{shopTotal === 1 ? '' : 's'})
@@ -311,7 +311,7 @@ export default function BusinessDetail() {
                         )}
                       </div>
                       {mat.price_per_kg && (
-                        <span className="text-sm font-semibold text-primary-600">
+                        <span className="text-sm font-semibold text-gray-900">
                           ₱{parseFloat(mat.price_per_kg).toFixed(2)}/{mat.unit || 'kg'}
                         </span>
                       )}
@@ -330,14 +330,13 @@ export default function BusinessDetail() {
                   Shop
                   <span className="ml-2 text-sm font-normal text-gray-400">({shopTotal})</span>
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 stagger-in">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-8 stagger-in">
                   {shopListings.map((listing) => (
                     <ListingCard
                       key={listing.id}
                       listing={listing}
                       onAddToCart={handleAddToCart}
                       addingToCart={addingToCart}
-                      currentUser={user}
                     />
                   ))}
                 </div>
@@ -457,19 +456,19 @@ export default function BusinessDetail() {
                 {business.phone && (
                   <div className="flex items-center gap-3">
                     <Phone className="w-4 h-4 text-gray-400" />
-                    <a href={`tel:${business.phone}`} className="text-sm text-primary-600 hover:text-primary-700">{business.phone}</a>
+                    <a href={`tel:${business.phone}`} className="text-sm text-primary-700 hover:text-primary-900">{business.phone}</a>
                   </div>
                 )}
                 {business.email && (
                   <div className="flex items-center gap-3">
                     <Globe className="w-4 h-4 text-gray-400" />
-                    <a href={`mailto:${business.email}`} className="text-sm text-primary-600 hover:text-primary-700">{business.email}</a>
+                    <a href={`mailto:${business.email}`} className="text-sm text-primary-700 hover:text-primary-900">{business.email}</a>
                   </div>
                 )}
                 {business.website && (
                   <div className="flex items-center gap-3">
                     <ExternalLink className="w-4 h-4 text-gray-400" />
-                    <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-600 hover:text-primary-700">
+                    <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-700 hover:text-primary-900">
                       Visit Website
                     </a>
                   </div>
@@ -479,7 +478,7 @@ export default function BusinessDetail() {
                     href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 mt-2 text-sm text-primary-600 hover:text-primary-700"
+                    className="flex items-center gap-2 mt-2 text-sm text-primary-700 hover:text-primary-900"
                   >
                     <Navigation className="w-4 h-4" />
                     Open in Maps
@@ -511,7 +510,7 @@ export default function BusinessDetail() {
                 ) : (
                   <button
                     onClick={openReport}
-                    className="mt-3 w-full flex items-center justify-center gap-1.5 text-sm text-gray-400 hover:text-orange-500 transition-colors"
+                    className="mt-3 w-full flex items-center justify-center gap-1.5 text-sm text-gray-500 hover:text-orange-500 transition-colors"
                   >
                     <Flag className="w-4 h-4" />
                     Report this business
@@ -584,11 +583,11 @@ export default function BusinessDetail() {
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Reason</label>
             <select
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               required
             >
               <option value="">Select a reason...</option>
@@ -601,16 +600,16 @@ export default function BusinessDetail() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Additional Details (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Additional Details (optional)</label>
             <textarea
               value={reportDescription}
               onChange={(e) => setReportDescription(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               placeholder="Provide more context..."
             />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setShowReport(false)}>Cancel</Button>
             <Button type="submit" variant="danger" disabled={reporting || !reportReason.trim()}>
               {reporting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Flag className="w-4 h-4 mr-2" />}

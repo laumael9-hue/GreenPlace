@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../lib/api';
 import {
-  Building2, List, ClipboardList, Clock, Star,
-  BarChart3, ArrowRight, AlertTriangle, FileText, Upload
+  Building2, ClipboardList, ArrowRight, AlertTriangle, FileText, Upload,
 } from 'lucide-react';
 import StatCard from '../../components/ui/StatCard';
 import Card, { CardHeader, CardTitle } from '../../components/ui/Card';
@@ -71,7 +70,7 @@ export default function BusinessDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Business Dashboard</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Dashboard</h1>
           <p className="text-gray-500 mt-1">Get started by registering your business.</p>
         </div>
         <Card>
@@ -99,7 +98,7 @@ export default function BusinessDashboard() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Business Dashboard</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Dashboard</h1>
           <p className="text-gray-500 mt-1">Complete your registration to access all features.</p>
         </div>
 
@@ -113,7 +112,7 @@ export default function BusinessDashboard() {
               Please upload at least one verification document (business permit, DTI/SEC registration, etc.)
               to access dashboard features. This is required for moderator approval.
             </p>
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link to="/dashboard/profile">
                 <Button>
                   <Upload className="w-4 h-4" />
@@ -174,16 +173,16 @@ export default function BusinessDashboard() {
   const statusInfo = statusMessages[business.status];
 
   const quickActions = [
-    { to: '/dashboard/profile', icon: <Building2 className="w-5 h-5" />, label: 'Business Profile', color: 'bg-blue-100 text-blue-600' },
-    { to: '/dashboard/listings', icon: <List className="w-5 h-5" />, label: 'Manage Listings', color: 'bg-purple-100 text-purple-600' },
-    { to: '/dashboard/orders', icon: <ClipboardList className="w-5 h-5" />, label: 'View Orders', color: 'bg-amber-100 text-amber-600' },
-    { to: '/dashboard/analytics', icon: <BarChart3 className="w-5 h-5" />, label: 'Analytics', color: 'bg-green-100 text-green-600' },
+    { to: '/dashboard/profile', label: 'Business Profile' },
+    { to: '/dashboard/listings', label: 'Manage Listings' },
+    { to: '/dashboard/orders', label: 'View Orders' },
+    { to: '/dashboard/analytics', label: 'Analytics' },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Business Dashboard</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Dashboard</h1>
         <p className="text-gray-500 mt-1">Manage your business, listings, and orders.</p>
       </div>
 
@@ -201,34 +200,23 @@ export default function BusinessDashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={<ClipboardList className="w-6 h-6" />} label="Pending Orders" value={String(pendingOrders)} change={pendingOrders > 0 ? 'Needs attention' : 'No pending orders'} changeType={pendingOrders > 0 ? 'warning' : 'neutral'} />
-        <StatCard icon={<List className="w-6 h-6" />} label="Active Listings" value={String(activeListings)} change={activeListings > 0 ? 'Live on marketplace' : 'Create your first listing'} changeType="neutral" />
-        <StatCard icon={<Clock className="w-6 h-6" />} label="Drop-offs" value={String(business.total_drop_offs || 0)} change="All-time drop-offs" changeType="neutral" />
-        <StatCard icon={<Star className="w-6 h-6" />} label="Avg Rating" value={business.rating_avg || '0.0'} change={`${business.rating_count || 0} reviews`} changeType="neutral" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard label="Pending Orders" value={String(pendingOrders)} change={pendingOrders > 0 ? 'Needs attention' : 'No pending orders'} changeType={pendingOrders > 0 ? 'warning' : 'neutral'} />
+        <StatCard label="Active Listings" value={String(activeListings)} change={activeListings > 0 ? 'Live on marketplace' : 'Create your first listing'} changeType="neutral" />
+        <StatCard label="Drop-offs" value={String(business.total_drop_offs || 0)} change="All-time drop-offs" changeType="neutral" />
+        <StatCard label="Avg Rating" value={business.rating_avg || '0.0'} change={`${business.rating_count || 0} reviews`} changeType="neutral" />
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {quickActions.map(action => (
-          <Link
-            key={action.to}
-            to={action.to}
-            className="flex flex-col items-center gap-3 p-4 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:border-primary-200 hover:shadow-md hover:-translate-y-0.5 transition-all text-center group"
-          >
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${action.color}`}>
-              {action.icon}
-            </div>
-            <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">{action.label}</span>
-          </Link>
-        ))}
-      </div>
+      <nav aria-label="Shortcuts" className="flex flex-wrap gap-2">
+        {quickActions.map(action => <Link key={action.to} to={action.to} className="chip">{action.label}</Link>)}
+      </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Pending Orders</CardTitle>
-              <Link to="/dashboard/orders" className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
+              <Link to="/dashboard/orders" className="text-sm text-primary-700 hover:text-primary-900 font-medium flex items-center gap-1">
                 View all <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -239,7 +227,7 @@ export default function BusinessDashboard() {
                 <ClipboardList className="w-5 h-5 text-green-600" />
               </div>
               <p className="text-sm font-medium text-gray-700">All caught up!</p>
-              <p className="text-xs text-gray-400 mt-1">No pending orders right now.</p>
+              <p className="text-xs text-gray-500 mt-1">No pending orders right now.</p>
             </div>
           ) : (
             <div className="divide-y divide-gray-100">

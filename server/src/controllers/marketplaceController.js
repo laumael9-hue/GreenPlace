@@ -89,7 +89,7 @@ const getListings = async (req, res) => {
         created_at, published_at,
         category:categories(id, name, slug, icon),
         seller:profiles(id, first_name, last_name, avatar_url),
-        business:businesses(id, name, slug, logo_url),
+        business:businesses(id, name, slug, logo_url, city),
         listing_images(id, image_url, alt_text, is_primary, sort_order)
       `, { count: 'exact' })
       .eq('status', 'active');
@@ -195,7 +195,7 @@ const LISTING_CARD_SELECT = `
   created_at, published_at,
   category:categories(id, name, slug, icon),
   seller:profiles(id, first_name, last_name, avatar_url),
-  business:businesses(id, name, slug, logo_url),
+  business:businesses(id, name, slug, logo_url, city),
   listing_images(id, image_url, alt_text, is_primary, sort_order)
 `;
 
@@ -410,7 +410,7 @@ const getListingBySlug = async (req, res) => {
         *,
         category:categories(id, name, slug, icon),
         seller:profiles(id, first_name, last_name, avatar_url, city),
-        business:businesses(id, name, slug, logo_url, address, phone, email),
+        business:businesses(id, name, slug, logo_url, address, city, phone, email, rating_avg, rating_count),
         listing_images(id, image_url, alt_text, is_primary, sort_order)
       `)
       .eq('slug', slug)
@@ -463,7 +463,7 @@ const getListingById = async (req, res) => {
         *,
         category:categories(id, name, slug, icon),
         seller:profiles(id, first_name, last_name, avatar_url, city),
-        business:businesses(id, name, slug, logo_url, address, phone, email),
+        business:businesses(id, name, slug, logo_url, address, city, phone, email, rating_avg, rating_count),
         listing_images(id, image_url, alt_text, is_primary, sort_order)
       `)
       .eq('id', id)

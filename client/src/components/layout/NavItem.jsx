@@ -16,7 +16,7 @@ export default function NavItem({ to, icon, label, badge }) {
       className={({ isActive }) =>
         `group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-colors duration-200 ${
           (override ?? isActive)
-            ? 'is-active bg-primary-600 text-white'
+            ? 'is-active bg-primary-500 text-primary-950'
             : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
         }`
       }

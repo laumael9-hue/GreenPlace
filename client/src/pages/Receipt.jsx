@@ -208,7 +208,7 @@ export default function Receipt() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <Link to={`/orders/${order.id}`} className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 font-medium">
+          <Link to={`/orders/${order.id}`} className="flex items-center gap-2 text-sm text-primary-700 hover:text-primary-900 font-medium">
             <ArrowLeft className="w-4 h-4" />
             Back to Order
           </Link>
@@ -228,7 +228,7 @@ export default function Receipt() {
               </div>
               <div>
                 <p className="text-lg font-bold text-gray-900">GreenPlace</p>
-                <p className="text-xs text-gray-400">Sustainable Living Platform</p>
+                <p className="text-xs text-gray-500">Sustainable Living Platform</p>
               </div>
             </div>
             <h2 className="text-lg font-bold text-gray-900 tracking-wide">RECEIPT</h2>
@@ -293,7 +293,7 @@ export default function Receipt() {
             <div className="w-52 space-y-1.5">
               <div className="flex justify-between text-sm"><span className="text-gray-500">Subtotal</span><span className="text-gray-700">₱{fmt(order.subtotal)}</span></div>
               <div className="flex justify-between text-sm"><span className="text-gray-500">Shipping</span><span className="text-green-600 font-medium">Free</span></div>
-              <div className="border-t border-gray-200 pt-2 flex justify-between"><span className="text-sm font-bold text-gray-900">Total</span><span className="text-base font-bold text-primary-600">₱{fmt(order.total)}</span></div>
+              <div className="border-t border-gray-200 pt-2 flex justify-between"><span className="text-sm font-bold text-gray-900">Total</span><span className="text-base font-bold text-gray-900">₱{fmt(order.total)}</span></div>
             </div>
           </div>
 
@@ -310,7 +310,7 @@ export default function Receipt() {
           </div>
 
           <div className="text-center pt-2">
-            <p className="text-xs text-gray-400">Thank you for supporting sustainable living in Metro Cebu.</p>
+            <p className="text-xs text-gray-500">Thank you for supporting sustainable living in Metro Cebu.</p>
             <p className="text-[10px] text-gray-300 mt-0.5">GreenPlace — Connecting communities with eco-friendly waste management</p>
           </div>
         </div>

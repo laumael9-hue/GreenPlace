@@ -3,15 +3,14 @@ import { Link } from 'react-router-dom';
 import api from '../../lib/api';
 import { exportToCsv, csvFilename } from '../../lib/exportCsv';
 import Card from '../../components/ui/Card';
+import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
 import EmptyState from '../../components/ui/EmptyState';
 import BusinessDocumentsReview from '../../components/admin/BusinessDocumentsReview';
 import {
-  Search, Building2, ChevronLeft, ChevronRight,
-  CheckCircle, Ban, XCircle, Eye, Clock, MapPin,
-  Phone, Globe, Mail, AlertTriangle, RotateCcw, Users, Download, Flag
+  Search, Building2, ChevronLeft, ChevronRight, CheckCircle, Ban, XCircle, Eye, Clock, MapPin, Phone, Globe, Mail, AlertTriangle, RotateCcw, Users, Download, Flag,
 } from 'lucide-react';
 
 const statusConfig = {
@@ -211,13 +210,13 @@ export default function BusinessManagement() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Business Management</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Management</h1>
           <p className="text-gray-500 mt-1">Review, approve, and manage business registrations.</p>
         </div>
         <div className="flex gap-2">
           <Link
             to="/admin/approvals"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-gray-200 text-gray-700 hover:border-primary-300 hover:text-primary-600 transition-colors"
+            className="chip !min-h-[40px]"
           >
             <Clock className="w-4 h-4" />
             Approvals Queue
@@ -237,52 +236,12 @@ export default function BusinessManagement() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
-            <Building2 className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.total}</p>
-            <p className="text-sm text-gray-500">Total</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600">
-            <Clock className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.pending}</p>
-            <p className="text-sm text-gray-500">Pending</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.approved}</p>
-            <p className="text-sm text-gray-500">Approved</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
-            <XCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.rejected}</p>
-            <p className="text-sm text-gray-500">Rejected</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600">
-            <Ban className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.suspended}</p>
-            <p className="text-sm text-gray-500">Suspended</p>
-          </div>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <StatCard label="Total" value={stats.total} />
+        <StatCard label="Pending" value={stats.pending} />
+        <StatCard label="Approved" value={stats.approved} />
+        <StatCard label="Rejected" value={stats.rejected} />
+        <StatCard label="Suspended" value={stats.suspended} />
       </div>
 
       {/* Search & Filter */}
@@ -296,13 +255,13 @@ export default function BusinessManagement() {
                 placeholder="Search by name, category, or city..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="field w-full pl-9 pr-4 rounded-full"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="field"
             >
               <option value="">All Status</option>
               <option value="pending">Pending</option>
@@ -324,9 +283,9 @@ export default function BusinessManagement() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-xs font-medium text-gray-500">
+                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-sm font-medium text-gray-600">
                   <th className="px-4 py-3">Business</th>
                   <th className="px-4 py-3">Owner</th>
                   <th className="px-4 py-3">Category</th>
@@ -516,7 +475,7 @@ export default function BusinessManagement() {
               {selectedBusiness.owner_id && (
                 <Link
                   to={`/admin/users?role=business`}
-                  className="inline-flex items-center gap-1 mt-2 text-xs text-primary-600 hover:text-primary-700 font-medium"
+                  className="inline-flex items-center gap-1 mt-2 text-xs text-primary-700 hover:text-primary-900 font-medium"
                 >
                   <Users className="w-3 h-3" />
                   View Owner Account
@@ -617,7 +576,7 @@ export default function BusinessManagement() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">
               Rejection Reason <span className="text-red-500">*</span>
             </label>
             <textarea
@@ -625,10 +584,10 @@ export default function BusinessManagement() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Explain why this business is being rejected..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+              className="field w-full resize-none"
             />
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowRejectModal(false)}>Cancel</Button>
             <Button variant="danger" size="sm" onClick={handleReject} disabled={actionLoading || !rejectReason.trim()}>
               {actionLoading ? 'Rejecting...' : 'Reject Business'}
@@ -653,16 +612,16 @@ export default function BusinessManagement() {
             This will hide the business from public listings and prevent new orders.
           </p>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Reason (optional)</label>
             <input
               type="text"
               value={suspendReason}
               onChange={(e) => setSuspendReason(e.target.value)}
               placeholder="e.g., Violation of terms..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
             />
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowSuspendModal(false)}>Cancel</Button>
             <Button variant="danger" size="sm" onClick={handleSuspend} disabled={actionLoading}>
               {actionLoading ? 'Suspending...' : 'Suspend Business'}

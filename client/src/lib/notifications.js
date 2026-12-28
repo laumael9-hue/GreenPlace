@@ -3,13 +3,13 @@ import {
 } from 'lucide-react';
 
 export const TYPE_META = {
-  order: { icon: ClipboardList, classes: 'bg-blue-50 text-blue-600' },
-  message: { icon: Mail, classes: 'bg-primary-50 text-primary-600' },
-  drop_off: { icon: Package, classes: 'bg-purple-50 text-purple-600' },
-  forum: { icon: MessageCircle, classes: 'bg-green-50 text-green-600' },
-  business: { icon: Building2, classes: 'bg-yellow-50 text-yellow-700' },
-  review: { icon: Star, classes: 'bg-orange-50 text-orange-600' },
-  system: { icon: Bell, classes: 'bg-gray-100 text-gray-600' },
+  order: { icon: ClipboardList, classes: 'bg-primary-100 text-primary-800' },
+  message: { icon: Mail, classes: 'bg-primary-100 text-primary-800' },
+  drop_off: { icon: Package, classes: 'bg-primary-100 text-primary-800' },
+  forum: { icon: MessageCircle, classes: 'bg-primary-100 text-primary-800' },
+  business: { icon: Building2, classes: 'bg-primary-100 text-primary-800' },
+  review: { icon: Star, classes: 'bg-primary-100 text-primary-800' },
+  system: { icon: Bell, classes: 'bg-primary-100 text-primary-800' },
 };
 
 export const getTypeMeta = (type) => TYPE_META[type] || TYPE_META.system;

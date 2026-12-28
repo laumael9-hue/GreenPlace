@@ -1,11 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Search, MapPin, ShoppingBag, ClipboardList, Package, Leaf, ArrowRight,
-  Building2, Clock, AlertTriangle, Store, Sparkles, ChevronRight, Loader2, X,
-} from 'lucide-react';
-import StatCard from '../../components/ui/StatCard';
-import Card, { CardHeader, CardTitle } from '../../components/ui/Card';
+import { Search, Clock, AlertTriangle, X } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import ListingCard from '../../components/marketplace/ListingCard';
@@ -15,15 +10,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { formatStatus, formatDropOffStatus } from '../../lib/formatStatus';
 
-const quickActions = [
-  { to: '/establishments', icon: <MapPin className="w-5 h-5" />, label: 'Find Establishments' },
-  { to: '/marketplace', icon: <ShoppingBag className="w-5 h-5" />, label: 'Marketplace' },
-  { to: '/drop-offs/new', icon: <Package className="w-5 h-5" />, label: 'Schedule Drop-off' },
-  { to: '/forum', icon: <Leaf className="w-5 h-5" />, label: 'Community Forum' },
-];
-
 const orderStatusVariant = {
-  completed: 'success', confirmed: 'info', processing: 'info', ready_for_pickup: 'purple',
+  completed: 'success', confirmed: 'info', processing: 'info', ready_for_pickup: 'ready',
   pending: 'warning', cancelled: 'danger', refunded: 'danger',
 };
 const dropOffStatusVariant = {
@@ -34,20 +22,12 @@ const dropOffStatusVariant = {
 const formatDate = (d) =>
   new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 
-function SectionHeader({ icon, title, actionTo, actionLabel }) {
+function SectionHeader({ title, actionTo, actionLabel = 'See all' }) {
   return (
-    <div className="flex items-center justify-between mb-4">
-      <h2 className="text-lg font-semibold tracking-tight text-gray-900 flex items-center gap-2">
-        {icon}
-        {title}
-      </h2>
+    <div className="flex items-baseline justify-between gap-4 mb-5">
+      <h2 className="text-2xl sm:text-3xl font-semibold">{title}</h2>
       {actionTo && (
-        <Link
-          to={actionTo}
-          className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
-        >
-          {actionLabel || 'See all'} <ChevronRight className="w-4 h-4" />
-        </Link>
+        <Link to={actionTo} className="shrink-0 py-2 font-medium underline underline-offset-4 decoration-2 decoration-primary-500 hover:text-primary-700">{actionLabel}</Link>
       )}
     </div>
   );
@@ -55,15 +35,11 @@ function SectionHeader({ icon, title, actionTo, actionLabel }) {
 
 function RowSkeleton({ count = 4 }) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
       {[...Array(count)].map((_, i) => (
-        <div key={i} className="bg-white rounded-2xl border border-gray-200/70 overflow-hidden animate-pulse">
-          <div className="h-40 bg-gray-200" />
-          <div className="p-4 space-y-3">
-            <div className="h-4 bg-gray-200 rounded w-3/4" />
-            <div className="h-3 bg-gray-200 rounded w-1/2" />
-            <div className="h-6 bg-gray-200 rounded w-1/3" />
-          </div>
+        <div key={i} className="animate-pulse">
+          <div className="aspect-[4/5] bg-gray-200 rounded-2xl" />
+          <div className="mt-4 h-4 bg-gray-200 rounded w-3/4" />
         </div>
       ))}
     </div>
@@ -107,28 +83,25 @@ function BecomeBusinessCard() {
   if (!business) {
     if (dismissed) return null;
     return (
-      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-primary-50 rounded-2xl border border-primary-100">
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-primary-100 rounded-3xl">
         <button
           onClick={dismiss}
-          className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-white/60 rounded-lg transition-colors"
+          className="absolute top-2 right-2 sm:static sm:order-last w-11 h-11 shrink-0 flex items-center justify-center text-primary-950 hover:bg-white/60 rounded-full transition-colors"
           aria-label="Dismiss"
         >
           <X className="w-4 h-4" />
         </button>
-        <div className="flex items-start gap-4 pr-8 sm:pr-0">
-          <div className="w-12 h-12 bg-primary-600 rounded-lg flex items-center justify-center shrink-0">
-            <Building2 className="w-6 h-6 text-white" />
-          </div>
+        <div className="pr-8 sm:pr-0 sm:flex-1">
           <div>
-            <h3 className="font-semibold text-gray-900">Become a Business on GreenPlace</h3>
+            <h3 className="text-xl font-semibold text-primary-950">Sell on GreenPlace</h3>
             <p className="text-sm text-gray-600 mt-1">
-              Sell recyclables, receive drop-offs, and reach more customers. Applications are reviewed by our team.
+              List your products, manage orders and accept drop-offs. We review every shop before it opens.
             </p>
           </div>
         </div>
         <Link to="/dashboard/register-business" className="shrink-0">
           <Button>
-            Get Started <ArrowRight className="w-4 h-4 ml-1" />
+            Open a shop
           </Button>
         </Link>
       </div>
@@ -184,20 +157,16 @@ function BecomeBusinessCard() {
 
 export default function ResidentDashboard() {
   const { profile } = useAuth();
-  const { addItem, itemCount } = useCart();
+  const { addItem } = useCart();
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
-  const [categories, setCategories] = useState([]);
   const [stores, setStores] = useState([]);
-  const [recommended, setRecommended] = useState([]);
+  const [picks, setPicks] = useState([]);
   const [recommendedPersonalized, setRecommendedPersonalized] = useState(false);
-  const [featured, setFeatured] = useState([]);
-  const [topRated, setTopRated] = useState([]);
   const [orders, setOrders] = useState([]);
-  const [ordersTotal, setOrdersTotal] = useState(0);
+  const [readyOrder, setReadyOrder] = useState(null);
   const [dropOffs, setDropOffs] = useState([]);
-  const [dropOffsTotal, setDropOffsTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [addingToCart, setAddingToCart] = useState(null);
 
@@ -218,17 +187,16 @@ export default function ResidentDashboard() {
       const hasLocation = profile?.latitude && profile?.longitude;
 
       const [
-        catData, storeData, recData, featData, topData, orderData, dropOffData,
+        storeData, recData, featData, orderData, dropOffData, readyData,
       ] = await Promise.all([
-        safeGet('/marketplace/categories'),
         hasLocation
           ? safeGet('/businesses/public/recommendations', { latitude: profile.latitude, longitude: profile.longitude, limit: 8 })
           : safeGet('/businesses/public', { limit: 8 }),
         safeGet('/marketplace/listings/recommended', { limit: 8 }),
         safeGet('/marketplace/listings', { featured: 'true', limit: 8 }),
-        safeGet('/marketplace/listings', { sort: 'rating', limit: 8 }),
         safeGet('/orders', { limit: 3 }),
         safeGet('/drop-offs/my', { limit: 3 }),
+        safeGet('/orders', { status: 'ready_for_pickup', limit: 1 }),
       ]);
 
       if (cancelled) return;
@@ -240,16 +208,14 @@ export default function ResidentDashboard() {
         storeList = fallback?.businesses || [];
       }
 
-      setCategories(catData?.categories || []);
       setStores(storeList);
-      setRecommended(recData?.listings || []);
+      // One shelf: recommendations first, then featured items not already shown
+      const found = [...(recData?.listings || []), ...(featData?.listings || [])];
+      setPicks(found.filter((l, n) => l.quantity_available > 0 && found.findIndex((o) => o.id === l.id) === n));
       setRecommendedPersonalized(!!recData?.personalized);
-      setFeatured(featData?.listings || []);
-      setTopRated(topData?.listings || []);
       setOrders(orderData?.orders || []);
-      setOrdersTotal(orderData?.pagination?.total || 0);
+      setReadyOrder(readyData?.orders?.[0] || null);
       setDropOffs(dropOffData?.dropOffs || []);
-      setDropOffsTotal(dropOffData?.pagination?.total || 0);
       setLoading(false);
     };
 
@@ -269,297 +235,113 @@ export default function ResidentDashboard() {
     setAddingToCart(null);
   }, [addItem]);
 
-  const firstName = profile?.first_name || 'there';
 
   return (
-    <div className="space-y-8">
-      {/* Hero: greeting + search */}
-      <div className="relative overflow-hidden bg-primary-500 rounded-3xl p-6 sm:p-10 text-primary-950">
-        <p className="relative text-primary-950/80 text-sm font-medium">Welcome back,</p>
-        <h1 className="relative text-2xl sm:text-4xl font-bold tracking-tight mt-1">{firstName}</h1>
-        <p className="relative text-primary-950/80 mt-1 text-sm sm:text-base">
-          Find recyclable materials, eco-friendly products, and local green stores.
-        </p>
-        <form onSubmit={handleSearch} className="mt-6 relative max-w-xl">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products, materials, stores..."
-            className="w-full pl-11 pr-28 py-3.5 rounded-full text-gray-900 text-sm bg-white shadow-md focus:ring-2 focus:ring-primary-950 outline-none"
-          />
-          <button
-            type="submit"
-            className="absolute right-2 top-1/2 -translate-y-1/2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2 rounded-full transition-colors"
-          >
-            Search
-          </button>
-        </form>
-        {/* Category chips */}
-        {!loading && categories.length > 0 && (
-          <div className="relative mt-4 flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/marketplace?category=${cat.id}`}
-                className="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white/35 hover:bg-white transition-colors whitespace-nowrap"
-              >
-                {cat.name}
-              </Link>
-            ))}
-          </div>
-        )}
+    <div className="space-y-12 sm:space-y-16">
+      <div className="bg-primary-500 text-primary-950 rounded-3xl p-5 sm:p-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+        <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.02]">Welcome back,<br />{profile?.first_name || 'neighbor'}</h1>
+        <div className="flex flex-col sm:flex-row gap-3 w-full xl:max-w-xl">
+          <form onSubmit={handleSearch} role="search" className="relative flex-1">
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 pointer-events-none" />
+            <input
+              type="search"
+              aria-label="Search products"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search products"
+              className="w-full pl-12 pr-5 h-[52px] rounded-full bg-white text-gray-900 placeholder-gray-600 focus:ring-2 focus:ring-primary-950 outline-none"
+            />
+          </form>
+          <Link to="/drop-offs/new" className="inline-flex items-center justify-center min-h-[52px] px-7 rounded-full bg-primary-950 text-white font-semibold hover:bg-primary-900 active:scale-[0.97] transition-[background-color,transform] duration-200">Schedule a drop-off</Link>
+        </div>
       </div>
 
-      {/* Quick actions */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 -mt-2">
-        {quickActions.map(action => (
-          <Link
-            key={action.to}
-            to={action.to}
-            className="flex items-center gap-3 p-3 sm:p-4 bg-white rounded-2xl border border-gray-200 hover:border-primary-400 transition-colors group"
-          >
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-primary-100 text-primary-800">
-              {action.icon}
-            </div>
-            <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">{action.label}</span>
-          </Link>
-        ))}
-      </div>
+      {readyOrder && (
+        <Link
+          to={`/orders/${readyOrder.id}`}
+          className="!mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-x-6 gap-y-3 p-5 sm:px-8 sm:py-6 rounded-3xl bg-primary-950 text-white hover:bg-primary-900 transition-colors"
+        >
+          <span>
+            <span className="block font-display text-2xl font-semibold tracking-tight">Your order is ready to pick up</span>
+            <span className="block mt-1 text-primary-100">{[readyOrder.business?.name, readyOrder.order_number].filter(Boolean).join(', ')}</span>
+          </span>
+          <span className="shrink-0 font-semibold underline underline-offset-4 decoration-2 decoration-primary-500">View order</span>
+        </Link>
+      )}
 
-      {/* Recommended stores */}
-      <section>
-        <SectionHeader
-          icon={<Store className="w-5 h-5 text-primary-600" />}
-          title={profile?.latitude ? 'Recommended Stores' : 'Top Rated Stores'}
-          actionTo="/establishments"
-        />
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-32 bg-white rounded-2xl border border-gray-200/70 animate-pulse" />
-            ))}
-          </div>
-        ) : stores.length === 0 ? (
-          <Card className="p-6 text-center text-sm text-gray-500">
-            No stores available yet.
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-in">
-            {stores.slice(0, 4).map((biz) => (
-              <StoreCard key={biz.id} business={biz} />
-            ))}
-          </div>
-        )}
-        {stores.length > 4 && (
-          <div className="mt-3 text-right">
-            <Link to="/establishments" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-              View all stores →
-            </Link>
-          </div>
-        )}
-      </section>
-
-      {/* Recommended for you */}
-      <section>
-        <SectionHeader
-          icon={<Sparkles className="w-5 h-5 text-primary-600" />}
-          title={recommendedPersonalized ? 'Recommended for You' : 'Popular Right Now'}
-          actionTo="/marketplace"
-        />
-        {loading ? (
-          <RowSkeleton />
-        ) : recommended.length === 0 ? (
-          <Card className="p-6 text-center text-sm text-gray-500">
-            No products to show yet. Browse the marketplace to see more.
-          </Card>
-        ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {recommended.slice(0, 4).map((listing) => (
-              <ListingCard
-                key={listing.id}
-                listing={listing}
-                onAddToCart={handleAddToCart}
-                addingToCart={addingToCart}
-              />
-            ))}
-          </div>
-        )}
-        {recommended.length > 4 && (
-          <div className="mt-3 text-right">
-            <Link to="/marketplace" className="text-sm text-primary-600 hover:text-primary-700 font-medium">
-              See more recommendations →
-            </Link>
-          </div>
-        )}
-      </section>
-
-      {/* Featured */}
-      {!loading && featured.length > 0 && (
+      {(loading || picks.length > 0) && (
         <section>
-          <SectionHeader
-            icon={<Badge variant="warning" className="text-xs">Featured</Badge>}
-            title="Featured Picks"
-            actionTo="/marketplace"
-          />
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 stagger-in">
-            {featured.slice(0, 4).map((listing) => (
-              <ListingCard
-                key={listing.id}
-                listing={listing}
-                onAddToCart={handleAddToCart}
-                addingToCart={addingToCart}
-              />
-            ))}
+          <SectionHeader title={recommendedPersonalized ? 'Picked for you' : 'In the marketplace'} actionTo="/marketplace" actionLabel="Shop all" />
+          {loading ? <RowSkeleton /> : (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-10">
+              {/* full rows only */}
+              {picks.slice(0, picks.length < 8 ? 4 : 8).map((listing) => (
+                <ListingCard key={listing.id} listing={listing} onAddToCart={handleAddToCart} addingToCart={addingToCart} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="grid lg:grid-cols-2 gap-x-16 gap-y-12">
+        <section>
+          <SectionHeader title="Recent orders" actionTo={orders.length > 0 && '/orders'} />
+          {loading ? (
+            <div className="space-y-3">{[0, 1].map((n) => <div key={n} className="skeleton h-16 rounded-xl" />)}</div>
+          ) : orders.length === 0 ? (
+            <p className="text-gray-600">Nothing yet. Orders you place will show here.</p>
+          ) : (
+            <ul className="border-t border-gray-200">
+              {orders.map(order => (
+                <li key={order.id}>
+                  <Link to={`/orders/${order.id}`} className="group flex items-center justify-between gap-4 py-4 border-b border-gray-200">
+                    <span className="min-w-0">
+                      <span className="block font-semibold truncate group-hover:underline underline-offset-4">
+                        {order.items?.[0]?.title || order.order_number}
+                        {order.items?.length > 1 && ` and ${order.items.length - 1} more`}
+                      </span>
+                      <span className="block text-gray-600 tabular-nums">₱{parseFloat(order.total || 0).toLocaleString('en-PH', { maximumFractionDigits: 2 })}, {formatDate(order.created_at)}</span>
+                    </span>
+                    <Badge variant={orderStatusVariant[order.status] || 'neutral'}>{formatStatus(order.status)}</Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <SectionHeader title="Recent drop-offs" actionTo={dropOffs.length > 0 && '/drop-offs'} />
+          {loading ? (
+            <div className="space-y-3">{[0, 1].map((n) => <div key={n} className="skeleton h-16 rounded-xl" />)}</div>
+          ) : dropOffs.length === 0 ? (
+            <p className="text-gray-600">Nothing yet. <Link to="/establishments" className="text-gray-950 font-medium underline underline-offset-4 decoration-2 decoration-primary-500">Find a place that takes your recyclables</Link></p>
+          ) : (
+            <ul className="border-t border-gray-200">
+              {dropOffs.map(d => (
+                <li key={d.id} className="flex items-center justify-between gap-4 py-4 border-b border-gray-200">
+                  <span className="min-w-0">
+                    <span className="block font-semibold truncate">{d.business?.name || 'Establishment'}</span>
+                    <span className="block text-gray-600">{d.reference_number}, {formatDate(d.created_at)}</span>
+                  </span>
+                  <Badge variant={dropOffStatusVariant[d.status] || 'neutral'}>{formatDropOffStatus(d.status)}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {!loading && stores.length > 0 && (
+        <section>
+          <SectionHeader title={profile?.latitude ? 'Shops near you' : 'Shops and drop-off places'} actionTo="/establishments" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {stores.slice(0, 4).map((biz) => <StoreCard key={biz.id} business={biz} />)}
           </div>
         </section>
       )}
 
-      {/* Top rated */}
-      <section>
-        <SectionHeader
-          icon={<Leaf className="w-5 h-5 text-primary-600" />}
-          title="Top Rated"
-          actionTo="/marketplace?sort=rating"
-        />
-        {loading ? (
-          <RowSkeleton />
-        ) : topRated.length === 0 ? (
-          <Card className="p-6 text-center text-sm text-gray-500">
-            Nothing rated yet — be the first to review a product!
-          </Card>
-        ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 stagger-in">
-            {topRated.slice(0, 4).map((listing) => (
-              <ListingCard
-                key={listing.id}
-                listing={listing}
-                onAddToCart={handleAddToCart}
-                addingToCart={addingToCart}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* My activity — compact strips */}
-      <section>
-        <SectionHeader title="My Activity" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-          <StatCard
-            icon={<ClipboardList className="w-6 h-6" />}
-            label="Total Orders"
-            value={String(ordersTotal)}
-            change={ordersTotal > 0 ? 'View order history' : 'No orders yet'}
-            changeType="neutral"
-          />
-          <StatCard
-            icon={<Package className="w-6 h-6" />}
-            label="Drop-offs"
-            value={String(dropOffsTotal)}
-            change={dropOffsTotal > 0 ? 'Keep it up!' : 'No drop-offs yet'}
-            changeType="neutral"
-          />
-          <StatCard
-            icon={<ShoppingBag className="w-6 h-6" />}
-            label="Cart Items"
-            value={String(itemCount)}
-            change={itemCount > 0 ? 'Ready to checkout' : 'Browse marketplace'}
-            changeType="neutral"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>Recent Orders</CardTitle>
-                <Link to="/orders" className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
-                  View all <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </CardHeader>
-            {loading ? (
-              <div className="space-y-3">
-                {[...Array(2)].map((_, i) => (
-                  <div key={i} className="h-16 bg-gray-50 rounded-xl animate-pulse" />
-                ))}
-              </div>
-            ) : orders.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-8">No orders yet. Start by browsing the marketplace.</p>
-            ) : (
-              <div className="space-y-3">
-                {orders.map(order => (
-                  <Link
-                    key={order.id}
-                    to={`/orders/${order.id}`}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {order.items?.[0]?.title || order.order_number}
-                        {order.items?.length > 1 && ` +${order.items.length - 1} more`}
-                      </p>
-                      <p className="text-xs text-gray-500">{formatDate(order.created_at)}</p>
-                    </div>
-                    <div className="text-right shrink-0 ml-3">
-                      <Badge variant={orderStatusVariant[order.status] || 'neutral'}>{formatStatus(order.status)}</Badge>
-                      <p className="text-sm font-semibold text-gray-900 mt-1">
-                        ₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle>Recent Drop-offs</CardTitle>
-                <Link to="/drop-offs" className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
-                  View all <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </CardHeader>
-            {loading ? (
-              <div className="space-y-3">
-                {[...Array(2)].map((_, i) => (
-                  <div key={i} className="h-16 bg-gray-50 rounded-xl animate-pulse" />
-                ))}
-              </div>
-            ) : dropOffs.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-8">No drop-offs yet. Schedule your first recycling drop-off.</p>
-            ) : (
-              <div className="space-y-3">
-                {dropOffs.map(d => (
-                  <div key={d.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {d.business?.name || 'Establishment'}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {d.reference_number} · {formatDate(d.created_at)}
-                      </p>
-                    </div>
-                    <Badge variant={dropOffStatusVariant[d.status] || 'neutral'}>{formatDropOffStatus(d.status)}</Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
-      </section>
-
       <BecomeBusinessCard />
-
-      {addingToCart && (
-        <div className="fixed bottom-6 right-6 bg-primary-600 text-white text-sm font-medium px-5 py-3 rounded-full shadow-lg flex items-center gap-2 z-50">
-          <Loader2 className="w-4 h-4 animate-spin" /> Adding to cart...
-        </div>
-      )}
     </div>
   );
 }

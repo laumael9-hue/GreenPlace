@@ -2,14 +2,13 @@ import { useState, useEffect, useCallback } from 'react';
 import api from '../../lib/api';
 import { exportToCsv, csvFilename } from '../../lib/exportCsv';
 import Card from '../../components/ui/Card';
+import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import BusinessApprovalReviewModal from '../../components/admin/BusinessApprovalReviewModal';
 import {
-  Search, Building2, ChevronLeft, ChevronRight,
-  CheckCircle, XCircle, FileSearch, Clock,
-  Download, AlertTriangle,
+  Search, Building2, ChevronLeft, ChevronRight, CheckCircle, FileSearch, Download, AlertTriangle,
 } from 'lucide-react';
 
 export default function Approvals() {
@@ -96,7 +95,7 @@ export default function Approvals() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Business Approvals</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Business Approvals</h1>
           <p className="text-gray-500 mt-1">Businesses that submitted their documents and are waiting for review.</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
@@ -113,43 +112,11 @@ export default function Approvals() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600">
-            <Clock className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.pending}</p>
-            <p className="text-sm text-gray-500">Pending</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
-            <Building2 className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.total}</p>
-            <p className="text-sm text-gray-500">Total</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.approved}</p>
-            <p className="text-sm text-gray-500">Approved</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
-            <XCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.rejected}</p>
-            <p className="text-sm text-gray-500">Rejected</p>
-          </div>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard label="Pending" value={stats.pending} />
+        <StatCard label="Total" value={stats.total} />
+        <StatCard label="Approved" value={stats.approved} />
+        <StatCard label="Rejected" value={stats.rejected} />
       </div>
 
       {/* Queue */}
@@ -163,7 +130,7 @@ export default function Approvals() {
                 placeholder="Search pending businesses..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="field w-full pl-9 pr-4 rounded-full"
               />
             </div>
             <Button type="submit" size="sm">Search</Button>
@@ -180,9 +147,9 @@ export default function Approvals() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-xs font-medium text-gray-500">
+                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-sm font-medium text-gray-600">
                   <th className="px-4 py-3">Business</th>
                   <th className="px-4 py-3">Owner</th>
                   <th className="px-4 py-3">Documents</th>

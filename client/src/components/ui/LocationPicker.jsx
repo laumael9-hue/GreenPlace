@@ -120,7 +120,7 @@ export default function LocationPicker({ latitude, longitude, address, onChange 
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-[15px] font-medium text-gray-900">
         <MapPin className="w-4 h-4 inline mr-1" />
         Business Location
       </label>
@@ -133,7 +133,7 @@ export default function LocationPicker({ latitude, longitude, address, onChange 
           onChange={(e) => handleSearchChange(e.target.value)}
           onFocus={() => setShowSuggestions(true)}
           placeholder="Search address or click on the map..."
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+          className="field w-full"
         />
         {showSuggestions && suggestions.length > 0 && (
           <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
@@ -155,7 +155,7 @@ export default function LocationPicker({ latitude, longitude, address, onChange 
       <button
         type="button"
         onClick={handleUseCurrentLocation}
-        className="flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 font-medium"
+        className="flex items-center gap-1.5 text-xs text-primary-700 hover:text-primary-900 font-medium"
       >
         <Crosshair className="w-3.5 h-3.5" />
         Use my current location
@@ -194,7 +194,7 @@ export default function LocationPicker({ latitude, longitude, address, onChange 
       )}
 
       {!hasPosition && (
-        <p className="text-xs text-gray-400 italic">
+        <p className="text-xs text-gray-500 italic">
           Click on the map or search above to set the business location
         </p>
       )}

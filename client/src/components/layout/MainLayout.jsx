@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { Link, Outlet } from 'react-router-dom';
 import PageTransition from './PageTransition';
-import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import MobileMenu from './MobileMenu';
-import { Link } from 'react-router-dom';
-import Logo from '../ui/Logo';
+import ContourArt from '../landing/ContourArt';
+import { useAuth } from '../../context/AuthContext';
 
 export default function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,49 +16,39 @@ export default function MainLayout() {
       <PageTransition>
         <Outlet />
       </PageTransition>
+      <Footer />
     </div>
   );
 }
 
-export function Footer() {
+function Footer() {
+  const { isAuthenticated } = useAuth();
+  const links = [
+    ['/marketplace', 'Marketplace'],
+    ['/establishments', 'Establishments'],
+    ['/forum', 'Forum'],
+    ...(isAuthenticated
+      ? [['/orders', 'My orders'], ['/dashboard', 'Dashboard']]
+      : [['/login', 'Log in'], ['/register', 'Create an account']]),
+  ];
+
   return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <Logo tone="light" size="lg" />
-            </div>
-            <p className="text-gray-400 text-sm">Promoting sustainable living in Metro Cebu through proper waste management and recycling.</p>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li><Link to="/establishments" className="hover:text-white transition-colors">Find Establishments</Link></li>
-              <li><Link to="/marketplace" className="hover:text-white transition-colors">Marketplace</Link></li>
-              <li><Link to="/forum" className="hover:text-white transition-colors">Community Forum</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-4">Support</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li><Link to="/login" className="hover:text-white transition-colors">Help Center</Link></li>
-              <li><Link to="/login" className="hover:text-white transition-colors">Contact Us</Link></li>
-              <li><Link to="/login" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-4">Connect</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li><Link to="/login" className="hover:text-white transition-colors">Facebook</Link></li>
-              <li><Link to="/login" className="hover:text-white transition-colors">Instagram</Link></li>
-              <li><Link to="/login" className="hover:text-white transition-colors">Email Updates</Link></li>
-            </ul>
-          </div>
+    // The map lines draw themselves as the footer scrolls into view
+    <footer className="scroll-draw relative overflow-hidden bg-primary-500 text-primary-950">
+      <ContourArt className="absolute -right-[30rem] -bottom-72 sm:-right-64 sm:-bottom-64 w-[760px] h-[760px] opacity-60 pointer-events-none" />
+      <div className="relative max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid sm:grid-cols-[1fr_auto] gap-12 sm:gap-24 lg:pr-[24rem]">
+        <div>
+          <p className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">GreenPlace</p>
+          <p className="mt-3 text-lg max-w-sm">Waste management, recycling and local shopping for Metro Cebu.</p>
+          <p className="mt-8 sm:mt-16 text-sm">&copy; {new Date().getFullYear()} GreenPlace</p>
         </div>
-        <div className="mt-12 pt-8 border-t border-gray-800 text-center text-sm text-gray-400">
-          <p>&copy; {new Date().getFullYear()} GreenPlace. All rights reserved. | Capstone Project</p>
-        </div>
+        <nav aria-label="Footer">
+          <ul className="text-lg font-medium">
+            {links.map(([to, label]) => (
+              <li key={to}><Link to={to} className="inline-block py-1.5 hover:underline underline-offset-4 decoration-2">{label}</Link></li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </footer>
   );

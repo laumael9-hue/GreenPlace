@@ -159,36 +159,28 @@ export default function ForumModeration() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Forum Moderation</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Forum Moderation</h1>
           <p className="text-gray-600 mt-1">Manage reports and moderate forum content.</p>
         </div>
-        <Button onClick={() => navigate('/forum', { state: { newAnnouncement: true } })}>
+        <Button className="self-start" onClick={() => navigate('/forum', { state: { newAnnouncement: true } })}>
           <Megaphone className="w-4 h-4 mr-1.5" />
           New Announcement
         </Button>
       </div>
 
-      <div className="flex gap-1 border-b border-gray-200">
+      <div className="glide glide-line flex gap-1 border-b border-gray-200">
         <button
           onClick={() => setActiveTab('reports')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === 'reports'
-              ? 'border-primary-600 text-primary-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
+          className={`tab ${activeTab === 'reports' ? 'is-active' : ''}`}
         >
           <Flag className="w-4 h-4 inline mr-1.5" />
           Reports ({reportPagination.total || 0})
         </button>
         <button
           onClick={() => setActiveTab('threads')}
-          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === 'threads'
-              ? 'border-primary-600 text-primary-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
-          }`}
+          className={`tab ${activeTab === 'threads' ? 'is-active' : ''}`}
         >
           <MessageCircle className="w-4 h-4 inline mr-1.5" />
           Threads
@@ -197,16 +189,12 @@ export default function ForumModeration() {
 
       {activeTab === 'reports' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
+          <div className="glide flex flex-wrap gap-2">
             {['', 'pending', 'reviewed', 'resolved', 'dismissed'].map((status) => (
               <button
                 key={status}
                 onClick={() => setReportFilter(status)}
-                className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
-                  reportFilter === status
-                    ? 'bg-primary-100 text-primary-700'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
+                className={`chip ${reportFilter === status ? 'is-active' : ''}`}
               >
                 {status || 'All'}
               </button>
@@ -236,7 +224,7 @@ export default function ForumModeration() {
                         <span className="text-sm text-gray-500">
                           Reported by {report.reporter?.first_name} {report.reporter?.last_name}
                         </span>
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-gray-500">
                           {new Date(report.created_at).toLocaleDateString()}
                         </span>
                       </div>
@@ -251,7 +239,7 @@ export default function ForumModeration() {
                               <p className="text-sm text-gray-700">
                                 Reported listing: {report.target.title}
                                 {report.target.status && (
-                                  <span className="ml-1.5 text-xs text-gray-400">({formatStatus(report.target.status)})</span>
+                                  <span className="ml-1.5 text-xs text-gray-500">({formatStatus(report.target.status)})</span>
                                 )}
                               </p>
                               <p className="text-sm text-gray-700 line-clamp-2">{report.target.body}</p>
@@ -274,7 +262,7 @@ export default function ForumModeration() {
                           )}
                         </>
                       ) : (
-                        <p className="text-sm text-gray-400 italic">
+                        <p className="text-sm text-gray-500 italic">
                           Content no longer exists (previously removed).
                         </p>
                       )}
@@ -331,7 +319,7 @@ export default function ForumModeration() {
             value={threadSearch}
             onChange={(e) => setThreadSearch(e.target.value)}
             placeholder="Search threads..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+            className="field w-full"
           />
 
           {loading ? (
@@ -459,7 +447,7 @@ export default function ForumModeration() {
             This permanently deletes <span className="font-medium text-gray-900">{removeTarget?.title}</span> and
             all of its replies. This cannot be undone.
           </p>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setRemoveTarget(null)}>Cancel</Button>
             <Button type="button" variant="danger" onClick={handleRemoveThread} disabled={actionLoading}>
               {actionLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
@@ -477,14 +465,14 @@ export default function ForumModeration() {
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Action</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Action</label>
             <select
               value={resolveStatus}
               onChange={(e) => {
                 setResolveStatus(e.target.value);
                 if (e.target.value !== 'resolved') setResolveAction('none');
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
             >
               <option value="reviewed">Mark as Reviewed</option>
               <option value="resolved">Resolve</option>
@@ -492,12 +480,12 @@ export default function ForumModeration() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Content Action</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Content Action</label>
             <select
               value={resolveStatus === 'resolved' ? resolveAction : 'none'}
               onChange={(e) => setResolveAction(e.target.value)}
               disabled={resolveStatus !== 'resolved'}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400"
+              className="field w-full"
             >
               {(contentActionOptions[selectedReport?.target_type] || contentActionOptions.post).map((opt) => (
                 <option key={opt.value} value={opt.value} className={opt.danger ? 'text-red-600' : ''}>
@@ -522,16 +510,16 @@ export default function ForumModeration() {
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Resolution Note (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Resolution Note (optional)</label>
             <textarea
               value={resolveNote}
               onChange={(e) => setResolveNote(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               placeholder="Add a note about this resolution..."
             />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setShowResolveModal(false)}>Cancel</Button>
             <Button
               type="submit"

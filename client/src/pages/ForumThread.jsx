@@ -202,14 +202,14 @@ function PostItem({ post, onReact, onReply, onReport, onDelete, onOpenLightbox, 
               <span className="font-medium text-gray-900 text-sm">
                 {post.author?.first_name} {post.author?.last_name}
               </span>
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-500">
                 {new Date(post.created_at).toLocaleDateString('en-US', {
                   month: 'short', day: 'numeric', year: 'numeric',
                   hour: '2-digit', minute: '2-digit',
                 })}
               </span>
               {post.is_edited && (
-                <span className="text-xs text-gray-400 italic">(edited)</span>
+                <span className="text-xs text-gray-500 italic">(edited)</span>
               )}
             </div>
             <div className="mt-1 text-gray-700 whitespace-pre-wrap text-sm">{post.body}</div>
@@ -228,7 +228,7 @@ function PostItem({ post, onReact, onReply, onReport, onDelete, onOpenLightbox, 
             <div className="flex items-center gap-4 mt-2">
               <button
                 onClick={() => setShowReply(!showReply)}
-                className="flex items-center gap-1 text-xs text-gray-400 hover:text-primary-600 transition-colors"
+                className="flex items-center gap-1 text-xs text-gray-500 hover:text-primary-600 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
                 Reply
@@ -236,7 +236,7 @@ function PostItem({ post, onReact, onReply, onReport, onDelete, onOpenLightbox, 
               {(!user || post.author?.id !== user.id) && (
                 <button
                   onClick={() => onReport(post.id, 'post')}
-                  className="flex items-center gap-1 text-xs text-gray-400 hover:text-orange-500 transition-colors"
+                  className="flex items-center gap-1 text-xs text-gray-500 hover:text-orange-500 transition-colors"
                 >
                   <Flag className="w-4 h-4" />
                   Report
@@ -245,7 +245,7 @@ function PostItem({ post, onReact, onReply, onReport, onDelete, onOpenLightbox, 
               {user && post.author?.id === user.id && (
                 <button
                   onClick={() => onDelete(post.id, 'post')}
-                  className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-500 transition-colors"
+                  className="flex items-center gap-1 text-xs text-gray-500 hover:text-red-500 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                   Delete
@@ -279,7 +279,7 @@ function PostItem({ post, onReact, onReply, onReport, onDelete, onOpenLightbox, 
               value={replyBody}
               onChange={(e) => setReplyBody(e.target.value)}
               placeholder="Write a reply..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="field flex-1"
               autoFocus
             />
             <ImagePickerButton
@@ -555,7 +555,7 @@ export default function ForumThread() {
     return (
       <div className="text-center py-16">
         <h2 className="text-xl font-semibold text-gray-900">Thread not found</h2>
-        <Link to="/forum" className="text-primary-600 hover:text-primary-500 mt-2 inline-block">Back to Forum</Link>
+        <Link to="/forum" className="text-primary-700 hover:text-primary-900 mt-2 inline-block">Back to Forum</Link>
       </div>
     );
   }
@@ -594,7 +594,7 @@ export default function ForumThread() {
                 )}
 
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight text-gray-900 mt-2">{thread.title}</h1>
+              <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 mt-2">{thread.title}</h1>
               <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
                 <span>{thread.author?.first_name} {thread.author?.last_name}</span>
                 <span>{new Date(thread.created_at).toLocaleDateString('en-US', {
@@ -713,7 +713,7 @@ export default function ForumThread() {
               value={replyBody}
               onChange={(e) => setReplyBody(e.target.value)}
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="field w-full"
               placeholder="Share your thoughts..."
             />
             <div className="flex items-center justify-between mt-3">
@@ -743,7 +743,7 @@ export default function ForumThread() {
       {!isAuthenticated && (
         <Card>
           <p className="text-center text-gray-500 py-4">
-            <Link to="/login" state={{ from: { pathname: `/forum/thread/${slug}` } }} className="text-primary-600 hover:text-primary-500 font-medium">Log in</Link>
+            <Link to="/login" state={{ from: { pathname: `/forum/thread/${slug}` } }} className="text-primary-700 hover:text-primary-900 font-medium">Log in</Link>
             {' '}to join the discussion.
           </p>
         </Card>
@@ -774,7 +774,7 @@ export default function ForumThread() {
               ? 'This removes your thread and all of its replies. This cannot be undone.'
               : 'This removes your reply and any replies under it. This cannot be undone.'}
           </p>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleting}>
               Cancel
             </Button>
@@ -794,11 +794,11 @@ export default function ForumThread() {
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Reason</label>
             <select
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               required
             >
               <option value="">Select a reason...</option>
@@ -811,16 +811,16 @@ export default function ForumThread() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Additional Details (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Additional Details (optional)</label>
             <textarea
               value={reportDescription}
               onChange={(e) => setReportDescription(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               placeholder="Provide more context..."
             />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setShowReport(false)}>Cancel</Button>
             <Button type="submit" variant="danger" disabled={reporting || !reportReason.trim()}>
               {reporting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Flag className="w-4 h-4 mr-2" />}

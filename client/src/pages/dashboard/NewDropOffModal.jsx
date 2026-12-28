@@ -206,7 +206,7 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
               <button
                 type="button"
                 onClick={toggleGuestMode}
-                className="text-xs text-primary-600 hover:text-primary-700 font-medium"
+                className="text-xs text-primary-700 hover:text-primary-900 font-medium"
               >
                 {isGuest ? 'Search registered user' : 'Walk-in guest?'}
               </button>
@@ -242,7 +242,7 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
                     placeholder="e.g. Juan Perez"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    className="field w-full"
                   />
                 </div>
                 <div>
@@ -252,7 +252,7 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
                     placeholder="e.g. 09171234567"
                     value={guestPhone}
                     onChange={(e) => setGuestPhone(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    className="field w-full"
                   />
                 </div>
               </div>
@@ -264,7 +264,7 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
                   placeholder="Search by name or phone..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="field w-full pl-10 pr-4"
                 />
                 {searching && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -301,7 +301,7 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
                     <button
                       type="button"
                       onClick={toggleGuestMode}
-                      className="text-xs text-primary-600 hover:text-primary-700 font-medium mt-1"
+                      className="text-xs text-primary-700 hover:text-primary-900 font-medium mt-1"
                     >
                       Record as guest instead
                     </button>
@@ -316,7 +316,7 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-gray-700">Materials</span>
-                <span className="text-xs text-gray-400">({materials.length} available)</span>
+                <span className="text-xs text-gray-500">({materials.length} available)</span>
               </div>
               <Button type="button" variant="ghost" size="sm" onClick={addItem}>
                 <Plus className="w-3.5 h-3.5" /> Add
@@ -329,7 +329,7 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
                   <select
                     value={item.materialName}
                     onChange={(e) => handleItemChange(index, 'materialName', e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    className="field flex-1"
                   >
                     <option value="">Select material</option>
                     {materials.map(m => (
@@ -345,9 +345,9 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
                     placeholder="kg"
                     value={item.quantity}
                     onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                    className="w-20 px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    className="field w-20"
                   />
-                  <span className="text-xs text-gray-400 w-12 text-right">
+                  <span className="text-xs text-gray-500 w-12 text-right">
                     {item.quantity ? `₱${getEstimatedValue(index).toFixed(2)}` : ''}
                   </span>
                   {items.length > 1 && (
@@ -366,13 +366,13 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
 
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Notes (optional)</label>
             <textarea
               rows={2}
               placeholder="Any additional notes..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 resize-none"
+              className="field w-full resize-none"
             />
           </div>
 
@@ -384,12 +384,12 @@ export default function NewDropOffModal({ open, onClose, onCreated }) {
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-gray-500">Estimated Payout</span>
-              <span className="font-bold text-primary-600">₱{totalValue.toFixed(2)}</span>
+              <span className="font-bold text-gray-900">₱{totalValue.toFixed(2)}</span>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+          <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-gray-100">
             <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
               Cancel
             </Button>

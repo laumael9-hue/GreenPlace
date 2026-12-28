@@ -25,7 +25,7 @@ export default function DocumentUploadField({ id, label, file, error, onChange, 
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="block text-[15px] font-medium text-gray-900">
         {label} <span className="text-red-500">*</span>
       </label>
 

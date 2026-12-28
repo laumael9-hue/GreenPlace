@@ -86,7 +86,7 @@ export default function ReviewManagement() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Reviews</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Reviews</h1>
         <p className="text-gray-500 mt-1">See what customers are saying and respond to their feedback</p>
       </div>
 
@@ -99,11 +99,7 @@ export default function ReviewManagement() {
           <button
             key={t.value}
             onClick={() => setTab(t.value)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              tab === t.value
-                ? 'bg-primary-600 text-white'
-                : 'bg-white text-gray-600 border border-gray-200 hover:border-primary-300'
-            }`}
+            className={`chip ${tab === t.value ? 'is-active' : ''}`}
           >
             {t.label}
           </button>
@@ -127,16 +123,12 @@ export default function ReviewManagement() {
       )}
 
       {/* Filter tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
+      <div className="glide flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
         {filterOptions.map((opt) => (
           <button
             key={opt.value}
             onClick={() => setFilter(opt.value)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-              filter === opt.value
-                ? 'bg-primary-600 text-white'
-                : 'bg-white text-gray-600 border border-gray-200 hover:border-primary-300'
-            }`}
+            className={`chip ${filter === opt.value ? 'is-active' : ''}`}
           >
             {opt.label}
           </button>
@@ -248,24 +240,24 @@ export default function ReviewManagement() {
             </div>
 
             <div>
-              <label htmlFor="reply-body" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="reply-body" className="block text-[15px] font-medium text-gray-900 mb-1">
                 Your response
               </label>
               <textarea
                 id="reply-body"
                 rows={4}
                 maxLength={1000}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                className="field w-full"
                 placeholder="Thank the reviewer or address their feedback"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
               />
-              <p className="text-xs text-gray-400 text-right mt-1">{replyText.length}/1000</p>
+              <p className="text-xs text-gray-500 text-right mt-1">{replyText.length}/1000</p>
             </div>
 
             {replyError && <p className="text-sm text-red-600">{replyError}</p>}
 
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-wrap justify-end gap-3">
               <Button type="button" variant="outline" onClick={() => setReplyTarget(null)} disabled={replyLoading}>
                 Cancel
               </Button>

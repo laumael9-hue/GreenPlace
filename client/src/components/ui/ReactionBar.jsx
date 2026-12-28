@@ -78,7 +78,7 @@ export default function ReactionBar({ reactionCounts, userReaction, onReact }) {
         )}
       </div>
       {totalReactions > 0 && (
-        <span className="text-xs text-gray-400 ml-1">{totalReactions}</span>
+        <span className="text-xs text-gray-500 ml-1">{totalReactions}</span>
       )}
     </div>
   );

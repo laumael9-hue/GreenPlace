@@ -94,7 +94,7 @@ export default function PaymentSuccess() {
             <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${isPaid ? 'bg-green-100' : 'bg-amber-100'}`}>
               <CheckCircle className={`w-8 h-8 ${isPaid ? 'text-green-600' : 'text-amber-600'}`} />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 mb-2">
+            <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-2">
               {isPaid ? 'Payment Successful!' : 'Payment Processing'}
             </h1>
             <p className="text-gray-500 mb-1">
@@ -103,7 +103,7 @@ export default function PaymentSuccess() {
                 : 'Your payment is being processed. This may take a moment.'}
             </p>
             {order && (
-              <p className="text-sm text-gray-400">Order #{order.order_number}</p>
+              <p className="text-sm text-gray-500">Order #{order.order_number}</p>
             )}
           </div>
 
@@ -123,7 +123,7 @@ export default function PaymentSuccess() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-500">Total</span>
-                <span className="text-sm font-bold text-primary-600">
+                <span className="text-sm font-bold text-gray-900">
                   ₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                 </span>
               </div>

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ShoppingBag, ChevronDown, User, LayoutDashboard, LogOut } from 'lucide-react';
+import { Menu, X, Search, ShoppingBag, ChevronDown, User, LayoutDashboard, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import Avatar from '../ui/Avatar';
@@ -22,10 +22,16 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
     }
   };
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const q = new FormData(e.currentTarget).get('search').trim();
+    navigate(q ? `/marketplace?search=${encodeURIComponent(q)}` : '/marketplace');
+  };
+
   const pill = (to) => {
     const active = to === '/' ? pathname === '/' : pathname.startsWith(to);
     return `text-[15px] font-medium px-4 py-2 rounded-full transition-colors ${
-      active ? 'is-active bg-primary-600 text-white' : 'text-gray-600 hover:text-gray-900'
+      active ? 'is-active bg-primary-500 text-primary-950' : 'text-gray-600 hover:text-gray-900'
     }`;
   };
 
@@ -57,7 +63,7 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
           </Link>
         </div>
 
-        <nav className="glide hidden md:flex items-center gap-1">
+        <nav className={`glide hidden ${isAuthenticated ? 'md:flex' : 'lg:flex'} items-center gap-1`}>
           {!isAuthenticated && <Link to="/" className={pill("/")}>Home</Link>}
           <Link to="/establishments" className={pill("/establishments")}>Establishments</Link>
           <Link to="/marketplace" className={pill("/marketplace")}>Marketplace</Link>
@@ -67,6 +73,17 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
         </nav>
 
         <div className="flex items-center gap-3">
+          {/* The marketplace has its own search; the space stays so the menu does not shift */}
+          <form action="/marketplace" onSubmit={handleSearch} role="search" className={`relative hidden xl:block ${pathname === '/marketplace' ? 'invisible' : ''}`}>
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+            <input
+              name="search"
+              type="search"
+              aria-label="Search products"
+              placeholder="Search products"
+              className="w-56 h-11 pl-10 pr-4 rounded-full bg-gray-100 text-[15px] placeholder-gray-500 outline-none focus:ring-2 focus:ring-primary-500"
+            />
+          </form>
           {isAuthenticated ? (
             <>
               <button
@@ -76,7 +93,7 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
               >
                 <ShoppingBag className="w-5 h-5" />
                 {itemCount > 0 && (
-                  <span key={itemCount} className="animate-pop-in absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary-600 text-white text-[10px] rounded-full flex items-center justify-center font-medium">
+                  <span key={itemCount} className="animate-pop-in absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary-500 text-primary-950 text-[10px] rounded-full flex items-center justify-center font-medium">
                     {itemCount > 9 ? '9+' : itemCount}
                   </span>
                 )}
@@ -125,8 +142,8 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
             </>
           ) : (
             <div className="flex items-center gap-3">
-              <Link to="/login" className="text-sm font-medium text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 sm:px-5 py-2 rounded-full transition-colors">Login</Link>
-              <Link to="/register" className="text-sm font-semibold bg-primary-600 text-white px-4 sm:px-5 py-2 rounded-full hover:bg-primary-700 transition-colors">Get Started</Link>
+              <Link to="/login" className="inline-flex items-center h-11 whitespace-nowrap text-[15px] font-medium text-gray-700 hover:text-gray-950 px-2 sm:px-3 transition-colors">Log in</Link>
+              <Link to="/register" className="text-sm font-semibold bg-primary-500 text-primary-950 inline-flex items-center h-11 whitespace-nowrap px-4 sm:px-5 rounded-full hover:bg-primary-400 transition-colors">Sign up</Link>
             </div>
           )}
         </div>

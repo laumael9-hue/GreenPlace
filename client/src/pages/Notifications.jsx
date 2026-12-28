@@ -85,7 +85,7 @@ export default function Notifications() {
     <div className="max-w-3xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Notifications</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Notifications</h1>
           {unreadCount > 0 && (
             <p className="text-sm text-gray-500 mt-1">{unreadCount} unread</p>
           )}
@@ -98,17 +98,13 @@ export default function Notifications() {
         )}
       </div>
 
-      <div className="flex items-center gap-2 mb-4">
+      <div className="glide flex items-center gap-2 mb-4 [scrollbar-width:none]">
         {[{ key: 'all', label: 'All' }, { key: 'unread', label: 'Unread' }].map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`px-4 py-1.5 text-sm font-medium rounded-full transition-colors ${
-              filter === tab.key
-                ? 'bg-primary-600 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
+            className={`chip ${filter === tab.key ? 'is-active' : ''}`}
           >
             {tab.label}
           </button>
@@ -155,15 +151,15 @@ export default function Notifications() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className={`text-sm truncate ${item.is_read ? 'font-medium text-gray-900' : 'font-semibold text-gray-900'}`}>
+                      <p className={`truncate ${item.is_read ? 'font-medium text-gray-900' : 'font-semibold text-gray-900'}`}>
                         {item.title}
                       </p>
                       {!item.is_read && (
                         <span className="shrink-0 w-2 h-2 rounded-full bg-primary-600" />
                       )}
                     </div>
-                    <p className="text-sm text-gray-500 mt-0.5 break-words">{item.body}</p>
-                    <p className="text-xs text-gray-400 mt-1">{timeAgo(item.created_at)}</p>
+                    <p className="text-gray-600 mt-0.5 break-words">{item.body}</p>
+                    <p className="text-sm text-gray-600 mt-1">{timeAgo(item.created_at)}</p>
                   </div>
                   <button
                     type="button"

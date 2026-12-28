@@ -34,9 +34,9 @@ export default function OrderConfirmation() {
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 mb-2">Order Placed!</h1>
+            <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-2">Order Placed!</h1>
             <p className="text-gray-500 mb-1">Your order has been successfully placed.</p>
-            <p className="text-sm text-gray-400">Order #{order.order_number}</p>
+            <p className="text-sm text-gray-500">Order #{order.order_number}</p>
           </div>
 
           <div className="border-t border-gray-100 pt-6 space-y-4">
@@ -50,7 +50,7 @@ export default function OrderConfirmation() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-500">Total</span>
-              <span className="text-sm font-bold text-primary-600">₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+              <span className="text-sm font-bold text-gray-900">₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
 

@@ -12,6 +12,7 @@ export function CartProvider({ children }) {
   const [subtotal, setSubtotal] = useState(0);
   const [itemCount, setItemCount] = useState(0);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [lastAddedId, setLastAddedId] = useState(null);
   const [cartError, setCartError] = useState('');
   const errorTimer = useRef(null);
 
@@ -48,11 +49,14 @@ export function CartProvider({ children }) {
     fetchCart();
   }, [fetchCart]);
 
-  const addItem = useCallback(async (listingId, quantity = 1) => {
+  const addItem = useCallback(async (listingId, quantity = 1, { showCart = true } = {}) => {
     try {
       const { data } = await api.post('/marketplace/cart', { listingId, quantity });
       await fetchCart();
-      setIsCartOpen(true);
+      if (showCart) {
+        setLastAddedId(data.cartItem?.id);
+        setIsCartOpen(true);
+      }
       return { success: true, cartItem: data.cartItem };
     } catch (err) {
       const message = err.response?.data?.error
@@ -104,7 +108,8 @@ export function CartProvider({ children }) {
     subtotal,
     itemCount,
     isCartOpen,
-    openCart: () => setIsCartOpen(true),
+    lastAddedId,
+    openCart: () => { setLastAddedId(null); setIsCartOpen(true); },
     closeCart: () => setIsCartOpen(false),
     addItem,
     updateQuantity,

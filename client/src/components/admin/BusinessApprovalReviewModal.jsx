@@ -187,9 +187,9 @@ export default function BusinessApprovalReviewModal({ business, onClose, onChang
                         value={docReason}
                         onChange={(e) => setDocReason(e.target.value)}
                         placeholder="Reason (optional). The owner sees this."
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                        className="field w-full resize-none"
                       />
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <Button variant="ghost" size="sm" onClick={() => setRejectingDocId(null)}>Cancel</Button>
                         <Button variant="danger" size="sm" onClick={() => reviewDocument(doc, 'rejected', docReason.trim())} disabled={busyId === doc.id}>
                           {busyId === doc.id ? 'Rejecting...' : 'Reject document'}
@@ -203,7 +203,7 @@ export default function BusinessApprovalReviewModal({ business, onClose, onChang
 
             {rejectingBusiness ? (
               <div className="space-y-2 pt-3 border-t border-gray-100">
-                <label htmlFor="business-reject-reason" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="business-reject-reason" className="block text-[15px] font-medium text-gray-900">
                   Rejection reason <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -212,9 +212,9 @@ export default function BusinessApprovalReviewModal({ business, onClose, onChang
                   value={businessReason}
                   onChange={(e) => setBusinessReason(e.target.value)}
                   placeholder="Explain what the owner needs to fix..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                  className="field w-full resize-none"
                 />
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
                   <Button variant="ghost" size="sm" onClick={() => setRejectingBusiness(false)}>Cancel</Button>
                   <Button variant="danger" size="sm" onClick={rejectBusiness} disabled={deciding || !businessReason.trim()}>
                     {deciding ? 'Rejecting...' : 'Reject business'}

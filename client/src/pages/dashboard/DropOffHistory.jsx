@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Loader2, ChevronLeft, ChevronRight, MapPin, FileText, XCircle, Star } from 'lucide-react';
+import { Package, Loader2, ChevronLeft, ChevronRight, FileText, XCircle, Star } from 'lucide-react';
 import api from '../../lib/api';
 import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';
@@ -115,7 +115,7 @@ export default function DropOffHistory() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Drop-off History</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Drop-off History</h1>
         <p className="text-gray-500 mt-1">View your past recycling drop-offs</p>
       </div>
 
@@ -129,16 +129,12 @@ export default function DropOffHistory() {
       )}
 
       {/* Filter tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
+      <div className="glide flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
         {filterOptions.map(opt => (
           <button
             key={opt.value}
             onClick={() => setFilter(opt.value)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-              filter === opt.value
-                ? 'bg-primary-600 text-white'
-                : 'bg-white text-gray-600 border border-gray-200 hover:border-primary-300'
-            }`}
+            className={`chip ${filter === opt.value ? 'is-active' : ''}`}
           >
             {opt.label}
           </button>
@@ -159,59 +155,33 @@ export default function DropOffHistory() {
           />
         </Card>
       ) : (
-        <Card padding={false}>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="text-left text-xs font-medium text-gray-500">
-                  <th className="px-4 py-3">Reference</th>
-                  <th className="px-4 py-3">Facility</th>
-                  <th className="px-4 py-3">Materials</th>
-                  <th className="px-4 py-3">Weight</th>
-                  <th className="px-4 py-3">Payout</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {dropOffs.map((dropOff) => {
-                  const statusInfo = statusConfig[dropOff.status] || statusConfig.scheduled;
-                  const items = dropOff.drop_off_items || [];
-                  const materialNames = items.map(i => i.material_name).join(', ');
-                  const totalWeight = items.reduce((sum, i) => sum + parseFloat(i.quantity || 0), 0);
-
-                  return (
-                    <tr
-                      key={dropOff.id}
-                      className="hover:bg-gray-50 cursor-pointer transition-colors"
-                      onClick={() => openDetail(dropOff.id)}
-                    >
-                      <td className="px-4 py-3">
-                        <span className="text-sm font-mono font-medium text-gray-900">{dropOff.reference_number}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                          <span className="text-sm text-gray-600">{dropOff.business?.name || '—'}</span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-600 max-w-[160px] truncate">{materialNames}</td>
-                      <td className="px-4 py-3 text-sm text-gray-900">{totalWeight.toFixed(1)} kg</td>
-                      <td className="px-4 py-3 text-sm font-bold text-primary-600">
-                        ₱{parseFloat(dropOff.actual_value || dropOff.estimated_value || 0).toFixed(2)}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-500">
-                        {new Date(dropOff.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+        <Card padding={false} className="overflow-hidden">
+          <ul className="divide-y divide-gray-200">
+            {dropOffs.map((dropOff) => {
+              const statusInfo = statusConfig[dropOff.status] || statusConfig.scheduled;
+              const items = dropOff.drop_off_items || [];
+              const totalWeight = items.reduce((sum, i) => sum + parseFloat(i.quantity || 0), 0);
+              return (
+                <li key={dropOff.id}>
+                  <button type="button" onClick={() => openDetail(dropOff.id)} className="w-full text-left flex items-start justify-between gap-4 px-4 sm:px-6 py-4 hover:bg-gray-50 transition-colors">
+                    <span className="min-w-0">
+                      <span className="block font-display text-lg font-semibold">{dropOff.business?.name || 'Establishment'}</span>
+                      <span className="block text-gray-700">
+                        {[items.map(i => i.material_name).filter(Boolean).join(', '), `${totalWeight.toFixed(1)} kg`].filter(Boolean).join(', ')}
+                      </span>
+                      <span className="block text-sm text-gray-600">
+                        {new Date(dropOff.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}, {dropOff.reference_number}
+                      </span>
+                    </span>
+                    <span className="shrink-0 flex flex-col items-end gap-1.5">
+                      <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                      <span className="font-semibold tabular-nums">₱{parseFloat(dropOff.actual_value || dropOff.estimated_value || 0).toFixed(2)}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
 
           {/* Pagination */}
           {pagination.pages > 1 && (
@@ -268,7 +238,7 @@ export default function DropOffHistory() {
               <div>
                 <p className="text-xs text-gray-500">Facility</p>
                 <p className="text-sm font-medium text-gray-900">{selectedDropOff.business?.name}</p>
-                <p className="text-xs text-gray-400">{selectedDropOff.business?.address}</p>
+                <p className="text-xs text-gray-500">{selectedDropOff.business?.address}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500">Date & Time</p>
@@ -287,7 +257,7 @@ export default function DropOffHistory() {
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Material</th>
+                      <th className="px-3 py-2 text-left text-sm font-medium text-gray-600">Material</th>
                       <th className="px-3 py-2 text-right text-xs font-medium text-gray-500">Weight</th>
                       <th className="px-3 py-2 text-right text-xs font-medium text-gray-500">Value</th>
                     </tr>
@@ -317,7 +287,7 @@ export default function DropOffHistory() {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Total Payout</span>
-                <span className="font-bold text-primary-600">
+                <span className="font-bold text-gray-900">
                   ₱{parseFloat(selectedDropOff.actual_value || selectedDropOff.estimated_value || 0).toFixed(2)}
                 </span>
               </div>
@@ -348,10 +318,10 @@ export default function DropOffHistory() {
             {/* View Receipt */}
             {['received', 'processed'].includes(selectedDropOff.status) && (
               <Link to={`/drop-offs/${selectedDropOff.id}/receipt`} className="block">
-                <button className="w-full mt-2 px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
+                <Button variant="outline" className="w-full mt-2">
                   <FileText className="w-4 h-4" />
                   View Receipt
-                </button>
+                </Button>
               </Link>
             )}
 
@@ -367,7 +337,7 @@ export default function DropOffHistory() {
                         <button
                           type="button"
                           onClick={() => setShowReviewModal(true)}
-                          className="text-xs font-medium text-primary-600 hover:text-primary-700"
+                          className="text-xs font-medium text-primary-700 hover:text-primary-900"
                         >
                           Edit
                         </button>

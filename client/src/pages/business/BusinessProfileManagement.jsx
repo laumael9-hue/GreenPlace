@@ -247,7 +247,7 @@ export default function BusinessProfileManagement() {
     <div className="space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{business.name}</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">{business.name}</h1>
           <div className="flex items-center gap-3 mt-1">
             <Badge variant={statusConfig[business.status]?.variant || 'neutral'}>
               {statusConfig[business.status]?.label || business.status}
@@ -273,16 +273,12 @@ export default function BusinessProfileManagement() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-gray-200 overflow-x-auto">
+      <div className="glide glide-line flex gap-1 border-b border-gray-200 overflow-x-auto [scrollbar-width:none]">
         {tabs.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-              activeTab === tab.id
-                ? 'border-primary-600 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
+            className={`tab shrink-0 ${activeTab === tab.id ? 'is-active' : ''}`}
           >
             {tab.icon}
             {tab.label}
@@ -299,10 +295,10 @@ export default function BusinessProfileManagement() {
           <div className="space-y-4">
             <Input label="Business Name" name="name" value={form.name} onChange={handleChange} error={errors.name} required />
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <label className="block text-[15px] font-medium text-gray-900 mb-1">Description</label>
               <textarea
                 name="description" rows={3} value={form.description} onChange={handleChange}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 sm:text-sm resize-none"
+                className="field w-full resize-none"
               />
             </div>
             <Input label="Category" name="category" value={form.category} onChange={handleChange} />
@@ -327,7 +323,7 @@ export default function BusinessProfileManagement() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
                 <input type="checkbox" name="acceptsDropOffs" checked={form.acceptsDropOffs} onChange={handleChange}
-                  className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500" />
+                   />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Accepts Drop-offs</p>
                   <p className="text-xs text-gray-500">Residents can schedule drop-offs</p>
@@ -335,7 +331,7 @@ export default function BusinessProfileManagement() {
               </label>
               <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50">
                 <input type="checkbox" name="hasMarketplace" checked={form.hasMarketplace} onChange={handleChange}
-                  className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500" />
+                   />
                 <div>
                   <p className="text-sm font-medium text-gray-900">Has Marketplace</p>
                   <p className="text-xs text-gray-500">Sell products on marketplace</p>
@@ -369,18 +365,18 @@ export default function BusinessProfileManagement() {
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={h.is_closed}
                     onChange={(e) => handleHoursChange(i, 'is_closed', e.target.checked)}
-                    className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500" />
+                     />
                   <span className="text-sm text-gray-600">Closed</span>
                 </label>
                 {!h.is_closed && (
                   <div className="flex items-center gap-2 ml-auto">
                     <input type="time" value={h.open_time}
                       onChange={(e) => handleHoursChange(i, 'open_time', e.target.value)}
-                      className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+                      className="field field-sm" />
                     <span className="text-gray-400">to</span>
                     <input type="time" value={h.close_time}
                       onChange={(e) => handleHoursChange(i, 'close_time', e.target.value)}
-                      className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+                      className="field field-sm" />
                   </div>
                 )}
               </div>
@@ -426,10 +422,10 @@ export default function BusinessProfileManagement() {
                       value={m.price_per_kg}
                       onChange={(e) => handleMaterialChange(i, 'price_per_kg', e.target.value)} />
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+                      <label className="block text-[15px] font-medium text-gray-900 mb-1">Unit</label>
                       <select value={m.unit}
                         onChange={(e) => handleMaterialChange(i, 'unit', e.target.value)}
-                        className="block w-full px-3 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 sm:text-sm">
+                        className="field w-full">
                         <option value="kg">per kg</option>
                         <option value="piece">per piece</option>
                         <option value="liter">per liter</option>
@@ -468,7 +464,7 @@ export default function BusinessProfileManagement() {
                 {uploadingDoc ? 'Uploading...' : 'Upload Document'}
               </Button>
               {errors.document && <p className="text-xs text-red-600 mt-1">{errors.document}</p>}
-              <p className="text-xs text-gray-400 mt-1">JPG, PNG, WebP, or PDF. Max 10MB.</p>
+              <p className="text-xs text-gray-500 mt-1">JPG, PNG, WebP, or PDF. Max 10MB.</p>
             </div>
             {documents.length === 0 ? (
               <p className="text-sm text-gray-500 text-center py-4">No documents uploaded yet.</p>
@@ -533,14 +529,14 @@ export default function BusinessProfileManagement() {
             <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{errors.delete}</div>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">
               Type <span className="font-bold">DELETE</span> to confirm
             </label>
             <input type="text" value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="Type DELETE"
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+              className="field w-full" />
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowDeleteModal(false)}>Cancel</Button>
             <Button variant="danger" size="sm" onClick={handleDeleteBusiness}
               disabled={deleting || deleteConfirmText !== 'DELETE'}>

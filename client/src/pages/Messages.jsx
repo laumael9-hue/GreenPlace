@@ -551,7 +551,7 @@ export default function Messages() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search people..."
-              className="pl-9 pr-4 py-2 w-full border border-gray-200 rounded-full text-sm bg-gray-50 focus:outline-none focus:ring-4 focus:ring-primary-500/15 focus:border-primary-500 focus:bg-white transition-colors"
+              className="field pl-9 pr-4 w-full rounded-full"
             />
           </div>
           <div className="flex gap-1 mt-3">
@@ -562,9 +562,7 @@ export default function Messages() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
-                  tab === t.id ? 'bg-primary-50 text-primary-700' : 'text-gray-500 hover:bg-gray-100'
-                }`}
+                className={`chip ${tab === t.id ? 'is-active' : ''}`}
               >
                 {t.label}
               </button>
@@ -808,9 +806,9 @@ export default function Messages() {
                                     setEditingId(null);
                                   }
                                 }}
-                                className="w-full resize-none px-3 py-2 border border-primary-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                                className="field w-full resize-none"
                               />
-                              <div className="flex justify-end gap-2 mt-1">
+                              <div className="flex flex-wrap justify-end gap-2 mt-1">
                                 <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>
                                   Cancel
                                 </Button>
@@ -973,7 +971,7 @@ export default function Messages() {
                         }
                       }}
                       placeholder="Type a message..."
-                      className="flex-1 resize-none max-h-32 px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                      className="field flex-1 resize-none max-h-32"
                     />
                     <Button
                       onClick={() => handleSend()}
@@ -999,11 +997,11 @@ export default function Messages() {
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Reason</label>
             <select
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
             >
               {REPORT_REASONS.map((r) => (
                 <option key={r} value={r}>{r}</option>
@@ -1011,12 +1009,12 @@ export default function Messages() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Details (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Details (optional)</label>
             <textarea
               rows={3}
               value={reportDescription}
               onChange={(e) => setReportDescription(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
             />
           </div>
           {reportTarget?.kind === 'user' && !settings.blocked && (
@@ -1025,13 +1023,13 @@ export default function Messages() {
                 type="checkbox"
                 checked={reportAlsoBlock}
                 onChange={(e) => setReportAlsoBlock(e.target.checked)}
-                className="mt-0.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                className="mt-0.5"
               />
               <span>Also block {otherName} so they can&apos;t message me</span>
             </label>
           )}
           {reportError && <p className="text-sm text-red-600">{reportError}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setReportTarget(null)}>
               Cancel
             </Button>

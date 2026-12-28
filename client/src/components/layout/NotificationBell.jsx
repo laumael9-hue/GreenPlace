@@ -87,7 +87,7 @@ export default function NotificationBell() {
               <button
                 type="button"
                 onClick={markAllRead}
-                className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700"
+                className="flex items-center gap-1 text-xs font-medium text-primary-700 hover:text-primary-900"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 Mark all as read
@@ -134,7 +134,7 @@ export default function NotificationBell() {
                         {item.title}
                       </span>
                       <span className="block text-xs text-gray-500 truncate">{item.body}</span>
-                      <span className="block text-xs text-gray-400 mt-0.5">{timeAgo(item.created_at)}</span>
+                      <span className="block text-xs text-gray-500 mt-0.5">{timeAgo(item.created_at)}</span>
                     </span>
                     {!item.is_read && (
                       <span className="shrink-0 w-2 h-2 rounded-full bg-primary-600 mt-1.5" />

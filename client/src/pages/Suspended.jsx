@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Ban, LogOut, AlertCircle } from 'lucide-react';
 import { LogoMark } from '../components/ui/Logo';
+import Button from '../components/ui/Button';
 
 export default function Suspended() {
   const { isAuthenticated, loading, profile, suspensionReason, logout, fetchProfile } = useAuth();
@@ -77,13 +78,13 @@ export default function Suspended() {
               {reactivateError && (
                 <p className="mb-3 text-sm text-red-700 bg-red-50 border border-red-100 rounded-lg p-3">{reactivateError}</p>
               )}
-              <button
+              <Button
                 onClick={handleReactivate}
                 disabled={reactivating}
-                className="w-full flex justify-center items-center py-2 px-4 rounded-lg shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-60"
+                className="w-full"
               >
                 {reactivating ? 'Reactivating...' : 'Reactivate my account'}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -109,13 +110,13 @@ export default function Suspended() {
               : 'If you believe this is a mistake, contact our support team for assistance.'}
           </p>
 
-          <button
+          <Button
             onClick={handleLogout}
-            className="mt-6 w-full flex justify-center items-center gap-2 py-2 px-4 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            variant="outline" className="mt-6 w-full"
           >
             <LogOut className="w-4 h-4" />
             Log out
-          </button>
+          </Button>
         </div>
       </div>
     </div>

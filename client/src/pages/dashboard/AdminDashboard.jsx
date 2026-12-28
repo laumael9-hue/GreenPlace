@@ -1,24 +1,23 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../lib/api';
-import {
-  Users, Building2, FileText, Settings,
-  ArrowRight, Clock, CheckCircle, Shield, User,
-  ClipboardList, Package, Flag, FolderCheck, ShoppingBag, HeartHandshake,
-} from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 import StatCard from '../../components/ui/StatCard';
 import Card, { CardHeader, CardTitle } from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 
-const quickActions = [
-  { to: '/admin/approvals', icon: <CheckCircle className="w-5 h-5" />, label: 'Approvals', color: 'bg-amber-100 text-amber-600' },
-  { to: '/admin/users', icon: <Users className="w-5 h-5" />, label: 'Manage Users', color: 'bg-blue-100 text-blue-600' },
-  { to: '/admin/businesses', icon: <Building2 className="w-5 h-5" />, label: 'Businesses', color: 'bg-orange-100 text-orange-600' },
-  { to: '/admin/listings', icon: <ShoppingBag className="w-5 h-5" />, label: 'Listings', color: 'bg-indigo-100 text-indigo-600' },
-  { to: '/admin/reports', icon: <Flag className="w-5 h-5" />, label: 'Reports', color: 'bg-red-100 text-red-600' },
-  { to: '/admin/forum', icon: <FileText className="w-5 h-5" />, label: 'Forum', color: 'bg-purple-100 text-purple-600' },
-  { to: '/admin/settings', icon: <Settings className="w-5 h-5" />, label: 'Settings', color: 'bg-gray-100 text-gray-600' },
-];
+function StatList({ rows }) {
+  return (
+    <dl className="divide-y divide-gray-200">
+      {rows.map(([label, value, to]) => (
+        <div key={label} className="flex items-baseline justify-between py-3 first:pt-0 last:pb-0">
+          <dt className="text-gray-700">{to ? <Link to={to} className="hover:underline underline-offset-4">{label}</Link> : label}</dt>
+          <dd className="font-display text-xl font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 const defaultStats = {
   users: { total: 0, active: 0, inactive: 0, byRole: { residents: 0, businesses: 0, admins: 0 } },
@@ -66,34 +65,30 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Moderator Dashboard</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Moderator Dashboard</h1>
         <p className="text-gray-500 mt-1">System overview and management.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
-          icon={<Users className="w-6 h-6" />}
           label="Total Users"
           value={stats.users.total}
           change={`${stats.users.active} active`}
           changeType="up"
         />
         <StatCard
-          icon={<Building2 className="w-6 h-6" />}
           label="Businesses"
           value={stats.businesses.total}
           change={`${biz.pending} pending approval`}
           changeType="neutral"
         />
         <StatCard
-          icon={<ClipboardList className="w-6 h-6" />}
           label="Orders (30d)"
           value={stats.orders.last30Days}
           change={`${stats.orders.total} all time`}
           changeType="neutral"
         />
         <StatCard
-          icon={<Package className="w-6 h-6" />}
           label="Drop-offs"
           value={stats.dropOffs.total}
           change={`${stats.listings.total} listings`}
@@ -101,104 +96,50 @@ export default function AdminDashboard() {
         />
       </div>
 
-      {/* Moderation queues */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Link
-          to="/admin/approvals"
-          className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:border-primary-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
-        >
-          <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xl font-bold text-gray-900">{stats.queues.pendingBusinesses}</p>
-            <p className="text-xs text-gray-500">Pending Approvals</p>
-          </div>
-        </Link>
-        <Link
-          to="/admin/approvals"
-          className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:border-primary-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
-        >
-          <div className="w-10 h-10 bg-teal-100 rounded-xl flex items-center justify-center text-teal-600">
-            <FolderCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xl font-bold text-gray-900">{stats.queues.pendingDocuments}</p>
-            <p className="text-xs text-gray-500">Documents to Verify</p>
-          </div>
-        </Link>
-        <Link
-          to="/admin/reports"
-          className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:border-primary-200 hover:shadow-md hover:-translate-y-0.5 transition-all"
-        >
-          <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
-            <Flag className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xl font-bold text-gray-900">{stats.queues.pendingReports}</p>
-            <p className="text-xs text-gray-500">Open Reports</p>
-          </div>
-        </Link>
-        <div className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-200/70 shadow-sm">
-          <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
-            <HeartHandshake className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xl font-bold text-gray-900">{stats.queues.pendingRefunds}</p>
-            <p className="text-xs text-gray-500">Pending Refunds</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {quickActions.map(action => (
-          <Link
-            key={action.to}
-            to={action.to}
-            className="flex flex-col items-center gap-3 p-4 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:border-primary-200 hover:shadow-md hover:-translate-y-0.5 transition-all text-center group"
-          >
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${action.color}`}>
-              {action.icon}
-            </div>
-            <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">{action.label}</span>
-          </Link>
-        ))}
-      </div>
+      <Card>
+        <h2 className="text-2xl font-semibold">Waiting for you</h2>
+        <ul className="mt-3 grid sm:grid-cols-2 sm:gap-x-10">
+          {[
+            ['Businesses to approve', stats.queues.pendingBusinesses, '/admin/approvals'],
+            ['Documents to verify', stats.queues.pendingDocuments, '/admin/approvals'],
+            ['Open reports', stats.queues.pendingReports, '/admin/reports'],
+            ['Refunds in progress', stats.queues.pendingRefunds],
+          ].map(([label, count, to]) => {
+            const row = (
+              <>
+                <span className={`grid h-9 min-w-[2.25rem] px-2 place-items-center rounded-full font-semibold tabular-nums ${count > 0 ? 'bg-primary-500 text-primary-950' : 'bg-gray-100 text-gray-600'}`}>{count}</span>
+                <span className="font-medium">{label}</span>
+              </>
+            );
+            const look = 'flex min-h-[60px] items-center gap-3 border-t border-gray-200';
+            return <li key={label}>{to ? <Link to={to} className={`${look} hover:underline underline-offset-4`}>{row}</Link> : <div className={look}>{row}</div>}</li>;
+          })}
+        </ul>
+      </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Users by Role</CardTitle>
-              <Link to="/admin/users" className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
+              <Link to="/admin/users" className="text-sm text-primary-700 hover:text-primary-900 font-medium flex items-center gap-1">
                 Manage <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </CardHeader>
-          <div className="grid grid-cols-3 gap-4">
-            <Link to="/admin/users?role=resident" className="p-3 bg-blue-50 rounded-xl text-center hover:bg-blue-100 transition-colors">
-              <User className="w-5 h-5 text-blue-600 mx-auto mb-1" />
-              <p className="text-2xl font-bold text-blue-700">{roleStats.residents}</p>
-              <p className="text-xs text-blue-600">Residents</p>
-            </Link>
-            <Link to="/admin/users?role=business" className="p-3 bg-amber-50 rounded-xl text-center hover:bg-amber-100 transition-colors">
-              <Building2 className="w-5 h-5 text-amber-600 mx-auto mb-1" />
-              <p className="text-2xl font-bold text-amber-700">{roleStats.businesses}</p>
-              <p className="text-xs text-amber-600">Business</p>
-            </Link>
-            <Link to="/admin/users?role=admin" className="p-3 bg-red-50 rounded-xl text-center hover:bg-red-100 transition-colors">
-              <Shield className="w-5 h-5 text-red-600 mx-auto mb-1" />
-              <p className="text-2xl font-bold text-red-700">{roleStats.admins}</p>
-              <p className="text-xs text-red-600">Moderators</p>
-            </Link>
-          </div>
+          <StatList rows={[
+            ['Residents', roleStats.residents, '/admin/users?role=resident'],
+            ['Businesses', roleStats.businesses, '/admin/users?role=business'],
+            ['Moderators', roleStats.admins, '/admin/users?role=admin'],
+            ['Inactive', stats.users.inactive],
+          ]} />
         </Card>
 
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Pending Business Approvals</CardTitle>
-              <Link to="/admin/approvals" className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
+              <Link to="/admin/approvals" className="text-sm text-primary-700 hover:text-primary-900 font-medium flex items-center gap-1">
                 Review queue <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -229,58 +170,33 @@ export default function AdminDashboard() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Business Stats</CardTitle>
-              <Link to="/admin/businesses" className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
+              <Link to="/admin/businesses" className="text-sm text-primary-700 hover:text-primary-900 font-medium flex items-center gap-1">
                 View all <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </CardHeader>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 bg-green-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-green-700">{biz.approved}</p>
-              <p className="text-xs text-green-600">Approved</p>
-            </div>
-            <div className="p-3 bg-amber-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-amber-700">{biz.pending}</p>
-              <p className="text-xs text-amber-600">Pending</p>
-            </div>
-            <div className="p-3 bg-red-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-red-700">{biz.rejected}</p>
-              <p className="text-xs text-red-600">Rejected</p>
-            </div>
-            <div className="p-3 bg-orange-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-orange-700">{biz.suspended}</p>
-              <p className="text-xs text-orange-600">Suspended</p>
-            </div>
-          </div>
+          <StatList rows={[
+            ['Approved', biz.approved],
+            ['Pending', biz.pending],
+            ['Rejected', biz.rejected],
+            ['Suspended', biz.suspended],
+          ]} />
         </Card>
 
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Community</CardTitle>
-              <Link to="/admin/forum" className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
+              <Link to="/admin/forum" className="text-sm text-primary-700 hover:text-primary-900 font-medium flex items-center gap-1">
                 Moderate <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </CardHeader>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 bg-purple-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-purple-700">{stats.forum.threads}</p>
-              <p className="text-xs text-purple-600">Forum Threads</p>
-            </div>
-            <div className="p-3 bg-indigo-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-indigo-700">{stats.forum.posts}</p>
-              <p className="text-xs text-indigo-600">Forum Posts</p>
-            </div>
-            <div className="p-3 bg-teal-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-teal-700">{stats.listings.total}</p>
-              <p className="text-xs text-teal-600">Listings</p>
-            </div>
-            <div className="p-3 bg-gray-50 rounded-xl text-center">
-              <p className="text-2xl font-bold text-gray-700">{stats.users.inactive}</p>
-              <p className="text-xs text-gray-600">Inactive Users</p>
-            </div>
-          </div>
+          <StatList rows={[
+            ['Forum threads', stats.forum.threads],
+            ['Forum posts', stats.forum.posts],
+            ['Listings', stats.listings.total],
+          ]} />
         </Card>
       </div>
     </div>

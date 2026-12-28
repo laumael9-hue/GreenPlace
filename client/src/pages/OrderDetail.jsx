@@ -1,9 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import {
-  ArrowLeft, Loader2, Package, MapPin, CreditCard, Clock,
-  CheckCircle, XCircle, AlertCircle, Store, Phone, RotateCcw, Pencil, ChevronRight, FileText, MessageCircle, User, Star
-} from 'lucide-react';
+import { ArrowLeft, Loader2, Package, MapPin, CreditCard, Clock, CheckCircle, XCircle, AlertCircle, Store, Phone, RotateCcw, Pencil, ChevronRight, FileText, MessageCircle, User, Star, Check } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { paymentMethodLabels } from '../lib/utilities';
@@ -19,7 +16,7 @@ const statusConfig = {
   pending: { variant: 'warning', label: 'Pending', icon: Clock },
   confirmed: { variant: 'info', label: 'Confirmed', icon: CheckCircle },
   processing: { variant: 'info', label: 'Processing', icon: Loader2 },
-  ready_for_pickup: { variant: 'purple', label: 'Ready for Pickup', icon: Package },
+  ready_for_pickup: { variant: 'ready', label: 'Ready for Pickup', icon: Package },
   completed: { variant: 'success', label: 'Completed', icon: CheckCircle },
   cancelled: { variant: 'danger', label: 'Cancelled', icon: XCircle },
   refunded: { variant: 'danger', label: 'Refunded', icon: RotateCcw },
@@ -353,16 +350,16 @@ export default function OrderDetail() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-primary-500 text-primary-950 rounded-3xl">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="px-5 sm:px-8 py-6 sm:py-8">
           <Link to={isSeller || location.state?.fromBusinessOrders ? '/dashboard/orders' : '/orders'} className="flex items-center gap-2 text-sm text-primary-950/80 hover:text-primary-950 font-medium mb-4">
             <ArrowLeft className="w-4 h-4" />
             Back to Orders
           </Link>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-primary-950">Order #{order.order_number}</h1>
+              <h1 className="text-3xl sm:text-5xl font-semibold leading-none">Order {order.order_number}</h1>
               <p className="text-sm text-primary-950/80 mt-1">
-                Placed on {new Date(order.created_at).toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+                Placed on {new Date(order.created_at).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
               {!order.buyer_id && order.guest_name && (
                 <p className="text-sm text-primary-950/80 mt-1">
@@ -378,7 +375,7 @@ export default function OrderDetail() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-6xl py-6">
         {error && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
@@ -389,25 +386,24 @@ export default function OrderDetail() {
         {/* Status Timeline */}
         {order.status !== 'cancelled' && (
           <Card className="mb-6">
-            <h3 className="text-sm font-semibold text-gray-900 mb-4">Order Progress</h3>
-            <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold">Order progress</h2>
+            <ol className="mt-5 sm:grid sm:grid-cols-5">
               {statusTimeline.map((step, index) => {
-                const isCompleted = index <= currentStepIndex;
-                const isCurrent = index === currentStepIndex;
+                const done = index <= currentStepIndex;
+                const last = index === statusTimeline.length - 1;
                 return (
-                  <div key={step} className="flex-1 flex flex-col items-center">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                      isCompleted ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-500'
-                    } ${isCurrent ? 'ring-2 ring-primary-200' : ''}`}>
-                      {isCompleted ? <CheckCircle className="w-4 h-4" /> : index + 1}
-                    </div>
-                    <span className={`text-xs mt-2 text-center ${isCompleted ? 'text-primary-600 font-medium' : 'text-gray-400'}`}>
-                      {step.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                  <li key={step} aria-current={index === currentStepIndex ? 'step' : undefined} className={`relative flex sm:block gap-4 sm:pb-0 ${last ? '' : 'pb-5'}`}>
+                    {!last && <span aria-hidden="true" className={`absolute left-[13px] top-7 bottom-0 w-0.5 sm:left-7 sm:right-0 sm:top-[13px] sm:bottom-auto sm:h-0.5 sm:w-auto ${index < currentStepIndex ? 'bg-primary-500' : 'bg-gray-200'}`} />}
+                    <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-primary-500 text-primary-950' : 'bg-gray-200'}`}>
+                      {done && <Check className="h-4 w-4" strokeWidth={3} />}
                     </span>
-                  </div>
+                    <span className={`sm:mt-3 block leading-7 sm:leading-snug sm:pr-3 ${index === currentStepIndex ? 'font-semibold' : done ? '' : 'text-gray-600'}`}>
+                      {statusConfig[step]?.label || step}
+                    </span>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
           </Card>
         )}
 
@@ -444,7 +440,7 @@ export default function OrderDetail() {
                                 <button
                                   type="button"
                                   onClick={() => openListingReview(item)}
-                                  className="text-xs font-medium text-primary-600 hover:text-primary-700"
+                                  className="text-xs font-medium text-primary-700 hover:text-primary-900"
                                 >
                                   Your review · Edit
                                 </button>
@@ -453,7 +449,7 @@ export default function OrderDetail() {
                               <button
                                 type="button"
                                 onClick={() => openListingReview(item)}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:text-primary-900"
                               >
                                 <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
                                 Review this product
@@ -517,13 +513,13 @@ export default function OrderDetail() {
                   <span>₱{parseFloat(order.subtotal || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>Shipping</span>
+                  <span>Pickup</span>
                   <span className="text-green-600">Free</span>
                 </div>
                 <div className="border-t border-gray-200 pt-3">
                   <div className="flex justify-between">
                     <span className="font-semibold text-gray-900">Total</span>
-                    <span className="font-bold text-primary-600">₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+                    <span className="font-bold text-gray-900">₱{parseFloat(order.total || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
               </div>
@@ -600,7 +596,7 @@ export default function OrderDetail() {
                       Message Buyer
                     </Button>
                   ) : (
-                    <p className="text-xs text-gray-400">Walk-in order — no account to message.</p>
+                    <p className="text-xs text-gray-500">Walk-in order — no account to message.</p>
                   )}
                 </div>
               </Card>
@@ -721,7 +717,7 @@ export default function OrderDetail() {
                         <button
                           type="button"
                           onClick={() => setShowReviewModal(true)}
-                          className="text-xs font-medium text-primary-600 hover:text-primary-700"
+                          className="text-xs font-medium text-primary-700 hover:text-primary-900"
                         >
                           Edit
                         </button>
@@ -819,7 +815,7 @@ export default function OrderDetail() {
       <Modal open={showCancelModal} onClose={() => setShowCancelModal(false)} title="Cancel Order">
         <p className="text-gray-600 mb-4">Are you sure you want to cancel this order?</p>
         <textarea
-          className="w-full px-3.5 py-2.5 border border-gray-200 hover:border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/15 focus:border-primary-500 transition-all"
+          className="field w-full"
           rows={3}
           placeholder="Reason for cancellation (optional)"
           value={cancelReason}
@@ -842,11 +838,11 @@ export default function OrderDetail() {
             d.setDate(d.getDate() + offset);
             return d.toISOString().split('T')[0];
           };
-          const fieldClass = 'w-full px-3.5 py-2.5 border border-gray-200 hover:border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/15 focus:border-primary-500 transition-all';
+          const fieldClass = 'field w-full';
           return (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Pickup Date</label>
+                <label className="block text-[15px] font-medium text-gray-900 mb-1.5">Pickup Date</label>
                 <input
                   type="date"
                   value={newPickupDate}
@@ -857,7 +853,7 @@ export default function OrderDetail() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Pickup Time</label>
+                <label className="block text-[15px] font-medium text-gray-900 mb-1.5">Pickup Time</label>
                 <select value={newPickupTime} onChange={(e) => setNewPickupTime(e.target.value)} className={fieldClass}>
                   <option value="morning">Morning (8:00 AM - 12:00 PM)</option>
                   <option value="afternoon">Afternoon (1:00 PM - 5:00 PM)</option>
@@ -879,16 +875,16 @@ export default function OrderDetail() {
       {/* Refund Modal */}
       <Modal open={showRefundModal} onClose={() => { setShowRefundModal(false); setEditingRefund(false); }} title={editingRefund ? 'Edit Refund Request' : 'Request Refund'}>
         <p className="text-gray-600 mb-2">Please provide a reason for your refund request.</p>
-        <p className="text-xs text-gray-400 mb-4">The seller will review your request. Approved refunds will be processed back to your original payment method.</p>
+        <p className="text-xs text-gray-500 mb-4">The seller will review your request. Approved refunds will be processed back to your original payment method.</p>
         <textarea
-          className="w-full px-3.5 py-2.5 border border-gray-200 hover:border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/15 focus:border-primary-500 transition-all"
+          className="field w-full"
           rows={3}
           placeholder="Reason for refund (required)"
           value={refundReason}
           onChange={(e) => setRefundReason(e.target.value)}
         />
         <div className="mt-3">
-          <label className="block text-sm font-medium text-gray-700 mb-1">Photos (optional, max 3)</label>
+          <label className="block text-[15px] font-medium text-gray-900 mb-1">Photos (optional, max 3)</label>
           <input
             ref={fileInputRef}
             type="file"
@@ -1024,9 +1020,9 @@ export default function OrderDetail() {
       {/* Business Refund Modal */}
       <Modal open={showWalkInRefundModal} onClose={() => { setShowWalkInRefundModal(false); setWalkInRefundReason(''); }} title="Refund Order">
         <p className="text-gray-600 mb-2">Process a refund for this order. The order will be cancelled and listing quantities restored.</p>
-        <p className="text-xs text-gray-400 mb-4">For cash orders, the refund is handled in person. For online payments, the refund will be processed back to the original payment method.</p>
+        <p className="text-xs text-gray-500 mb-4">For cash orders, the refund is handled in person. For online payments, the refund will be processed back to the original payment method.</p>
         <textarea
-          className="w-full px-3.5 py-2.5 border border-gray-200 hover:border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/15 focus:border-primary-500 transition-all"
+          className="field w-full"
           rows={3}
           placeholder="Reason for refund (required)"
           value={walkInRefundReason}

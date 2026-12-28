@@ -1,26 +1,17 @@
 import Card from './Card';
 
-export default function StatCard({ icon, label, value, change, changeType = 'neutral' }) {
+export default function StatCard({ label, value, change, changeType = 'neutral' }) {
   const changeColors = {
-    up: 'text-green-600',
-    down: 'text-red-600',
-    neutral: 'text-gray-500',
+    up: 'text-primary-700',
+    down: 'text-red-700',
+    neutral: 'text-gray-600',
   };
 
   return (
-    <Card className="flex items-start gap-4">
-      <div className="w-11 h-11 bg-primary-50 text-primary-600 ring-1 ring-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        {icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm text-gray-500 truncate">{label}</p>
-        <p className="text-2xl font-semibold tracking-tight text-gray-900 mt-0.5">{value}</p>
-        {change !== undefined && (
-          <p className={`text-xs mt-1 font-medium ${changeColors[changeType]}`}>
-            {change}
-          </p>
-        )}
-      </div>
+    <Card className="!p-4 sm:!p-5">
+      <p className="font-medium text-gray-600">{label}</p>
+      <p className="mt-2 font-display text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">{value}</p>
+      {change !== undefined && <p className={`mt-1 text-sm ${changeColors[changeType]}`}>{change}</p>}
     </Card>
   );
 }

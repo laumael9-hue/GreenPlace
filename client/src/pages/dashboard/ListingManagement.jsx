@@ -87,9 +87,9 @@ export default function ListingManagement() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">My Listings</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">My Listings</h1>
           <p className="text-gray-500">{total} total listings</p>
         </div>
         <Button onClick={() => setShowCreateModal(true)}>
@@ -107,13 +107,13 @@ export default function ListingManagement() {
             placeholder="Search listings..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+            className="field w-full pl-10 pr-4"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+          className="field"
         >
           <option value="">All Status</option>
           <option value="draft">Draft</option>
@@ -168,21 +168,21 @@ export default function ListingManagement() {
 
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 pt-4">
-              <button
+              <Button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-xl disabled:opacity-50 hover:bg-gray-50"
+                variant="outline" size="sm"
               >
                 Previous
-              </button>
+              </Button>
               <span className="text-sm text-gray-500">Page {page} of {totalPages}</span>
-              <button
+              <Button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-xl disabled:opacity-50 hover:bg-gray-50"
+                variant="outline" size="sm"
               >
                 Next
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -282,7 +282,7 @@ function ListingRow({ listing, onEdit, onImages, onDelete, onPublish }) {
             </p>
           )}
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
             {listing.category && <span>{listing.category.name}</span>}
             <span>{listing.quantity_available} in stock</span>
             <span>{listing.view_count || 0} views</span>
@@ -293,7 +293,7 @@ function ListingRow({ listing, onEdit, onImages, onDelete, onPublish }) {
             </span>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-2 -ml-3 flex flex-wrap items-center [&_button]:px-3">
             <Button variant="ghost" size="sm" onClick={onEdit}>
               <Edit2 className="w-3.5 h-3.5" /> Edit
             </Button>
@@ -401,12 +401,12 @@ function ListingFormModal({ open, onClose, categories, listing, onSubmit, submit
           required
         />
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <label className="block text-[15px] font-medium text-gray-900 mb-1">Description</label>
           <textarea
             value={form.description}
             onChange={(e) => handleChange('description', e.target.value)}
             rows={3}
-            className="block w-full px-3 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+            className="field w-full"
             placeholder="Describe your product..."
             required
           />

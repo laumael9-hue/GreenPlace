@@ -23,7 +23,7 @@ function PostCard({ thread, onReact, onReport }) {
   const isOwnThread = !!user && thread.author?.id === user.id;
   return (
     <Link to={`/forum/thread/${thread.slug}`}>
-      <Card className={`hover:shadow-md transition-all cursor-pointer ${
+      <Card className={`hover:border-gray-400 transition-colors ${
         thread.is_announcement ? 'border-red-200 bg-red-50/40' : ''
       }`}>
         <div className="flex items-start gap-3">
@@ -34,10 +34,10 @@ function PostCard({ thread, onReact, onReport }) {
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-gray-900 text-sm">
+              <span className="font-semibold text-gray-900">
                 {thread.author?.first_name} {thread.author?.last_name}
               </span>
-              <span className="text-xs text-gray-400">
+              <span className="text-sm text-gray-600">
                 {new Date(thread.created_at).toLocaleDateString('en-US', {
                   month: 'short', day: 'numeric',
                 })}
@@ -52,8 +52,8 @@ function PostCard({ thread, onReact, onReport }) {
                 <span className="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full">Pinned</span>
               )}
             </div>
-            <h3 className="font-medium text-gray-900 mt-1 text-base">{thread.title}</h3>
-            <p className="text-sm text-gray-500 mt-1 line-clamp-2">{thread.body}</p>
+            <h3 className="mt-1 text-xl font-semibold leading-snug">{thread.title}</h3>
+            <p className="mt-1 text-gray-700 line-clamp-2">{thread.body}</p>
             {thread.images && thread.images.length > 0 && (
               <div className={`mt-2 grid gap-1 rounded-xl overflow-hidden ${
                 thread.images.length === 1 ? 'grid-cols-1 max-w-sm' : 'grid-cols-2'
@@ -75,13 +75,13 @@ function PostCard({ thread, onReact, onReport }) {
                 onReact={(type) => onReact(thread.id, type)}
               />
             </div>
-            <div className="flex items-center gap-4 mt-3 text-xs text-gray-400">
+            <div className="flex items-center gap-5 mt-2 text-sm text-gray-600">
               <span className="flex items-center gap-1">
-                <MessageCircle className="w-3.5 h-3.5" />
+                <MessageCircle className="w-4 h-4" />
                 {thread.reply_count || 0}
               </span>
               <span className="flex items-center gap-1">
-                <Share2 className="w-3.5 h-3.5" />
+                <Share2 className="w-4 h-4" />
                 Share
               </span>
               {!isOwnThread && (
@@ -92,9 +92,9 @@ function PostCard({ thread, onReact, onReport }) {
                     e.stopPropagation();
                     onReport(thread.id);
                   }}
-                  className="flex items-center gap-1 py-1.5 text-xs text-gray-400 hover:text-orange-500 transition-colors"
+                  className="flex items-center gap-1 min-h-[44px] text-gray-600 hover:text-gray-950 transition-colors"
                 >
-                  <Flag className="w-3.5 h-3.5" />
+                  <Flag className="w-4 h-4" />
                   Report
                 </button>
               )}
@@ -351,7 +351,7 @@ export default function Forum() {
     <div className={`max-w-2xl mx-auto space-y-6 ${isAuthenticated ? '' : 'px-4 pt-6'}`}>
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Community</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Community</h1>
         <div className="flex items-center gap-2">
           {isAuthenticated && (
             <Link to="/bookmarks">
@@ -385,8 +385,8 @@ export default function Forum() {
 
       {/* Compose box */}
       {isAuthenticated && (
-        <Card className="overflow-hidden">
-          <div className="flex items-start gap-3 p-4">
+        <Card padding={false}>
+          <div className="flex items-center gap-3 p-3 sm:p-4">
             <Avatar
               src={null}
               name="You"
@@ -394,7 +394,7 @@ export default function Forum() {
             />
             <button
               onClick={() => setShowNewThread(true)}
-              className="flex-1 text-left px-4 py-2.5 bg-gray-100 rounded-full text-gray-400 hover:bg-gray-200 transition-colors text-sm"
+              className="flex-1 text-left px-5 min-h-[48px] bg-gray-100 rounded-full text-gray-600 hover:bg-gray-200 transition-colors"
             >
               What&apos;s on your mind?
             </button>
@@ -410,7 +410,7 @@ export default function Forum() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search discussions..."
-          className="w-full pl-10 pr-10 py-2.5 bg-gray-100 rounded-full text-sm focus:ring-2 focus:ring-primary-500 focus:bg-white border border-transparent focus:border-gray-300 transition-all"
+          className="field w-full pl-10 pr-10 rounded-full"
         />
         {search && (
           <button
@@ -428,21 +428,17 @@ export default function Forum() {
       {activeQuery && (
         <p className="text-sm text-gray-500">
           Results for <span className="font-medium text-gray-900">&ldquo;{activeQuery}&rdquo;</span>
-          {pagination ? ` — ${pagination.total} found` : ''}
+          {pagination ? `: ${pagination.total} found` : ''}
         </p>
       )}
 
       {/* Sort tabs */}
-      <div className="flex gap-1 bg-gray-100 rounded-full p-1">
+      <div className="glide segments">
         {SORT_TABS.map((tab) => (
           <button
             key={tab.value}
             onClick={() => { setSortBy(tab.value); setPage(1); }}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full transition-colors ${
-              sortBy === tab.value
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
+            className={`segment flex-1 ${sortBy === tab.value ? 'is-active' : ''}`}
           >
             <tab.icon className="w-4 h-4" />
             {tab.label}
@@ -457,7 +453,7 @@ export default function Forum() {
           <p className="text-gray-500">No posts yet. Start the conversation!</p>
         </div>
       ) : (
-        <div className="space-y-4 stagger-in">
+        <div className="grid gap-3">
           {threads.map((thread) => (
             <PostCard key={thread.id} thread={thread} onReact={handleThreadReact} onReport={openReport} />
           ))}
@@ -481,23 +477,23 @@ export default function Forum() {
       <Modal open={showNewThread} onClose={closeNewThreadModal} title={role === 'admin' && isAnnouncement ? 'New Announcement' : 'New Post'}>
         <form onSubmit={handleCreateThread} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Title</label>
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="field w-full"
               placeholder="What's your post about?"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Content</label>
             <textarea
               value={newBody}
               onChange={(e) => setNewBody(e.target.value)}
               rows={6}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="field w-full"
               placeholder="Share your thoughts..."
               required
             />
@@ -533,7 +529,7 @@ export default function Forum() {
                 type="checkbox"
                 checked={isAnnouncement}
                 onChange={(e) => setIsAnnouncement(e.target.checked)}
-                className="w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                className="check-red"
               />
               <span className="flex items-center gap-2 text-sm">
                 <Megaphone className="w-4 h-4 text-red-500" />
@@ -558,7 +554,7 @@ export default function Forum() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={imageFiles.length >= MAX_IMAGES}
-              className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 disabled:text-gray-400 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 text-sm text-primary-700 hover:text-primary-900 disabled:text-gray-400 disabled:cursor-not-allowed"
             >
               <ImageIcon className="w-4 h-4" />
               {imageFiles.length >= MAX_IMAGES
@@ -567,7 +563,7 @@ export default function Forum() {
             </button>
           </div>
 
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={closeNewThreadModal}>Cancel</Button>
             <Button type="submit" disabled={submitting || uploadingImages || !newTitle.trim() || !newBody.trim()}>
               {submitting || uploadingImages ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
@@ -585,11 +581,11 @@ export default function Forum() {
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Reason</label>
             <select
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               required
             >
               <option value="">Select a reason...</option>
@@ -602,16 +598,16 @@ export default function Forum() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Additional Details (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Additional Details (optional)</label>
             <textarea
               value={reportDescription}
               onChange={(e) => setReportDescription(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               placeholder="Provide more context..."
             />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setShowReport(false)}>Cancel</Button>
             <Button type="submit" variant="danger" disabled={reporting || !reportReason.trim()}>
               {reporting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Flag className="w-4 h-4 mr-2" />}

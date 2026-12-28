@@ -47,7 +47,7 @@ export default function BusinessDocumentsReview({ documents = [], onUpdated }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-gray-700 truncate">{doc.file_name}</p>
-                  {doc.document_type && <p className="text-xs text-gray-400">{formatStatus(doc.document_type)}</p>}
+                  {doc.document_type && <p className="text-xs text-gray-500">{formatStatus(doc.document_type)}</p>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Badge variant={statusVariant[status] || 'warning'}>{formatStatus(status)}</Badge>
@@ -56,7 +56,7 @@ export default function BusinessDocumentsReview({ documents = [], onUpdated }) {
               </div>
 
               {status === 'pending' && rejectingId !== doc.id && (
-                <div className="flex justify-end gap-1 mt-2 pt-2 border-t border-gray-100">
+                <div className="flex flex-wrap justify-end gap-1 mt-2 pt-2 border-t border-gray-100">
                   <button
                     type="button"
                     onClick={() => { setRejectingId(doc.id); setNotes(''); }}
@@ -85,9 +85,9 @@ export default function BusinessDocumentsReview({ documents = [], onUpdated }) {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Why is this document rejected? (the owner is notified)"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                    className="field w-full resize-none"
                   />
-                  <div className="flex justify-end gap-2">
+                  <div className="flex flex-wrap justify-end gap-2">
                     <Button variant="ghost" size="sm" onClick={() => setRejectingId(null)}>Cancel</Button>
                     <Button
                       variant="danger"

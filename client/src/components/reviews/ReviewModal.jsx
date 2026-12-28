@@ -91,19 +91,19 @@ export default function ReviewModal({
           </p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Your rating</label>
+          <label className="block text-[15px] font-medium text-gray-900 mb-2">Your rating</label>
           <StarRating value={rating} onChange={setRating} size="lg" />
         </div>
 
         <div>
-          <label htmlFor="review-title" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="review-title" className="block text-[15px] font-medium text-gray-900 mb-1">
             Title <span className="text-gray-400 font-normal">(optional)</span>
           </label>
           <input
             id="review-title"
             type="text"
             maxLength={255}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            className="field w-full"
             placeholder="Sum it up"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -111,19 +111,19 @@ export default function ReviewModal({
         </div>
 
         <div>
-          <label htmlFor="review-body" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="review-body" className="block text-[15px] font-medium text-gray-900 mb-1">
             Review
           </label>
           <textarea
             id="review-body"
             rows={4}
             maxLength={2000}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            className="field w-full"
             placeholder="Share your experience (at least 10 characters)"
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />
-          <p className="text-xs text-gray-400 text-right mt-1">{body.length}/2000</p>
+          <p className="text-xs text-gray-500 text-right mt-1">{body.length}/2000</p>
         </div>
 
         <label className="flex items-center gap-2 text-sm text-gray-600">
@@ -131,14 +131,13 @@ export default function ReviewModal({
             type="checkbox"
             checked={isAnonymous}
             onChange={(e) => setIsAnonymous(e.target.checked)}
-            className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
           />
           Post anonymously
         </label>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 
-        <div className="flex justify-end gap-3 pt-2">
+        <div className="flex flex-wrap justify-end gap-3 pt-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>

@@ -4,6 +4,7 @@ import api from '../../lib/api';
 import { exportToCsv, csvFilename } from '../../lib/exportCsv';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/ui/Card';
+import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Avatar from '../../components/ui/Avatar';
@@ -12,8 +13,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import { roleLabel } from '../../lib/roleLabel';
 import { formatStatus } from '../../lib/formatStatus';
 import {
-  Search, Users, ChevronLeft, ChevronRight, Shield,
-  Ban, CheckCircle, Trash2, Eye, AlertTriangle, Clock, Building2, Download
+  Search, Users, ChevronLeft, ChevronRight, Shield, Ban, CheckCircle, Trash2, Eye, AlertTriangle, Clock, Building2, Download,
 } from 'lucide-react';
 
 const ROLE_TABS = [
@@ -339,7 +339,7 @@ export default function UserManagement() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">User Management</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">User Management</h1>
         <p className="text-gray-500 mt-1">View and manage all user accounts.</p>
       </div>
 
@@ -359,11 +359,7 @@ export default function UserManagement() {
             <button
               key={tab.key}
               onClick={() => handleTabChange(tab.key)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-primary-600 text-white shadow-sm'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:border-primary-300 hover:text-primary-600'
-              }`}
+              className={`chip ${isActive ? 'is-active' : ''}`}
             >
               <Icon className="w-4 h-4" />
               {tab.label}
@@ -373,52 +369,12 @@ export default function UserManagement() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
-            <Users className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.total}</p>
-            <p className="text-sm text-gray-500">Total</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.active}</p>
-            <p className="text-sm text-gray-500">Active</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-red-600">
-            <Ban className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.inactive}</p>
-            <p className="text-sm text-gray-500">Suspended</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600">
-            <Clock className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.pendingDeletion}</p>
-            <p className="text-sm text-gray-500">Pending Delete</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-600">
-            <Trash2 className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.deleted}</p>
-            <p className="text-sm text-gray-500">Deleted</p>
-          </div>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <StatCard label="Total" value={stats.total} />
+        <StatCard label="Active" value={stats.active} />
+        <StatCard label="Suspended" value={stats.inactive} />
+        <StatCard label="Pending Delete" value={stats.pendingDeletion} />
+        <StatCard label="Deleted" value={stats.deleted} />
       </div>
 
       <div className="flex flex-wrap justify-end gap-2">
@@ -452,7 +408,7 @@ export default function UserManagement() {
                 placeholder="Search by name or phone..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="field w-full pl-9 pr-4 rounded-full"
               />
             </div>
             <Button type="submit" size="sm">Search</Button>
@@ -469,9 +425,9 @@ export default function UserManagement() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-xs font-medium text-gray-500">
+                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-sm font-medium text-gray-600">
                   <th className="px-4 py-3">User</th>
                   <th className="px-4 py-3">Role</th>
                   {roleFilter === 'business' && <th className="px-4 py-3">Business</th>}
@@ -516,7 +472,7 @@ export default function UserManagement() {
                               </div>
                             </div>
                           ) : (
-                            <span className="text-xs text-gray-400">No business</span>
+                            <span className="text-xs text-gray-500">No business</span>
                           )}
                         </td>
                       )}
@@ -753,7 +709,7 @@ export default function UserManagement() {
           </p>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">
               Reason (optional)
             </label>
             <input
@@ -761,11 +717,11 @@ export default function UserManagement() {
               value={deactivateReason}
               onChange={(e) => setDeactivateReason(e.target.value)}
               placeholder="e.g., Violation of terms..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
             />
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowDeactivateConfirm(false)}>
               Cancel
             </Button>
@@ -785,13 +741,13 @@ export default function UserManagement() {
           <select
             value={newRole}
             onChange={(e) => setNewRole(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="field w-full"
           >
             <option value="resident">Resident</option>
             <option value="business">Business</option>
             <option value="admin">Moderator</option>
           </select>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowRoleModal(false)}>Cancel</Button>
             <Button size="sm" onClick={handleRoleChange} disabled={actionLoading}>
               {actionLoading ? 'Saving...' : 'Save'}
@@ -838,7 +794,7 @@ export default function UserManagement() {
 
           {deleteError && <p role="alert" className="text-sm text-red-600">{deleteError}</p>}
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => { setShowDeleteConfirm(false); setDependencies(null); }}>
               Cancel
             </Button>
@@ -882,7 +838,7 @@ export default function UserManagement() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">
               Type <span className="font-bold">DELETE</span> to confirm
             </label>
             <input
@@ -890,13 +846,13 @@ export default function UserManagement() {
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder="Type DELETE"
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="field w-full"
             />
           </div>
 
           {deleteError && <p role="alert" className="text-sm text-red-600">{deleteError}</p>}
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowImmediateDelete(false)}>
               Cancel
             </Button>

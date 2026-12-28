@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Flag, Loader2, ChevronLeft, ChevronRight, Download, AlertTriangle,
-  MessageCircle, Package, FileText, Store, User,
+  Flag, Loader2, ChevronLeft, ChevronRight, Download, AlertTriangle, MessageCircle, Package, Store, User,
 } from 'lucide-react';
 import api from '../../lib/api';
 import { exportToCsv, csvFilename } from '../../lib/exportCsv';
 import Card from '../../components/ui/Card';
+import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
@@ -208,7 +208,7 @@ export default function Reports() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Reports</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Reports</h1>
           <p className="text-gray-500 mt-1">Cross-content moderation: listings, threads, and posts.</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
@@ -237,57 +237,21 @@ export default function Reports() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
-            <Flag className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.total}</p>
-            <p className="text-sm text-gray-500">Total Reports</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600">
-            <AlertTriangle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.byStatus?.pending || 0}</p>
-            <p className="text-sm text-gray-500">Pending</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
-            <FileText className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.byStatus?.resolved || 0}</p>
-            <p className="text-sm text-gray-500">Resolved</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-4 p-4">
-          <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center text-gray-600">
-            <Package className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-semibold tracking-tight text-gray-900">{stats.byTarget?.listing || 0}</p>
-            <p className="text-sm text-gray-500">Listing Reports</p>
-          </div>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <StatCard label="Total Reports" value={stats.total} />
+        <StatCard label="Pending" value={stats.byStatus?.pending || 0} />
+        <StatCard label="Resolved" value={stats.byStatus?.resolved || 0} />
+        <StatCard label="Listing Reports" value={stats.byTarget?.listing || 0} />
       </div>
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="flex gap-2 flex-wrap">
+        <div className="glide flex gap-2 flex-wrap">
           {chips.map((chip) => (
             <button
               key={chip.value}
               onClick={() => setStatusFilter(chip.value)}
-              className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
-                statusFilter === chip.value
-                  ? 'bg-primary-100 text-primary-700'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
+              className={`chip ${statusFilter === chip.value ? 'is-active' : ''}`}
             >
               {chip.label} ({chip.count})
             </button>
@@ -296,7 +260,7 @@ export default function Reports() {
         <select
           value={targetFilter}
           onChange={(e) => setTargetFilter(e.target.value)}
-          className="sm:ml-auto px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="field sm:ml-auto"
         >
           <option value="">All Content Types</option>
           <option value="listing">Listings</option>
@@ -340,7 +304,7 @@ export default function Reports() {
                       <span className="text-sm text-gray-500">
                         Reported by {report.reporter?.first_name} {report.reporter?.last_name}
                       </span>
-                      <span className="text-xs text-gray-400">
+                      <span className="text-xs text-gray-500">
                         {new Date(report.created_at).toLocaleDateString()}
                       </span>
                     </div>
@@ -353,7 +317,7 @@ export default function Reports() {
                         <p className="text-sm text-gray-700 line-clamp-2">
                           {report.target.title || report.target.thread?.title}
                           {report.target.status && (
-                            <span className="ml-1.5 text-xs text-gray-400">({formatStatus(report.target.status)})</span>
+                            <span className="ml-1.5 text-xs text-gray-500">({formatStatus(report.target.status)})</span>
                           )}
                         </p>
                         <p className="text-sm text-gray-600 line-clamp-2">{report.target.body}</p>
@@ -370,14 +334,14 @@ export default function Reports() {
                         {link && (
                           <Link
                             to={link}
-                            className="mt-1 inline-block text-xs text-primary-600 hover:text-primary-700 font-medium"
+                            className="mt-1 inline-block text-xs text-primary-700 hover:text-primary-900 font-medium"
                           >
                             View content →
                           </Link>
                         )}
                       </div>
                     ) : (
-                      <p className="mt-1 text-sm text-gray-400 italic">
+                      <p className="mt-1 text-sm text-gray-500 italic">
                         Content no longer exists (previously removed).
                       </p>
                     )}
@@ -423,14 +387,14 @@ export default function Reports() {
             </p>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Action</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Action</label>
             <select
               value={resolveStatus}
               onChange={(e) => {
                 setResolveStatus(e.target.value);
                 if (e.target.value !== 'resolved') setResolveAction('none');
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
             >
               <option value="reviewed">Mark as Reviewed</option>
               <option value="resolved">Resolve</option>
@@ -438,12 +402,12 @@ export default function Reports() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Content Action</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Content Action</label>
             <select
               value={resolveStatus === 'resolved' ? resolveAction : 'none'}
               onChange={(e) => setResolveAction(e.target.value)}
               disabled={resolveStatus !== 'resolved'}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400"
+              className="field w-full"
             >
               {(contentActionOptions[selectedReport?.target_type] || contentActionOptions.post).map((opt) => (
                 <option key={opt.value} value={opt.value} className={opt.danger ? 'text-red-600' : ''}>
@@ -475,16 +439,16 @@ export default function Reports() {
             )}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Resolution Note (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Resolution Note (optional)</label>
             <textarea
               value={resolveNote}
               onChange={(e) => setResolveNote(e.target.value)}
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="field w-full"
               placeholder="Add a note about this resolution..."
             />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => setShowResolveModal(false)}>Cancel</Button>
             <Button
               type="submit"

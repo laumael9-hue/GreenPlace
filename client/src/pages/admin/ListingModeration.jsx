@@ -139,7 +139,7 @@ export default function ListingModeration() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Marketplace Moderation</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Marketplace Moderation</h1>
           <p className="text-gray-500 mt-1">Review, archive, and restore marketplace listings.</p>
         </div>
         <Button variant="outline" size="sm" onClick={handleExport} disabled={loading}>
@@ -165,13 +165,13 @@ export default function ListingModeration() {
                 placeholder="Search by title or description..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="field w-full pl-9 pr-4 rounded-full"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="field"
             >
               <option value="">All Status</option>
               <option value="draft">Draft</option>
@@ -184,11 +184,7 @@ export default function ListingModeration() {
             <button
               type="button"
               onClick={() => setFlaggedOnly(prev => !prev)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                flaggedOnly
-                  ? 'bg-red-100 text-red-700 border border-red-200'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:border-red-300'
-              }`}
+              className={`chip ${flaggedOnly ? 'is-active' : ''}`}
             >
               <Flag className="w-4 h-4" />
               Reported Only
@@ -207,9 +203,9 @@ export default function ListingModeration() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-xs font-medium text-gray-500">
+                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-sm font-medium text-gray-600">
                   <th className="px-4 py-3">Listing</th>
                   <th className="px-4 py-3">Seller</th>
                   <th className="px-4 py-3">Price</th>
@@ -260,7 +256,7 @@ export default function ListingModeration() {
                           {l.report_count}
                         </Badge>
                       ) : (
-                        <span className="text-sm text-gray-400">0</span>
+                        <span className="text-sm text-gray-500">0</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -375,7 +371,7 @@ export default function ListingModeration() {
         )}
       </Card>
 
-      <p className="text-xs text-gray-400 flex items-center gap-1">
+      <p className="text-xs text-gray-500 flex items-center gap-1">
         <AlertTriangle className="w-3.5 h-3.5" />
         Archived listings are hidden from the marketplace and can be restored at any time.
       </p>
@@ -396,16 +392,16 @@ export default function ListingModeration() {
             The listing will be hidden from the marketplace. You can restore it at any time.
           </p>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason (optional)</label>
+            <label className="block text-[15px] font-medium text-gray-900 mb-1">Reason (optional)</label>
             <textarea
               rows={3}
               value={archiveReason}
               onChange={(e) => setArchiveReason(e.target.value)}
               placeholder="e.g., Reported for misleading content..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+              className="field w-full resize-none"
             />
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setArchiveTarget(null)}>Cancel</Button>
             <Button
               variant="primary"
@@ -427,17 +423,17 @@ export default function ListingModeration() {
             note, can edit the listing and submit it again.
           </p>
           <div>
-            <label htmlFor="reject-reason" className="block text-sm font-medium text-gray-700 mb-1">What needs to change?</label>
+            <label htmlFor="reject-reason" className="block text-[15px] font-medium text-gray-900 mb-1">What needs to change?</label>
             <textarea
               id="reject-reason"
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="e.g., Add a clear photo of the actual item."
-              className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+              className="field w-full resize-none"
             />
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setRejectTarget(null)}>Cancel</Button>
             <Button
               variant="danger"

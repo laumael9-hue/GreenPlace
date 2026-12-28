@@ -32,13 +32,13 @@
 
   /* One consistent, accessible focus style for keyboard users */
   :focus-visible {
-    outline: 2px solid theme('colors.primary.500');
+    outline: 2px solid theme('colors.primary.950');
     outline-offset: 2px;
   }
 
   input::placeholder,
   textarea::placeholder {
-    @apply text-gray-400;
+    @apply text-gray-500;
   }
 
   /* Slim, unobtrusive scrollbars */
@@ -64,6 +64,155 @@
 
 #root {
   min-height: 100vh;
+}
+
+/* ---------- Controls: one text box, one chip, one tab, one checkbox ---------- */
+@layer components {
+  .field {
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem; /* 16px stops phones zooming in when a box is tapped */
+    line-height: 1.5;
+    color: theme('colors.gray.900');
+    background-color: #fff;
+    border: 1px solid theme('colors.gray.300');
+    border-radius: 0.75rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field:hover {
+    border-color: theme('colors.gray.500');
+  }
+  .field:focus {
+    outline: none;
+    border-color: theme('colors.primary.600');
+    box-shadow: inset 0 0 0 1px theme('colors.primary.600');
+  }
+  .field:user-invalid,
+  .field[aria-invalid='true'] {
+    border-color: theme('colors.red.600');
+  }
+  .field:user-invalid:focus,
+  .field[aria-invalid='true']:focus {
+    box-shadow: inset 0 0 0 1px theme('colors.red.600');
+  }
+  .field:disabled {
+    color: theme('colors.gray.500');
+    background-color: theme('colors.gray.100');
+    border-color: theme('colors.gray.200');
+    cursor: not-allowed;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318181b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 1.125rem;
+  }
+  textarea.field {
+    display: block;
+    padding-block: 0.75rem;
+    field-sizing: content; /* grows as you type where supported */
+    max-height: 20rem;
+  }
+  .field-sm {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.625rem;
+  }
+
+  /* Filter chips. Inside a `glide` list the green moves from one to the next. */
+  .chip {
+    @apply shrink-0 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-full border border-gray-300 bg-white text-[15px] font-medium text-gray-800 whitespace-nowrap transition-colors duration-200;
+  }
+  .chip:hover {
+    border-color: theme('colors.gray.500');
+  }
+  .chip.is-active {
+    @apply border-primary-500 bg-primary-500 text-primary-950;
+  }
+
+  /* Two or three views of the same thing, in one rounded track */
+  .segments {
+    @apply flex gap-1 rounded-full bg-gray-200/70 p-1;
+  }
+  .segment {
+    @apply inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-full text-[15px] font-medium text-gray-700 whitespace-nowrap transition-colors duration-200;
+  }
+  .segment:hover {
+    color: theme('colors.gray.950');
+  }
+  .segment.is-active {
+    @apply bg-white text-primary-950;
+  }
+
+  .tab {
+    @apply inline-flex items-center gap-2 min-h-[48px] px-4 text-[15px] font-medium text-gray-600 whitespace-nowrap transition-colors duration-200;
+  }
+  .tab:hover {
+    color: theme('colors.gray.950');
+  }
+  .tab.is-active {
+    color: theme('colors.gray.950');
+    box-shadow: inset 0 -3px 0 theme('colors.primary.500');
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: none;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    background-color: #fff;
+    border: 1.5px solid theme('colors.gray.400');
+    border-radius: 0.4375rem;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  input[type='radio'] {
+    border-radius: 9999px;
+  }
+  input[type='checkbox']:hover,
+  input[type='radio']:hover {
+    border-color: theme('colors.gray.600');
+  }
+  input[type='checkbox']::before {
+    content: '';
+    width: 0.875rem;
+    height: 0.875rem;
+    background: theme('colors.primary.950');
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5 9.5 18 20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5 9.5 18 20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    clip-path: inset(0 100% 0 0); /* the tick is drawn from left to right */
+    transition: clip-path 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  input[type='radio']::before {
+    content: '';
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background: theme('colors.primary.950');
+    scale: 0;
+    transition: scale 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  input[type='checkbox']:checked,
+  input[type='radio']:checked {
+    background-color: theme('colors.primary.500');
+    border-color: theme('colors.primary.500');
+  }
+  input[type='checkbox']:checked::before {
+    clip-path: inset(0);
+  }
+  input[type='radio']:checked::before {
+    scale: 1;
+  }
+  input[type='checkbox']:disabled,
+  input[type='radio']:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 /* ---------- Motion system ---------- */
@@ -126,6 +275,7 @@
   .glide .is-active {
     anchor-name: --glide;
     background-color: transparent;
+    border-color: transparent;
     box-shadow: none;
   }
   .glide:has(.is-active)::before {
@@ -137,15 +287,24 @@
     width: anchor-size(width);
     height: anchor-size(height);
     border-radius: 9999px;
-    background-color: theme('colors.primary.600');
+    background-color: var(--glide, theme('colors.primary.500'));
     transition: top 0.4s, left 0.4s, width 0.4s, height 0.4s;
     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
   .glide-block:has(.is-active)::before {
     border-radius: 0.75rem;
   }
+  .segments.glide {
+    --glide: #fff;
+  }
+  .glide-line:has(.is-active)::before {
+    top: auto;
+    bottom: anchor(bottom);
+    height: 3px;
+  }
   .glide .is-active,
-  .glide a {
+  .glide a,
+  .glide button {
     position: relative;
   }
 }
@@ -171,8 +330,15 @@
   @media (prefers-reduced-motion: no-preference) {
     .scroll-open {
       animation: scroll-open linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 55vh;
+      animation-timeline: view();
+      animation-range: entry 25% cover 50%;
+    }
+    /* Shelf photos drift gently inside their frames. In the phone swipe row there is no
+       vertical scroll of its own, so there they stay still. */
+    .shelf [data-card-photo] img {
+      height: 112%;
+      animation: shelf-drift linear both;
+      animation-timeline: view();
     }
     .scroll-steps {
       view-timeline: --steps block;
@@ -196,6 +362,10 @@
 @keyframes scroll-open {
   from { clip-path: inset(0 max(1rem, calc((100vw - 76rem) / 2)) round 1.75rem); }
   to   { clip-path: inset(0 0 round 0); }
+}
+@keyframes shelf-drift {
+  from { translate: 0 0; }
+  to   { translate: 0 -10.7%; }
 }
 @keyframes step-fill {
   from { transform: scale(var(--from-x, 1), var(--from-y, 1)); }

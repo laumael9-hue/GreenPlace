@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { DollarSign, ClipboardList, List, Star, Package, Weight } from 'lucide-react';
+import { Star, Package, Weight } from 'lucide-react';
 import {
   ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
@@ -72,9 +72,9 @@ export default function BusinessAnalytics() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Analytics</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Analytics</h1>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 animate-pulse">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="h-28 bg-gray-100 rounded-xl" />
           ))}
@@ -88,7 +88,7 @@ export default function BusinessAnalytics() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Analytics</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Analytics</h1>
           <p className="text-gray-500 mt-1">View your business performance metrics.</p>
         </div>
         <Card>
@@ -97,7 +97,7 @@ export default function BusinessAnalytics() {
             <button
               type="button"
               onClick={fetchStats}
-              className="mt-4 text-sm text-primary-600 hover:text-primary-700 font-medium"
+              className="mt-4 text-sm text-primary-700 hover:text-primary-900 font-medium"
             >
               Try again
             </button>
@@ -120,20 +120,16 @@ export default function BusinessAnalytics() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Analytics</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">Analytics</h1>
           <p className="text-gray-500 mt-1">View your business performance metrics.</p>
         </div>
-        <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1 self-start">
+        <div className="glide segments self-start">
           {RANGE_OPTIONS.map((opt) => (
             <button
               key={opt.days}
               type="button"
               onClick={() => setDays(opt.days)}
-              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                days === opt.days
-                  ? 'bg-white text-primary-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
+              className={`segment ${days === opt.days ? 'is-active' : ''}`}
             >
               {opt.label}
             </button>
@@ -141,30 +137,26 @@ export default function BusinessAnalytics() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
-          icon={<DollarSign className="w-6 h-6" />}
           label={`Revenue (${rangeShort})`}
           value={fmtPeso(summary.revenue)}
           change={`${summary.completedCount || 0} completed orders`}
           changeType="neutral"
         />
         <StatCard
-          icon={<ClipboardList className="w-6 h-6" />}
           label={`Orders (${rangeShort})`}
           value={String(summary.orderCount || 0)}
           change={`${summary.pendingCount || 0} pending`}
           changeType={(summary.pendingCount || 0) > 0 ? 'warning' : 'neutral'}
         />
         <StatCard
-          icon={<List className="w-6 h-6" />}
           label="Active Listings"
           value={String(summary.activeListings || 0)}
           change={summary.activeListings > 0 ? 'Live on marketplace' : 'Create your first listing'}
           changeType="neutral"
         />
         <StatCard
-          icon={<Star className="w-6 h-6" />}
           label="Avg Rating"
           value={(Number(summary.ratingAvg) || 0).toFixed(1)}
           change={`${summary.ratingCount || 0} reviews`}

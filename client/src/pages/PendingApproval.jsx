@@ -143,7 +143,7 @@ export default function PendingApproval() {
             <button
               type="button"
               onClick={handleContinueAsResident}
-              className="text-sm font-medium text-primary-600 hover:text-primary-700"
+              className="text-sm font-medium text-primary-700 hover:text-primary-900"
             >
               Go to dashboard
             </button>
@@ -174,7 +174,7 @@ export default function PendingApproval() {
           <div className="space-y-6">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight text-gray-900">{heading}</h1>
+                <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900">{heading}</h1>
                 <Badge variant={isRejected ? 'danger' : 'warning'}>{isRejected ? 'Rejected' : isSubmitted ? 'In review' : 'Draft'}</Badge>
               </div>
               <p className="mt-1 text-gray-500">{business.name}</p>
