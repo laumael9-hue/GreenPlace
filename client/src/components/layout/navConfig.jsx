@@ -1,9 +1,9 @@
 import {
   LayoutDashboard, MapPin, ShoppingBag, ClipboardList,
-  Package, MessageCircle, User, Building2, List,
-  Clock, Star, BarChart3, Users, FileText, Settings, Bookmark, Mail, Bell,
+  Recycle, MessageCircle, User, Building2, List,
+  Star, BarChart3, Users, FileText, Settings, Bookmark, Mail, Bell,
   CheckCircle, Home, LogIn, UserPlus
-} from 'lucide-react';
+} from '../../icons';
 
 // Shown to visitors who are not logged in (mobile menu only; desktop uses the Navbar).
 export const publicNavGroups = [
@@ -24,7 +24,7 @@ const residentNav = [
   { to: '/establishments', icon: <MapPin className="w-5 h-5" />, label: 'Find Establishments' },
   { to: '/marketplace', icon: <ShoppingBag className="w-5 h-5" />, label: 'Marketplace' },
   { to: '/orders', icon: <ClipboardList className="w-5 h-5" />, label: 'My Orders' },
-  { to: '/drop-offs', icon: <Package className="w-5 h-5" />, label: 'Drop-offs' },
+  { to: '/drop-offs', icon: <Recycle className="w-5 h-5" />, label: 'Drop-offs' },
   { to: '/dashboard/messages', icon: <Mail className="w-5 h-5" />, label: 'Messages' },
   { to: '/notifications', icon: <Bell className="w-5 h-5" />, label: 'Notifications' },
   { to: '/forum', icon: <MessageCircle className="w-5 h-5" />, label: 'Forum' },
@@ -43,7 +43,7 @@ const businessNav = [
       { to: '/dashboard/profile', icon: <Building2 className="w-5 h-5" />, label: 'Business Profile' },
       { to: '/dashboard/listings', icon: <List className="w-5 h-5" />, label: 'Listings' },
       { to: '/dashboard/orders', icon: <ClipboardList className="w-5 h-5" />, label: 'Incoming Orders' },
-      { to: '/dashboard/drop-offs', icon: <Clock className="w-5 h-5" />, label: 'Drop-offs' },
+      { to: '/dashboard/drop-offs', icon: <Recycle className="w-5 h-5" />, label: 'Drop-offs' },
       { to: '/dashboard/reviews', icon: <Star className="w-5 h-5" />, label: 'Reviews' },
       { to: '/dashboard/analytics', icon: <BarChart3 className="w-5 h-5" />, label: 'Analytics' },
     ],
@@ -54,7 +54,7 @@ const businessNav = [
       { to: '/establishments', icon: <MapPin className="w-5 h-5" />, label: 'Find Establishments' },
       { to: '/marketplace', icon: <ShoppingBag className="w-5 h-5" />, label: 'Marketplace' },
       { to: '/orders', icon: <ClipboardList className="w-5 h-5" />, label: 'My Orders' },
-      { to: '/drop-offs', icon: <Package className="w-5 h-5" />, label: 'My Drop-offs' },
+      { to: '/drop-offs', icon: <Recycle className="w-5 h-5" />, label: 'My Drop-offs' },
       { to: '/dashboard/messages', icon: <Mail className="w-5 h-5" />, label: 'Messages' },
       { to: '/notifications', icon: <Bell className="w-5 h-5" />, label: 'Notifications' },
       { to: '/forum', icon: <MessageCircle className="w-5 h-5" />, label: 'Forum' },

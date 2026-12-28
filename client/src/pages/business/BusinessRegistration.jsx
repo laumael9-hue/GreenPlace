@@ -14,7 +14,7 @@ import {
   Building2, FileText, Package,
   Check, ChevronRight, ChevronLeft, Trash2,
   Loader2, AlertTriangle, ShieldCheck, Clock
-} from 'lucide-react';
+} from '../../icons';
 
 const STEPS = [
   { id: 1, label: 'Business Info', icon: <Building2 className="w-5 h-5" /> },

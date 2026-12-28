@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Package } from 'lucide-react';
+import { ShoppingBag, Package } from '../icons';
 import api from '../lib/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -57,7 +57,7 @@ export default function OrderHistory() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-primary-500 text-primary-950 rounded-3xl">
+      <div className="bg-brand text-onbrand rounded-3xl">
         <div className="px-5 sm:px-8 py-5 sm:py-8">
           <h1 className="text-4xl sm:text-5xl font-semibold leading-none">My orders</h1>
         </div>

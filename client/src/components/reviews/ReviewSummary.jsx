@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { Star } from '../../icons';
 import StarRating from '../ui/StarRating';
 
 export default function ReviewSummary({ summary }) {
@@ -26,7 +26,7 @@ export default function ReviewSummary({ summary }) {
           return (
             <div key={star} className="flex items-center gap-2 text-sm">
               <span className="w-4 text-gray-500 text-right">{star}</span>
-              <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
+              <Star className="w-3.5 h-3.5 text-yellow-400" weight="fill" />
               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-yellow-400 rounded-full transition-all"

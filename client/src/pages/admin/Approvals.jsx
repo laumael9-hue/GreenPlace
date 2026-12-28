@@ -9,7 +9,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import BusinessApprovalReviewModal from '../../components/admin/BusinessApprovalReviewModal';
 import {
   Search, Building2, ChevronLeft, ChevronRight, CheckCircle, FileSearch, Download, AlertTriangle,
-} from 'lucide-react';
+} from '../../icons';
 
 export default function Approvals() {
   const [businesses, setBusinesses] = useState([]);

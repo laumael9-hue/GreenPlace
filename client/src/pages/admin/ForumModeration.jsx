@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   MessageCircle, Flag, Eye, Pin, Lock, Unlock, Loader2, ChevronLeft, ChevronRight, Megaphone, Trash2,
-} from 'lucide-react';
+} from '../../icons';
 import api from '../../lib/api';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';

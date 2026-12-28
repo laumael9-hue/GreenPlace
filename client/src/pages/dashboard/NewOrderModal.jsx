@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Plus, Trash2, Loader2, Users, Search, X, UserCheck } from 'lucide-react';
+import { Plus, Trash2, Loader2, Users, Search, X, UserCheck } from '../../icons';
 import api from '../../lib/api';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';

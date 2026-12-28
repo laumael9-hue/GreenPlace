@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Star, Package, Weight } from 'lucide-react';
+import { Star, Package, Weight } from '../../icons';
 import {
   ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
 } from 'recharts';
 import api from '../../lib/api';
+import palette from '../../../palette.js';
 import StatCard from '../../components/ui/StatCard';
 import Card, { CardHeader, CardTitle } from '../../components/ui/Card';
 
@@ -198,13 +199,13 @@ export default function BusinessAnalytics() {
                 width={30}
               />
               <Tooltip content={<ChartTooltip />} />
-              <Bar yAxisId="orders" dataKey="orders" name="Orders" fill="#93c5fd" radius={[3, 3, 0, 0]} />
+              <Bar yAxisId="orders" dataKey="orders" name="Orders" fill={palette.primary[200]} radius={[3, 3, 0, 0]} />
               <Line
                 yAxisId="revenue"
                 type="monotone"
                 dataKey="revenue"
                 name="Revenue"
-                stroke="#16a34a"
+                stroke={palette.primary[600]}
                 strokeWidth={2}
                 dot={false}
               />

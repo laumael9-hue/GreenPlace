@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, CheckCircle, Clock, FileText, Loader2, LogOut, RefreshCw, Upload, XCircle,
-} from 'lucide-react';
+} from '../icons';
 import api from '../lib/api';
 import { validateDocumentFile, uploadRequiredDocument, DOCUMENT_ACCEPT, formatFileSize } from '../lib/businessDocuments';
 import { useAuth } from '../context/AuthContext';

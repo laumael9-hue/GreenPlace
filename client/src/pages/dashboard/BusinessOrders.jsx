@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardList, Loader2, Package, ShoppingBag, AlertCircle, Plus } from 'lucide-react';
+import { ClipboardList, Loader2, Package, ShoppingBag, AlertCircle, Plus } from '../../icons';
 import api from '../../lib/api';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';

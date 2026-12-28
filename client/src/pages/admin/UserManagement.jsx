@@ -14,7 +14,7 @@ import { roleLabel } from '../../lib/roleLabel';
 import { formatStatus } from '../../lib/formatStatus';
 import {
   Search, Users, ChevronLeft, ChevronRight, Shield, Ban, CheckCircle, Trash2, Eye, AlertTriangle, Clock, Building2, Download,
-} from 'lucide-react';
+} from '../../icons';
 
 const ROLE_TABS = [
   { key: '', label: 'All Users', icon: Users },

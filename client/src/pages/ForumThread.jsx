@@ -3,7 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   MessageCircle, Flag, Lock, Loader2, Send, Bookmark, Share2,
   Image as ImageIcon, X, ChevronLeft, ChevronRight, Megaphone, Trash2,
-} from 'lucide-react';
+} from '../icons';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
@@ -622,7 +622,7 @@ export default function ForumThread() {
                 }`}
                 title={thread.isBookmarked ? 'Remove bookmark' : 'Bookmark'}
               >
-                <Bookmark className={`w-5 h-5 ${thread.isBookmarked ? 'fill-current' : ''}`} />
+                <Bookmark className={`w-5 h-5`} weight={thread.isBookmarked ? 'fill' : undefined} />
               </button>
             )}
             <button

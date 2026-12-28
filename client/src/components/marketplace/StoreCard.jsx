@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Star, MapPin, BadgeCheck } from 'lucide-react';
+import { Star, MapPin, BadgeCheck } from '../../icons';
 import Badge from '../ui/Badge';
 
 export default function StoreCard({ business }) {
@@ -33,7 +33,7 @@ export default function StoreCard({ business }) {
           <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
             {(business.rating_count || 0) > 0 && (
               <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                <Star className="w-3 h-3 text-yellow-400" weight="fill" />
                 {parseFloat(business.rating_avg || 0).toFixed(1)}
                 <span>({business.rating_count})</span>
               </span>

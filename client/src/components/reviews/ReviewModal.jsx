@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '../../icons';
 import api from '../../lib/api';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';

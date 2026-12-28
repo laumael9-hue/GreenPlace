@@ -5,7 +5,7 @@ import Button from '../../components/ui/Button';
 import {
   Settings, Save, Loader2, AlertTriangle, CheckCircle,
   Building2, ShoppingBag, MessageCircle, Shield, Server,
-} from 'lucide-react';
+} from '../../icons';
 
 // Form groups: key -> { label, type, hint }
 const GROUPS = [

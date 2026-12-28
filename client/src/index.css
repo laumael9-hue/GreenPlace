@@ -129,7 +129,7 @@
     border-color: theme('colors.gray.500');
   }
   .chip.is-active {
-    @apply border-primary-500 bg-primary-500 text-primary-950;
+    @apply border-chosen bg-chosen text-onchosen;
   }
 
   /* Two or three views of the same thing, in one rounded track */
@@ -154,7 +154,7 @@
   }
   .tab.is-active {
     color: theme('colors.gray.950');
-    box-shadow: inset 0 -3px 0 theme('colors.primary.500');
+    box-shadow: inset 0 -3px 0 theme('colors.action.DEFAULT');
   }
 
   input[type='checkbox'],
@@ -182,7 +182,7 @@
     content: '';
     width: 0.875rem;
     height: 0.875rem;
-    background: theme('colors.primary.950');
+    background: theme('colors.onaction');
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5 9.5 18 20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5 9.5 18 20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
     clip-path: inset(0 100% 0 0); /* the tick is drawn from left to right */
@@ -193,14 +193,14 @@
     width: 0.625rem;
     height: 0.625rem;
     border-radius: 9999px;
-    background: theme('colors.primary.950');
+    background: theme('colors.onaction');
     scale: 0;
     transition: scale 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   input[type='checkbox']:checked,
   input[type='radio']:checked {
-    background-color: theme('colors.primary.500');
-    border-color: theme('colors.primary.500');
+    background-color: theme('colors.action.DEFAULT');
+    border-color: theme('colors.action.DEFAULT');
   }
   input[type='checkbox']:checked::before {
     clip-path: inset(0);
@@ -287,12 +287,19 @@
     width: anchor-size(width);
     height: anchor-size(height);
     border-radius: 9999px;
-    background-color: var(--glide, theme('colors.primary.500'));
+    background-color: var(--glide, theme('colors.chosen'));
     transition: top 0.4s, left 0.4s, width 0.4s, height 0.4s;
     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .glide-block,
+  .glide-soft {
+    --glide: theme('colors.primary.100');
+  }
   .glide-block:has(.is-active)::before {
     border-radius: 0.75rem;
+  }
+  .glide-line {
+    --glide: theme('colors.action.DEFAULT');
   }
   .segments.glide {
     --glide: #fff;

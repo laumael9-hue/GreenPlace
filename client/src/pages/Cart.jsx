@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Trash2, Minus, Plus, Package, Loader2 } from 'lucide-react';
+import { ShoppingBag, Trash2, Minus, Plus, Package, Loader2 } from '../icons';
 import { useCart } from '../context/CartContext';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';

@@ -5,7 +5,7 @@ import ListingCard from '../components/marketplace/ListingCard';
 
 const SECTION = 'max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8';
 const HEADING = 'text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.02]';
-const BUTTON_DARK = 'inline-flex items-center justify-center min-h-[52px] px-7 rounded-full font-semibold bg-primary-950 text-white hover:bg-primary-900 transition-colors active:scale-[0.98]';
+const BUTTON_DARK = 'inline-flex items-center justify-center min-h-[52px] px-7 rounded-full font-semibold bg-pop text-onpop hover:bg-pop-hover transition-colors active:scale-[0.98]';
 
 // ============================================================
 // THE SHELF: headline and products together on bright green
@@ -47,7 +47,7 @@ function Shelf() {
 
   return (
     // Pulled up under the floating navbar so the green reaches the top of the screen
-    <section className="-mt-[88px] pt-[88px] bg-primary-500 text-primary-950 overflow-x-clip">
+    <section className="-mt-[88px] pt-[88px] bg-brand text-onbrand overflow-x-clip">
       <div className={`${SECTION} pt-6 sm:pt-12 pb-14 sm:pb-20 lg:grid lg:grid-cols-12 lg:gap-x-5 lg:gap-y-12`}>
         <div className="lg:col-span-7">
           <h1 className="text-[11.4vw] sm:text-7xl lg:text-[min(6.3vw,6rem)] font-semibold leading-[0.96] tracking-[-0.035em]">
@@ -74,7 +74,7 @@ function Shelf() {
               return listing ? (
                 <ListingCard key={listing.id} listing={listing} onGreen photo={photo} className={`${PHONE_TILE} ${tile}`} />
               ) : (
-                <div key={i} className={`${PHONE_TILE} ${tile}`}><div className={`${photo} rounded-2xl bg-primary-400`} /></div>
+                <div key={i} className={`${PHONE_TILE} ${tile}`}><div className={`${photo} rounded-2xl bg-white/20`} /></div>
               );
             })}
           </div>
@@ -203,7 +203,7 @@ function SellerSection() {
               List your products, manage orders and accept drop-offs in one place. We review every shop before it opens.
             </p>
           </div>
-          <Link to="/register" className="shrink-0 self-start lg:self-auto inline-flex items-center justify-center min-h-[52px] px-7 rounded-full font-semibold bg-primary-500 text-primary-950 hover:bg-primary-400 transition-colors active:scale-[0.98]">
+          <Link to="/register" className="shrink-0 self-start lg:self-auto inline-flex items-center justify-center min-h-[52px] px-7 rounded-full font-semibold bg-pop text-onpop hover:bg-pop-hover transition-colors active:scale-[0.98]">
             Open a shop
           </Link>
         </div>

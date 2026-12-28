@@ -1,4 +1,4 @@
-import { Calendar, ShoppingBag, PackageCheck, MessageSquare } from 'lucide-react';
+import { Calendar, ShoppingBag, PackageCheck, MessageSquare } from '../../icons';
 import StarRating from '../ui/StarRating';
 
 const initials = (review) => {

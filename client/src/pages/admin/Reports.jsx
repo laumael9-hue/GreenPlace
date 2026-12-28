@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Flag, Loader2, ChevronLeft, ChevronRight, Download, AlertTriangle, MessageCircle, Package, Store, User,
-} from 'lucide-react';
+} from '../../icons';
 import api from '../../lib/api';
 import { exportToCsv, csvFilename } from '../../lib/exportCsv';
 import Card from '../../components/ui/Card';

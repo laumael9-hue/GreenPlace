@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Clock, AlertTriangle, X } from 'lucide-react';
+import { Search, Clock, AlertTriangle, X } from '../../icons';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import ListingCard from '../../components/marketplace/ListingCard';
@@ -238,7 +238,7 @@ export default function ResidentDashboard() {
 
   return (
     <div className="space-y-12 sm:space-y-16">
-      <div className="bg-primary-500 text-primary-950 rounded-3xl p-5 sm:p-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+      <div className="bg-brand text-onbrand rounded-3xl p-5 sm:p-8 flex flex-col xl:flex-row xl:items-end justify-between gap-6">
         <h1 className="text-4xl sm:text-5xl font-semibold leading-[1.02]">Welcome back,<br />{profile?.first_name || 'neighbor'}</h1>
         <div className="flex flex-col sm:flex-row gap-3 w-full xl:max-w-xl">
           <form onSubmit={handleSearch} role="search" className="relative flex-1">
@@ -252,18 +252,18 @@ export default function ResidentDashboard() {
               className="w-full pl-12 pr-5 h-[52px] rounded-full bg-white text-gray-900 placeholder-gray-600 focus:ring-2 focus:ring-primary-950 outline-none"
             />
           </form>
-          <Link to="/drop-offs/new" className="inline-flex items-center justify-center min-h-[52px] px-7 rounded-full bg-primary-950 text-white font-semibold hover:bg-primary-900 active:scale-[0.97] transition-[background-color,transform] duration-200">Schedule a drop-off</Link>
+          <Link to="/establishments" className="inline-flex items-center justify-center min-h-[52px] px-7 rounded-full bg-pop text-onpop font-semibold hover:bg-pop-hover active:scale-[0.97] transition-[background-color,transform] duration-200">Find a drop-off point</Link>
         </div>
       </div>
 
       {readyOrder && (
         <Link
           to={`/orders/${readyOrder.id}`}
-          className="!mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-x-6 gap-y-3 p-5 sm:px-8 sm:py-6 rounded-3xl bg-primary-950 text-white hover:bg-primary-900 transition-colors"
+          className="!mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-x-6 gap-y-3 p-5 sm:px-8 sm:py-6 rounded-3xl bg-primary-100 text-gray-950 hover:bg-primary-200 transition-colors"
         >
           <span>
-            <span className="block font-display text-2xl font-semibold tracking-tight">Your order is ready to pick up</span>
-            <span className="block mt-1 text-primary-100">{[readyOrder.business?.name, readyOrder.order_number].filter(Boolean).join(', ')}</span>
+            <span className="block font-display text-2xl font-semibold tracking-tight text-balance">Your order is ready to pick up</span>
+            <span className="block mt-1 text-gray-700">{[readyOrder.business?.name, readyOrder.order_number].filter(Boolean).join(', ')}</span>
           </span>
           <span className="shrink-0 font-semibold underline underline-offset-4 decoration-2 decoration-primary-500">View order</span>
         </Link>

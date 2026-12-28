@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle } from '../../icons';
 import Logo from '../ui/Logo';
 
 // Shared frame for log in, sign up and the two password pages: photo beside the form on

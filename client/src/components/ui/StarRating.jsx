@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Star } from 'lucide-react';
+import { Star } from '../../icons';
 
 const sizes = {
   sm: 'w-4 h-4',
@@ -31,8 +31,9 @@ export default function StarRating({ value = 0, onChange, size = 'md', className
           aria-label={`${star} star${star > 1 ? 's' : ''}`}
         >
           <Star
+            weight="fill"
             className={`${starSize} ${
-              star <= active ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+              star <= active ? 'text-yellow-400' : 'text-gray-300'
             }`}
           />
         </button>

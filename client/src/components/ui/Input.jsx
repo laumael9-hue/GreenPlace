@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from '../../icons';
 
 export default function Input({ label, error, hint, id, type, className = '', ...props }) {
   const autoId = useId();

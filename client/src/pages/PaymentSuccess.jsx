@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { CheckCircle, Package, ArrowRight, Home, Loader2 } from 'lucide-react';
+import { CheckCircle, Package, ArrowRight, Home, Loader2 } from '../icons';
 import api from '../lib/api';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';

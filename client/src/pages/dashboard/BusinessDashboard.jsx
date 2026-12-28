@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../../lib/api';
 import {
   Building2, ClipboardList, ArrowRight, AlertTriangle, FileText, Upload,
-} from 'lucide-react';
+} from '../../icons';
 import StatCard from '../../components/ui/StatCard';
 import Card, { CardHeader, CardTitle } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';

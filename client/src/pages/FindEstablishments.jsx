@@ -4,7 +4,7 @@ import L from 'leaflet';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
-import { Search, Filter, MapPin, Star, ChevronDown, ChevronUp, X, Navigation, Store, Maximize2 } from 'lucide-react';
+import { Search, Filter, MapPin, Star, ChevronDown, ChevronUp, X, Navigation, Store, Maximize2 } from '../icons';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../lib/api';
 import { searchAddresses } from '../lib/geocoding';
@@ -283,17 +283,17 @@ export default function FindEstablishments() {
   return (
     <div className="min-h-screen bg-gray-50">
       <PageHeader title="Find establishments" note="Recycling centers, junk shops and eco stores in Metro Cebu">
-        <div className="glide segments !bg-primary-950/10 self-start sm:self-center shrink-0">
+        <div className="glide segments !bg-onbrand/15 self-start sm:self-center shrink-0">
           <button
             onClick={() => setViewMode('map')}
-            className={`segment !text-primary-950 ${viewMode === 'map' ? 'is-active' : ''}`}
+            className={`segment ${viewMode === 'map' ? 'is-active' : '!text-onbrand'}`}
           >
             <MapPin className="w-4 h-4 inline mr-1" />
             Map
           </button>
           <button
             onClick={() => setViewMode('list')}
-            className={`segment !text-primary-950 ${viewMode === 'list' ? 'is-active' : ''}`}
+            className={`segment ${viewMode === 'list' ? 'is-active' : '!text-onbrand'}`}
           >
             <Store className="w-4 h-4 inline mr-1" />
             List
@@ -343,7 +343,7 @@ export default function FindEstablishments() {
               <Filter className="w-4 h-4" />
               Filters
               {hasActiveFilters && (
-                <span className="w-5 h-5 bg-primary-500 text-primary-950 text-xs rounded-full flex items-center justify-center">
+                <span className="w-5 h-5 bg-action text-onaction text-xs rounded-full flex items-center justify-center">
                   {[selectedCategory, selectedCity, acceptsDropOffs, hasMarketplace, selectedMaterials.length > 0].filter(Boolean).length}
                 </span>
               )}
@@ -546,7 +546,7 @@ export default function FindEstablishments() {
                         <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
                           {biz.rating_avg > 0 && (
                             <span className="flex items-center gap-1">
-                              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                              <Star className="w-3 h-3 text-yellow-400" weight="fill" />
                               {parseFloat(biz.rating_avg).toFixed(1)}
                               <span>({biz.rating_count})</span>
                             </span>
@@ -568,7 +568,7 @@ export default function FindEstablishments() {
                         </div>
                         <Link
                           to={`/establishments/${biz.slug}`}
-                          className="block w-full text-center text-xs bg-primary-500 text-primary-950 py-1.5 rounded-lg hover:bg-primary-400 transition-colors"
+                          className="block w-full text-center text-xs bg-action text-onaction py-1.5 rounded-lg hover:bg-action-hover transition-colors"
                         >
                           View Details
                         </Link>
@@ -671,7 +671,7 @@ export default function FindEstablishments() {
                         <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
                           {biz.rating_avg > 0 && (
                             <span className="flex items-center gap-1">
-                              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                              <Star className="w-3 h-3 text-yellow-400" weight="fill" />
                               {parseFloat(biz.rating_avg).toFixed(1)}
                               <span>({biz.rating_count})</span>
                             </span>

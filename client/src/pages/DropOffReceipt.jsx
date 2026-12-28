@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Loader2, Printer, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Loader2, Printer, AlertTriangle } from '../icons';
 import api from '../lib/api';
 import Button from '../components/ui/Button';
+import palette from '../../palette.js';
+
+const GREEN = palette.primary[600];
 
 const statusLabels = {
   scheduled: 'Pending',
@@ -16,7 +19,7 @@ const statusColors = {
   scheduled: '#d97706',
   in_transit: '#2563eb',
   received: '#2563eb',
-  processed: '#16a34a',
+  processed: GREEN,
   cancelled: '#dc2626',
 };
 
@@ -37,7 +40,7 @@ const PRINT_STYLES = `
   .r{max-width:700px;margin:0 auto;padding:28px 36px}
   .hd{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:12px;border-bottom:1px solid #e5e7eb;margin-bottom:16px}
   .br{display:flex;align-items:center;gap:10px}
-  .lg{width:32px;height:32px;background:#16a34a;border-radius:6px;display:flex;align-items:center;justify-content:center}
+  .lg{width:32px;height:32px;background:${GREEN};border-radius:6px;display:flex;align-items:center;justify-content:center}
   .lg svg{width:20px;height:20px;color:#fff}
   .bn{font-size:16px;font-weight:700;color:#111827}
   .bs{font-size:10px;color:#9ca3af}
@@ -61,7 +64,7 @@ const PRINT_STYLES = `
   .trow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;color:#111827}
   .tm{color:#6b7280}
   .tdv{border-top:1px solid #e5e7eb;margin:5px 0;padding-top:5px}
-  .ttot{font-size:14px;font-weight:700;color:#16a34a}
+  .ttot{font-size:14px;font-weight:700;color:${GREEN}}
   .nt{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #f3f4f6}
   .ntx{font-size:12px;color:#374151}
   .ft{text-align:center;padding-top:14px;border-top:1px solid #f3f4f6}

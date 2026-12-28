@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Search, Plus, CheckCircle2, Loader2, Eye, User, ChevronLeft, ChevronRight, XCircle } from 'lucide-react';
+import { Package, Search, Plus, CheckCircle2, Loader2, Eye, User, ChevronLeft, ChevronRight, XCircle } from '../../icons';
 import api from '../../lib/api';
 import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';

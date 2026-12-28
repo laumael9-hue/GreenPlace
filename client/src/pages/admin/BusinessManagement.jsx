@@ -11,7 +11,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import BusinessDocumentsReview from '../../components/admin/BusinessDocumentsReview';
 import {
   Search, Building2, ChevronLeft, ChevronRight, CheckCircle, Ban, XCircle, Eye, Clock, MapPin, Phone, Globe, Mail, AlertTriangle, RotateCcw, Users, Download, Flag,
-} from 'lucide-react';
+} from '../../icons';
 
 const statusConfig = {
   pending: { variant: 'warning', label: 'Pending' },

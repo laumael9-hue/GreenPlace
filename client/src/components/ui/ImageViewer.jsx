@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight } from '../../icons';
 
 export default function ImageViewer({ images, index, onClose }) {
   const [current, setCurrent] = useState(index);

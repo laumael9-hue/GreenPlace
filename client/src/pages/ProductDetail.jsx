@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Store, Package, Minus, Plus, Loader2, Flag, Star, Archive, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Store, Package, Minus, Plus, Loader2, Flag, Star, Archive, RotateCcw } from '../icons';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -423,7 +423,7 @@ export default function ProductDetail() {
                     </Button>
                   )}
                   <Button className="flex-1" variant="outline" onClick={handleFeatureToggle} disabled={modLoading}>
-                    <Star className={`w-4 h-4 ${listing.is_featured ? 'fill-current' : ''}`} />
+                    <Star className={`w-4 h-4`} weight={listing.is_featured ? 'fill' : undefined} />
                     {listing.is_featured ? 'Unfeature' : 'Feature'}
                   </Button>
                 </div>

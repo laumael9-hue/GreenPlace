@@ -1,6 +1,6 @@
 import {
   ClipboardList, Mail, Package, MessageCircle, Building2, Bell, Star,
-} from 'lucide-react';
+} from '../icons';
 
 export const TYPE_META = {
   order: { icon: ClipboardList, classes: 'bg-primary-100 text-primary-800' },

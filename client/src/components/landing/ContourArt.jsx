@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import palette from '../../../palette.js';
 
 // Wobbly closed curve around (cx, cy). Neighbouring rings use slowly shifting seeds,
 // so a stack of them reads like the contour lines of a map.
@@ -41,7 +42,7 @@ export default function ContourArt({ className = '', tone = 'light' }) {
     []
   );
 
-  const stroke = tone === 'light' ? '#ffffff' : '#16a34a';
+  const stroke = tone === 'light' ? '#ffffff' : palette.primary[600];
 
   return (
     <svg viewBox="0 0 720 720" className={className} aria-hidden="true" preserveAspectRatio="xMidYMid meet">

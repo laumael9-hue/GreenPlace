@@ -4,7 +4,7 @@ import {
   ArrowLeft, Send, Search, MessagesSquare, Loader2, MoreVertical, MoreHorizontal, Smile,
   Copy, Pencil, Trash2, Flag, BellOff, Bell, Archive, ArchiveRestore, Ban, MailOpen,
   Check, CheckCheck, X,
-} from 'lucide-react';
+} from '../icons';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useMessages } from '../context/MessagesContext';

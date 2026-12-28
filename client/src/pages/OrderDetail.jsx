@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Loader2, Package, MapPin, CreditCard, Clock, CheckCircle, XCircle, AlertCircle, Store, Phone, RotateCcw, Pencil, ChevronRight, FileText, MessageCircle, User, Star, Check } from 'lucide-react';
+import { ArrowLeft, Loader2, Package, MapPin, CreditCard, Clock, CheckCircle, XCircle, AlertCircle, Store, Phone, RotateCcw, Pencil, ChevronRight, FileText, MessageCircle, User, Star, Check } from '../icons';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { paymentMethodLabels } from '../lib/utilities';
@@ -349,22 +349,22 @@ export default function OrderDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-primary-500 text-primary-950 rounded-3xl">
+      <div className="bg-brand text-onbrand rounded-3xl">
         <div className="px-5 sm:px-8 py-6 sm:py-8">
-          <Link to={isSeller || location.state?.fromBusinessOrders ? '/dashboard/orders' : '/orders'} className="flex items-center gap-2 text-sm text-primary-950/80 hover:text-primary-950 font-medium mb-4">
+          <Link to={isSeller || location.state?.fromBusinessOrders ? '/dashboard/orders' : '/orders'} className="flex items-center gap-2 text-sm text-onbrand/85 hover:text-onbrand font-medium mb-4">
             <ArrowLeft className="w-4 h-4" />
             Back to Orders
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-3xl sm:text-5xl font-semibold leading-none">Order {order.order_number}</h1>
-              <p className="text-sm text-primary-950/80 mt-1">
+              <p className="text-sm text-onbrand/85 mt-1">
                 Placed on {new Date(order.created_at).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
               {!order.buyer_id && order.guest_name && (
-                <p className="text-sm text-primary-950/80 mt-1">
-                  Walk-in: <span className="font-medium text-primary-950">{order.guest_name}</span>
-                  {order.guest_phone && <span className="text-primary-950/60 ml-2">({order.guest_phone})</span>}
+                <p className="text-sm text-onbrand/85 mt-1">
+                  Walk-in: <span className="font-medium text-onbrand">{order.guest_name}</span>
+                  {order.guest_phone && <span className="text-onbrand/85 ml-2">({order.guest_phone})</span>}
                 </p>
               )}
             </div>
@@ -394,8 +394,8 @@ export default function OrderDetail() {
                 return (
                   <li key={step} aria-current={index === currentStepIndex ? 'step' : undefined} className={`relative flex sm:block gap-4 sm:pb-0 ${last ? '' : 'pb-5'}`}>
                     {!last && <span aria-hidden="true" className={`absolute left-[13px] top-7 bottom-0 w-0.5 sm:left-7 sm:right-0 sm:top-[13px] sm:bottom-auto sm:h-0.5 sm:w-auto ${index < currentStepIndex ? 'bg-primary-500' : 'bg-gray-200'}`} />}
-                    <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-primary-500 text-primary-950' : 'bg-gray-200'}`}>
-                      {done && <Check className="h-4 w-4" strokeWidth={3} />}
+                    <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-action text-onaction' : 'bg-gray-200'}`}>
+                      {done && <Check className="h-4 w-4" weight="bold" />}
                     </span>
                     <span className={`sm:mt-3 block leading-7 sm:leading-snug sm:pr-3 ${index === currentStepIndex ? 'font-semibold' : done ? '' : 'text-gray-600'}`}>
                       {statusConfig[step]?.label || step}
@@ -451,7 +451,7 @@ export default function OrderDetail() {
                                 onClick={() => openListingReview(item)}
                                 className="inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:text-primary-900"
                               >
-                                <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
+                                <Star className="w-3.5 h-3.5 text-yellow-400" weight="fill" />
                                 Review this product
                               </button>
                             )}
@@ -706,7 +706,7 @@ export default function OrderDetail() {
                   )}
                   {canLeaveReview && (
                     <Button className="w-full" onClick={() => setShowReviewModal(true)}>
-                      <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                      <Star className="w-4 h-4 text-yellow-400" weight="fill" />
                       Review {order.business?.name || 'the Business'}
                     </Button>
                   )}

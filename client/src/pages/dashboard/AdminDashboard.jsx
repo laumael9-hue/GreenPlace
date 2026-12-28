@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../lib/api';
-import { ArrowRight, Clock } from 'lucide-react';
+import { ArrowRight, Clock } from '../../icons';
 import StatCard from '../../components/ui/StatCard';
 import Card, { CardHeader, CardTitle } from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
@@ -107,7 +107,7 @@ export default function AdminDashboard() {
           ].map(([label, count, to]) => {
             const row = (
               <>
-                <span className={`grid h-9 min-w-[2.25rem] px-2 place-items-center rounded-full font-semibold tabular-nums ${count > 0 ? 'bg-primary-500 text-primary-950' : 'bg-gray-100 text-gray-600'}`}>{count}</span>
+                <span className={`grid h-9 min-w-[2.25rem] px-2 place-items-center rounded-full font-semibold tabular-nums ${count > 0 ? 'bg-action text-onaction' : 'bg-gray-100 text-gray-600'}`}>{count}</span>
                 <span className="font-medium">{label}</span>
               </>
             );

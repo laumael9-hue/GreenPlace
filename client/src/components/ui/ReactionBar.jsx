@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Smile } from 'lucide-react';
+import { Smile } from '../../icons';
 import { REACTIONS } from '../../lib/forumReactions';
 
 export default function ReactionBar({ reactionCounts, userReaction, onReact }) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { X, ShoppingBag, Trash2, Check } from 'lucide-react';
+import { X, ShoppingBag, Trash2, Check } from '../../icons';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 
@@ -52,8 +52,8 @@ export default function CartDrawer() {
         <div className="flex items-center justify-between pl-5 sm:pl-6 pr-3 pt-4 pb-3">
           <h2 className="text-2xl font-semibold flex items-center gap-2.5" aria-live="polite">
             {added && (
-              <span className="w-7 h-7 rounded-full bg-primary-500 text-primary-950 flex items-center justify-center animate-pop-in">
-                <Check className="w-4 h-4" strokeWidth={3} />
+              <span className="w-7 h-7 rounded-full bg-action text-onaction flex items-center justify-center animate-pop-in">
+                <Check className="w-4 h-4" weight="bold" />
               </span>
             )}
             {added ? 'Added to your cart' : 'Your cart'}
@@ -120,7 +120,7 @@ export default function CartDrawer() {
             </div>
             <button
               onClick={handleCheckout}
-              className="mt-4 w-full h-[52px] rounded-full bg-primary-500 text-primary-950 font-semibold hover:bg-primary-400 active:scale-[0.98] transition-[background-color,transform]"
+              className="mt-4 w-full h-[52px] rounded-full bg-action text-onaction font-semibold hover:bg-action-hover active:scale-[0.98] transition-[background-color,transform]"
             >
               Check out
             </button>

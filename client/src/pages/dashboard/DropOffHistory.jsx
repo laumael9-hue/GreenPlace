@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Loader2, ChevronLeft, ChevronRight, FileText, XCircle, Star } from 'lucide-react';
+import { Package, Loader2, ChevronLeft, ChevronRight, FileText, XCircle, Star } from '../../icons';
 import api from '../../lib/api';
 import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';
@@ -347,7 +347,7 @@ export default function DropOffHistory() {
                     </div>
                   ) : (
                     <Button className="w-full" onClick={() => setShowReviewModal(true)}>
-                      <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                      <Star className="w-4 h-4 text-yellow-400" weight="fill" />
                       Review Facility
                     </Button>
                   )}

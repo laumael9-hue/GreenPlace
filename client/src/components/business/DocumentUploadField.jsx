@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FileText, Upload, X } from 'lucide-react';
+import { FileText, Upload, X } from '../../icons';
 import { DOCUMENT_ACCEPT, formatFileSize } from '../../lib/businessDocuments';
 
 // One labelled upload slot: file picker, image preview or filename, remove button, error text.

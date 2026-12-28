@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { AlertTriangle, CheckCircle, Clock, ExternalLink, Loader2, Minus, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, ExternalLink, Loader2, Minus, XCircle } from '../../icons';
 import api from '../../lib/api';
 import Modal from '../ui/Modal';
 import Badge from '../ui/Badge';

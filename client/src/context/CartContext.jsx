@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { AlertCircle, X } from 'lucide-react';
+import { AlertCircle, X } from '../icons';
 import api from '../lib/api';
 import { useAuth } from './AuthContext';
 

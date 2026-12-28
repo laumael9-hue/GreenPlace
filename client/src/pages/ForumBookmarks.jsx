@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, MessageCircle, Share2, Loader2 } from 'lucide-react';
+import { Bookmark, MessageCircle, Share2, Loader2 } from '../icons';
 import api from '../lib/api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -69,7 +69,7 @@ export default function ForumBookmarks() {
                 className="absolute top-3 right-3 p-1.5 rounded-full text-yellow-500 hover:bg-yellow-50 transition-colors z-10"
                 title="Remove bookmark"
               >
-                <Bookmark className="w-5 h-5 fill-current" />
+                <Bookmark className="w-5 h-5" weight="fill" />
               </button>
               <Link to={`/forum/thread/${thread.slug}`} className="block">
                 <div className="flex items-start gap-3 pr-8">

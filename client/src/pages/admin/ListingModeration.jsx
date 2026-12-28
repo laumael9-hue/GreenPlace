@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Package, Flag, Eye, ChevronLeft, ChevronRight, Archive, RotateCcw, Loader2, AlertTriangle, Download, Star, CheckCircle, XCircle } from 'lucide-react';
+import { Search, Package, Flag, Eye, ChevronLeft, ChevronRight, Archive, RotateCcw, Loader2, AlertTriangle, Download, Star, CheckCircle, XCircle } from '../../icons';
 import api from '../../lib/api';
 import { exportToCsv, csvFilename } from '../../lib/exportCsv';
 import Card from '../../components/ui/Card';
@@ -243,7 +243,7 @@ export default function ListingModeration() {
                         </Badge>
                         {l.is_featured && (
                           <Badge variant="warning">
-                            <Star className="w-3 h-3 mr-1 fill-current" />
+                            <Star className="w-3 h-3 mr-1" weight="fill" />
                             Featured
                           </Badge>
                         )}
@@ -281,7 +281,7 @@ export default function ListingModeration() {
                           {actionLoading === l.id ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
                           ) : (
-                            <Star className={`w-4 h-4 ${l.is_featured ? 'fill-current' : ''}`} />
+                            <Star className={`w-4 h-4`} weight={l.is_featured ? 'fill' : undefined} />
                           )}
                         </button>
                         {l.status === 'pending' && (

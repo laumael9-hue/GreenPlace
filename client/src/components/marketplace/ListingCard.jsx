@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Loader2, Package, Star } from 'lucide-react';
+import { Plus, Loader2, Package, Star } from '../../icons';
 import { loadProductPage, openWithPhoto } from '../../lib/photoTransition';
 
 const CONDITION_LABELS = {
@@ -22,7 +22,7 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
   const city = listing.city || listing.business?.city;
   const to = `/marketplace/${listing.slug}`;
   const wasPrice = parseFloat(listing.original_price) > listing.price ? listing.original_price : null;
-  const quiet = onGreen ? 'text-primary-900' : 'text-gray-600';
+  const quiet = onGreen ? 'text-onbrand/85' : 'text-gray-600';
 
   const link = {
     to,
@@ -33,7 +33,7 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
   return (
     <article data-card className={`group flex flex-col ${className}`}>
       <Link {...link} tabIndex={-1} aria-hidden="true" className="relative block">
-        <div data-card-photo className={`${photo} min-h-0 overflow-clip rounded-2xl ${onGreen ? 'bg-primary-400' : 'bg-primary-50'}`}>
+        <div data-card-photo className={`${photo} min-h-0 overflow-clip rounded-2xl ${onGreen ? 'bg-white/20' : 'bg-primary-50'}`}>
           {listing.primary_image ? (
             <img
               src={listing.primary_image}
@@ -73,9 +73,9 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
             disabled={isAdding}
             aria-label={`Add ${listing.title} to cart`}
             title="Add to cart"
-            className="w-11 h-11 shrink-0 rounded-full bg-primary-500 text-primary-950 flex items-center justify-center hover:bg-primary-400 active:scale-90 transition-[background-color,transform] duration-200"
+            className="w-11 h-11 shrink-0 rounded-full bg-action text-onaction flex items-center justify-center hover:bg-action-hover active:scale-90 transition-[background-color,transform] duration-200"
           >
-            {isAdding ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" strokeWidth={2.5} />}
+            {isAdding ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" weight="bold" />}
           </button>
         )}
       </div>
@@ -87,7 +87,7 @@ export default function ListingCard({ listing, onAddToCart, addingToCart, classN
       </p>
       {(listing.rating_count || 0) > 0 && (
         <p className={`flex items-center gap-1 mt-0.5 text-sm ${quiet}`}>
-          <Star className={`w-3.5 h-3.5 ${onGreen ? 'fill-primary-950 text-primary-950' : 'text-yellow-400 fill-yellow-400'}`} />
+          <Star className={`w-3.5 h-3.5 ${onGreen ? '' : 'text-yellow-400'}`} weight="fill" />
           {parseFloat(listing.rating_avg || 0).toFixed(1)} ({listing.rating_count})
         </p>
       )}

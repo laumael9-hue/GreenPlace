@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { MessageSquare, Loader2, Star, ChevronLeft, ChevronRight, XCircle } from 'lucide-react';
+import { MessageSquare, Loader2, Star, ChevronLeft, ChevronRight, XCircle } from '../../icons';
 import api from '../../lib/api';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
-import { ArrowLeft, Star, MapPin, Phone, Globe, Clock, Package, Store, Navigation, ExternalLink, Mail, Loader2, ChevronLeft, ChevronRight, ShoppingBag, Flag } from 'lucide-react';
+import { ArrowLeft, Star, MapPin, Phone, Globe, Clock, Package, Store, Navigation, ExternalLink, Mail, Loader2, ChevronLeft, ChevronRight, ShoppingBag, Flag } from '../icons';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -242,7 +242,7 @@ export default function BusinessDetail() {
           {business.cover_image_url ? (
             <img src={business.cover_image_url} alt="" className="w-full h-40 sm:h-56 object-cover" />
           ) : (
-            <div className="w-full h-20 sm:h-28 bg-primary-500" />
+            <div className="w-full h-20 sm:h-28 bg-brand" />
           )}
           <div className="p-6 pt-0">
             <div className="flex items-start gap-4">
@@ -259,7 +259,7 @@ export default function BusinessDetail() {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2">
                   {business.rating_avg > 0 && (
                     <span className="flex items-center gap-1 text-sm">
-                      <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                      <Star className="w-4 h-4 text-yellow-400" weight="fill" />
                       {parseFloat(business.rating_avg).toFixed(1)}
                       <span className="text-gray-600">({business.rating_count} reviews)</span>
                     </span>
@@ -361,7 +361,7 @@ export default function BusinessDetail() {
             <Card className="p-6">
               <div className="flex items-center justify-between mb-4 gap-3">
                 <h2 className="text-lg font-semibold text-gray-900">
-                  <Star className="w-5 h-5 inline mr-2 text-yellow-400" />
+                  <Star className="w-5 h-5 inline mr-2 text-yellow-400" weight="fill" />
                   Reviews
                 </h2>
                 <Button size="sm" variant={myReview ? 'outline' : 'primary'} onClick={handleReviewClick}>

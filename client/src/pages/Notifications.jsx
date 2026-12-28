@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Trash2, CheckCheck, Loader2 } from 'lucide-react';
+import { Bell, Trash2, CheckCheck, Loader2 } from '../icons';
 import api from '../lib/api';
 import { useNotifications } from '../context/NotificationsContext';
 import { getTypeMeta, timeAgo } from '../lib/notifications';

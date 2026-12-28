@@ -1,5 +1,5 @@
 import { useLocation, Link } from 'react-router-dom';
-import { CheckCircle, Package, ArrowRight, Home } from 'lucide-react';
+import { CheckCircle, Package, ArrowRight, Home } from '../icons';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import { paymentMethodLabels } from '../lib/utilities';

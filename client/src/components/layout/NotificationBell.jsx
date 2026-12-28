@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, CheckCheck } from '../../icons';
 import api from '../../lib/api';
 import { useNotifications } from '../../context/NotificationsContext';
 import { getTypeMeta, timeAgo } from '../../lib/notifications';

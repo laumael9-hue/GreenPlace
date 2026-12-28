@@ -7,7 +7,7 @@ import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import Avatar from '../components/ui/Avatar';
 import Modal from '../components/ui/Modal';
-import { Camera, Trash2, Save, Loader2, Clock } from 'lucide-react';
+import { Camera, Trash2, Save, Loader2, Clock } from '../icons';
 import { roleLabel } from '../lib/roleLabel';
 
 export default function Profile() {

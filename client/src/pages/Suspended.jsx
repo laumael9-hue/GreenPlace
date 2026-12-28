@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../lib/api';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Ban, LogOut, AlertCircle } from 'lucide-react';
+import { Ban, LogOut, AlertCircle } from '../icons';
 import { LogoMark } from '../components/ui/Logo';
 import Button from '../components/ui/Button';
 

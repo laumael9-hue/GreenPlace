@@ -34,7 +34,7 @@ function Footer() {
 
   return (
     // The map lines draw themselves as the footer scrolls into view
-    <footer className="scroll-draw relative overflow-hidden bg-primary-500 text-primary-950">
+    <footer className="scroll-draw relative overflow-hidden bg-brand text-onbrand">
       <ContourArt className="absolute -right-[30rem] -bottom-72 sm:-right-64 sm:-bottom-64 w-[760px] h-[760px] opacity-60 pointer-events-none" />
       <div className="relative max-w-[84rem] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid sm:grid-cols-[1fr_auto] gap-12 sm:gap-24 lg:pr-[24rem]">
         <div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Shield } from 'lucide-react';
+import { ArrowLeft } from '../../icons';
 import NavItem from './NavItem';
 import { useMessages } from '../../context/MessagesContext';
 import { useNotifications } from '../../context/NotificationsContext';
@@ -35,7 +35,7 @@ export default function Sidebar({ role = 'resident' }) {
           to={role === 'admin' ? '/admin' : '/dashboard'}
           className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
         >
-          <Shield className="w-5 h-5" />
+          <ArrowLeft className="w-5 h-5" />
           Back to App
         </Link>
       </div>

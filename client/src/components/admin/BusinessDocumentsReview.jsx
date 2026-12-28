@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle, XCircle, Loader2, FileText } from 'lucide-react';
+import { CheckCircle, XCircle, Loader2, FileText } from '../../icons';
 import api from '../../lib/api';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';

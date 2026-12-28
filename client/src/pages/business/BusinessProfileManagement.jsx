@@ -10,7 +10,7 @@ import LocationPicker from '../../components/ui/LocationPicker';
 import {
   Building2, Save, Loader2, Clock, Package, FileText,
   Upload, Trash2, AlertTriangle, CheckCircle
-} from 'lucide-react';
+} from '../../icons';
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const DAY_LABELS = {

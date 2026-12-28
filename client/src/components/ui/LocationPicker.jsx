@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { MapPin, Crosshair } from 'lucide-react';
+import { MapPin, Crosshair } from '../../icons';
 import { searchAddresses, reverseGeocode } from '../../lib/geocoding';
 
 const CEBU_CENTER = [10.3157, 123.8854];

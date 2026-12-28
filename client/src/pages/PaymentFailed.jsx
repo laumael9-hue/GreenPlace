@@ -1,5 +1,5 @@
 import { useSearchParams, Link } from 'react-router-dom';
-import { XCircle, ShoppingCart, ArrowRight } from 'lucide-react';
+import { XCircle, ShoppingCart, ArrowRight } from '../icons';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 
