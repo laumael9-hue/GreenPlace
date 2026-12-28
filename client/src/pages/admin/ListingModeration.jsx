@@ -209,7 +209,7 @@ export default function ListingModeration() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr className="border-b border-gray-100 bg-gray-50/70 text-left text-xs font-medium text-gray-500">
                   <th className="px-4 py-3">Listing</th>
                   <th className="px-4 py-3">Seller</th>
                   <th className="px-4 py-3">Price</th>

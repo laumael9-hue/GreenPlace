@@ -80,7 +80,7 @@ export default function ReviewModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="p-3 bg-gray-50 rounded-lg">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <p className="text-xs font-medium text-gray-500">
             {isProduct ? 'Rating this product' : 'Rating this establishment'}
           </p>
           {businessName && <p className="text-sm font-semibold text-gray-900 mt-0.5">{businessName}</p>}

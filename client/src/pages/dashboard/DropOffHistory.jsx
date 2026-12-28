@@ -163,7 +163,7 @@ export default function DropOffHistory() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr className="text-left text-xs font-medium text-gray-500">
                   <th className="px-4 py-3">Reference</th>
                   <th className="px-4 py-3">Facility</th>
                   <th className="px-4 py-3">Materials</th>

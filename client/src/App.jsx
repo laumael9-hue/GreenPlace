@@ -70,6 +70,7 @@ function App() {
 
       {/* Public pages — SmartLayout adapts: authenticated → sidebar, public → navbar */}
       <Route element={<SmartLayout />}>
+        <Route path="/" element={<AuthRedirect />} />
         <Route path="/establishments" element={<FindEstablishments />} />
         <Route path="/establishments/:slug" element={<BusinessDetail />} />
         <Route path="/marketplace" element={<Marketplace />} />
@@ -128,7 +129,6 @@ function App() {
 
       {/* MainLayout — navbar (catch-all at end) */}
       <Route element={<MainLayout />}>
-        <Route path="/" element={<AuthRedirect />} />
         <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
         <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
         <Route path="/orders/:id/success" element={<ProtectedRoute><OrderConfirmation /></ProtectedRoute>} />

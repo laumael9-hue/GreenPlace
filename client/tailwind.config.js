@@ -9,7 +9,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Funnel Sans', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Funnel Display', 'Funnel Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         // Neutral (zinc) grays instead of the default bluish gray.
@@ -59,6 +60,10 @@ export default {
           '70%': { transform: 'scale(1.08)', opacity: '1' },
           '100%': { transform: 'scale(1)' },
         },
+        'menu-in': {
+          '0%': { opacity: '0', transform: 'translateY(-6px) scale(0.97)' },
+          '100%': { opacity: '1', transform: 'none' },
+        },
         'modal-in': {
           '0%': { opacity: '0', transform: 'translateY(8px) scale(0.98)' },
           '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
@@ -74,6 +79,7 @@ export default {
         'toast-in': 'toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both',
         'pop-in': 'pop-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both',
         'modal-in': 'modal-in 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+        'menu-in': 'menu-in 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
         'fade-in': 'fade-in 0.15s ease-out',
       },
     },

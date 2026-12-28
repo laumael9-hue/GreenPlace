@@ -348,7 +348,7 @@ export default function Forum() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className={`max-w-2xl mx-auto space-y-6 ${isAuthenticated ? '' : 'px-4 pt-6'}`}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Community</h1>

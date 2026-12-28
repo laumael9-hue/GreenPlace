@@ -8,7 +8,7 @@ export default function StoreCard({ business }) {
   return (
     <Link
       to={`/establishments/${business.slug}`}
-      className="block bg-white rounded-xl border border-gray-200 p-4 w-64 flex-shrink-0 hover:shadow-md hover:border-primary-200 transition-all"
+      className="block bg-white rounded-2xl border border-gray-200 p-4 hover:border-primary-400 transition-colors"
     >
       <div className="flex gap-3">
         {business.logo_url ? (

@@ -21,14 +21,12 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
       navigate('/login', { replace: true });
     }
   };
-  // Landing page has a dark hero: float the navbar over it instead of a white bar.
-  const dark = pathname === '/' && !isAuthenticated;
 
   const pill = (to) => {
     const active = to === '/' ? pathname === '/' : pathname.startsWith(to);
-    const base = 'text-sm font-medium px-4 py-2 rounded-full transition-colors ';
-    if (dark) return base + (active ? 'bg-white text-primary-700' : 'text-white/90 hover:text-white hover:bg-white/10');
-    return base + (active ? 'bg-primary-600 text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100');
+    return `text-[15px] font-medium px-4 py-2 rounded-full transition-colors ${
+      active ? 'is-active bg-primary-600 text-white' : 'text-gray-600 hover:text-gray-900'
+    }`;
   };
 
   const dashboardLink = profile?.role === 'admin' ? '/admin' : '/dashboard';
@@ -44,21 +42,22 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
   }, []);
 
   return (
-    <header className={dark ? "absolute top-0 inset-x-0 z-40 px-3 sm:px-6 pt-3 sm:pt-5" : "sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-3"}>
-      <div className={`flex items-center justify-between h-16 px-4 sm:px-6 mx-auto rounded-full backdrop-blur-md ${dark ? "max-w-6xl bg-white/15 border border-white/30 shadow-lg shadow-black/10" : "max-w-7xl bg-white/85 border border-gray-200/80 shadow-sm"}`}>
+    <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-3">
+      <div className="flex items-center justify-between h-16 px-4 sm:px-6 mx-auto rounded-full max-w-7xl bg-white/90 backdrop-blur-md border border-gray-200/80 shadow-sm">
         <div className="flex items-center gap-4">
           <button
             onClick={onMenuToggle}
-            className={`lg:hidden p-2 rounded-full ${dark ? "text-white hover:bg-white/10" : "text-gray-600 hover:bg-gray-100"}`}
+            aria-label="Menu"
+            className="lg:hidden p-2 rounded-full text-gray-600 hover:bg-gray-100"
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <Link to="/" className="flex items-center gap-2">
-            <Logo tone={dark ? "light" : "dark"} hideTextOnMobile />
+            <Logo hideTextOnMobile />
           </Link>
         </div>
 
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="glide hidden md:flex items-center gap-1">
           {!isAuthenticated && <Link to="/" className={pill("/")}>Home</Link>}
           <Link to="/establishments" className={pill("/establishments")}>Establishments</Link>
           <Link to="/marketplace" className={pill("/marketplace")}>Marketplace</Link>
@@ -72,11 +71,12 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
             <>
               <button
                 onClick={openCart}
+                aria-label="Cart"
                 className="relative p-2 text-gray-600 hover:text-primary-600 transition-colors"
               >
                 <ShoppingBag className="w-5 h-5" />
                 {itemCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary-600 text-white text-[10px] rounded-full flex items-center justify-center font-medium">
+                  <span key={itemCount} className="animate-pop-in absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary-600 text-white text-[10px] rounded-full flex items-center justify-center font-medium">
                     {itemCount > 9 ? '9+' : itemCount}
                   </span>
                 )}
@@ -93,7 +93,7 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl border border-gray-200/70 shadow-xl py-1.5 z-50">
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl border border-gray-200/70 shadow-xl py-1.5 z-50 origin-top-right animate-menu-in">
                     <div className="px-4 py-2.5 border-b border-gray-100">
                       <p className="text-sm font-semibold text-gray-900">{profile?.first_name} {profile?.last_name}</p>
                       <p className="text-xs text-gray-500 capitalize">{roleLabel(profile?.role)}</p>
@@ -125,8 +125,8 @@ export default function Navbar({ onMenuToggle, menuOpen }) {
             </>
           ) : (
             <div className="flex items-center gap-3">
-              <Link to="/login" className={`text-sm transition-colors ${dark ? "text-white font-medium border border-white/60 hover:bg-white/15 px-5 py-2 rounded-full" : "text-gray-700 font-medium border border-gray-300 hover:bg-gray-50 px-5 py-2 rounded-full"}`}>Login</Link>
-              <Link to="/register" className={dark ? "text-sm font-semibold bg-white text-primary-700 px-5 py-2 rounded-full hover:bg-primary-50 transition-colors shadow-sm" : "text-sm font-semibold bg-primary-600 text-white px-5 py-2 rounded-full hover:bg-primary-700 transition-colors shadow-sm"}>Get Started</Link>
+              <Link to="/login" className="text-sm font-medium text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 sm:px-5 py-2 rounded-full transition-colors">Login</Link>
+              <Link to="/register" className="text-sm font-semibold bg-primary-600 text-white px-4 sm:px-5 py-2 rounded-full hover:bg-primary-700 transition-colors">Get Started</Link>
             </div>
           )}
         </div>

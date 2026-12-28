@@ -280,20 +280,20 @@ export default function FindEstablishments() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-br from-primary-600 via-primary-600 to-emerald-500 text-white">
+      <div className="mx-3 sm:mx-6 lg:mx-8 xl:mx-auto max-w-[76rem] rounded-3xl bg-primary-500 text-primary-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white">Find Establishments</h1>
-              <p className="mt-1 text-primary-100">
+              <h1 className="text-3xl sm:text-5xl font-semibold text-primary-950">Find Establishments</h1>
+              <p className="mt-1 text-primary-950/80">
                 Discover waste management facilities, recycling centers, and junk shops near you
               </p>
             </div>
-            <div className="flex items-center gap-1 p-1 bg-white/15 backdrop-blur-sm rounded-full border border-white/25 self-start">
+            <div className="flex items-center gap-1 p-1 bg-white/30 rounded-full self-start">
               <button
                 onClick={() => setViewMode('map')}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  viewMode === 'map' ? 'bg-white text-primary-700 shadow-sm' : 'text-white hover:bg-white/15'
+                  viewMode === 'map' ? 'bg-white text-primary-800 shadow-sm' : 'text-primary-950 hover:bg-white/25'
                 }`}
               >
                 <MapPin className="w-4 h-4 inline mr-1" />
@@ -302,7 +302,7 @@ export default function FindEstablishments() {
               <button
                 onClick={() => setViewMode('list')}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  viewMode === 'list' ? 'bg-white text-primary-700 shadow-sm' : 'text-white hover:bg-white/15'
+                  viewMode === 'list' ? 'bg-white text-primary-800 shadow-sm' : 'text-primary-950 hover:bg-white/25'
                 }`}
               >
                 <Store className="w-4 h-4 inline mr-1" />
@@ -332,7 +332,7 @@ export default function FindEstablishments() {
               />
               {showAddressSuggestions && addressSuggestions.length > 0 && (
                 <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto">
-                  <p className="px-4 pt-3 pb-1 text-xs font-medium uppercase tracking-wide text-gray-400">Jump to location</p>
+                  <p className="px-4 pt-3 pb-1 text-xs font-medium text-gray-400">Jump to location</p>
                   {addressSuggestions.map((s, i) => (
                     <button
                       key={i}

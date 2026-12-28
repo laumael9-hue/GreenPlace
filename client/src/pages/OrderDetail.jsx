@@ -352,22 +352,22 @@ export default function OrderDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-br from-primary-600 via-primary-600 to-emerald-500 text-white rounded-3xl">
+      <div className="bg-primary-500 text-primary-950 rounded-3xl">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Link to={isSeller || location.state?.fromBusinessOrders ? '/dashboard/orders' : '/orders'} className="flex items-center gap-2 text-sm text-white/90 hover:text-white font-medium mb-4">
+          <Link to={isSeller || location.state?.fromBusinessOrders ? '/dashboard/orders' : '/orders'} className="flex items-center gap-2 text-sm text-primary-950/80 hover:text-primary-950 font-medium mb-4">
             <ArrowLeft className="w-4 h-4" />
             Back to Orders
           </Link>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-white">Order #{order.order_number}</h1>
-              <p className="text-sm text-white/85 mt-1">
+              <h1 className="text-2xl font-semibold tracking-tight text-primary-950">Order #{order.order_number}</h1>
+              <p className="text-sm text-primary-950/80 mt-1">
                 Placed on {new Date(order.created_at).toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
               {!order.buyer_id && order.guest_name && (
-                <p className="text-sm text-white/85 mt-1">
-                  Walk-in: <span className="font-medium text-white">{order.guest_name}</span>
-                  {order.guest_phone && <span className="text-white/70 ml-2">({order.guest_phone})</span>}
+                <p className="text-sm text-primary-950/80 mt-1">
+                  Walk-in: <span className="font-medium text-primary-950">{order.guest_name}</span>
+                  {order.guest_phone && <span className="text-primary-950/60 ml-2">({order.guest_phone})</span>}
                 </p>
               )}
             </div>

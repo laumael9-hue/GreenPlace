@@ -1,32 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Leaf, MapPin, ShoppingBag, Users, Shield, Recycle, ArrowRight, ArrowUpRight, Home, Building2, CheckCircle2 } from 'lucide-react';
+import { Leaf, MapPin, ShoppingBag, Users, Shield, Recycle, Check } from 'lucide-react';
+import api from '../lib/api';
+import ListingCard from '../components/marketplace/ListingCard';
 import ContourArt from '../components/landing/ContourArt';
 
-// ============================================================
-// INTERSECTION OBSERVER HOOK
-// ============================================================
-
-function useInView(options = {}) {
-  const ref = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setIsVisible(true);
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.1, ...options });
-
-    const el = ref.current;
-    if (el) observer.observe(el);
-    return () => { if (el) observer.unobserve(el); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return [ref, isVisible];
-}
+const SECTION = 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8';
+const HEADING = 'text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.02]';
+const BUTTON = 'inline-flex items-center justify-center min-h-[52px] px-7 rounded-full font-semibold transition-colors active:scale-[0.98]';
+const BUTTON_DARK = `${BUTTON} bg-primary-950 text-white hover:bg-primary-900`;
+const BUTTON_LINE = `${BUTTON} ring-2 ring-inset ring-primary-950 text-primary-950 hover:bg-primary-950 hover:text-white`;
 
 // ============================================================
 // HERO SECTION
@@ -34,54 +17,64 @@ function useInView(options = {}) {
 
 function HeroSection() {
   return (
-    <section className="relative min-h-screen flex items-end overflow-hidden text-white">
-      {/* Full-bleed photo: Cebu waterfront and skyline (Unsplash, Jericho Padayhag) */}
+    // Pulled up under the floating navbar so the green reaches the top of the screen
+    <section className="-mt-[88px] pt-[88px] bg-primary-500 text-primary-950">
+      <div className={`${SECTION} pt-10 sm:pt-16 pb-10 sm:pb-14`}>
+        <h1 className="text-[11.8vw] sm:text-7xl lg:text-[7rem] font-semibold leading-[0.96] tracking-[-0.035em] animate-rise-in">
+          Shop recycled.
+          <br />
+          Drop off the rest.
+        </h1>
+        <div className="mt-7 sm:mt-9 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-7">
+          <p className="text-lg sm:text-xl max-w-xl leading-relaxed">
+            Buy recycled and reusable goods from local shops, and find a place near you in Metro Cebu
+            that takes your recyclables.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link to="/marketplace" className={BUTTON_DARK}>Browse the marketplace</Link>
+            <Link to="/establishments" className={BUTTON_LINE}>Find a drop-off point</Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Opens from a rounded frame to the full width of the screen as you scroll */}
       <img
         src="/images/hero-cebu-green.jpg"
         alt="Green coconut palms and hills overlooking the sea in Cebu"
-        className="absolute inset-0 w-full h-full object-cover object-[center_65%] saturate-110"
+        className="scroll-open block w-full h-[60vh] sm:h-[78vh] object-cover object-[center_62%]"
       />
-      {/* Legibility + brand tint */}
-      <div className="absolute inset-0 bg-gray-950/40" />
-      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-gray-950/40 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-gray-950/50 via-gray-950/20 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-primary-950/70 via-transparent to-transparent" />
-      
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-40 pb-14 sm:pb-20">
-        <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium tracking-wide text-white/90 uppercase mb-5">
-          <span className="w-8 h-px bg-white/70" />
-          Metro Cebu's sustainability platform
-        </p>
+    </section>
+  );
+}
 
-        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.02] max-w-4xl">
-          Sustainable living,
-          <br />
-          made simple.
-        </h1>
+// ============================================================
+// LIVE LISTINGS
+// ============================================================
 
-        <div className="mt-9 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <p className="text-base sm:text-lg text-white/85 max-w-xl leading-relaxed">
-            Find waste management establishments, trade recyclable materials, and join a community
-            making Metro Cebu greener, one small action at a time.
-          </p>
+function MarketplaceSection() {
+  const [listings, setListings] = useState(null);
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <Link
-              to="/register"
-              className="group inline-flex items-center justify-between gap-4 bg-white text-gray-900 font-semibold uppercase tracking-wide text-sm pl-6 pr-2 py-2 rounded-full hover:bg-primary-50 transition-colors"
-            >
-              Get started
-              <span className="w-10 h-10 rounded-full bg-primary-600 text-white flex items-center justify-center group-hover:bg-primary-700 transition-colors">
-                <ArrowUpRight className="w-5 h-5" />
-              </span>
-            </Link>
-            <Link
-              to="/establishments"
-              className="inline-flex items-center justify-center border border-white/60 text-white font-medium text-sm uppercase tracking-wide px-6 py-3.5 rounded-full hover:bg-white/15 transition-colors"
-            >
-              Find establishments
-            </Link>
-          </div>
+  useEffect(() => {
+    api.get('/marketplace/listings', { params: { limit: 12 } })
+      .then(({ data }) => setListings((data.listings || []).filter((l) => l.quantity_available > 0).slice(0, 4)))
+      .catch(() => setListings([]));
+  }, []);
+
+  if (listings?.length === 0) return null;
+
+  return (
+    <section className="py-20 sm:py-28 bg-white">
+      <div className={SECTION}>
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <h2 className={HEADING}>In the marketplace now</h2>
+          <Link to="/marketplace" className="py-2 font-semibold underline underline-offset-4 decoration-2 decoration-primary-500 hover:text-primary-700">
+            See all products
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-8">
+          {listings
+            ? listings.map((listing) => <ListingCard key={listing.id} listing={listing} />)
+            : [...Array(4)].map((_, i) => <div key={i} className="skeleton aspect-[4/5] rounded-2xl" />)}
         </div>
       </div>
     </section>
@@ -89,93 +82,63 @@ function HeroSection() {
 }
 
 // ============================================================
-// SHARED SECTION HEADER
-// ============================================================
-
-function SectionHeader({ eyebrow, title, highlight, subtitle, isVisible }) {
-  return (
-    <div className={`text-center mb-16 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-      <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wide text-primary-600 uppercase mb-4">
-        <span className="w-8 h-px bg-primary-500" />
-        {eyebrow}
-        <span className="w-8 h-px bg-primary-500" />
-      </p>
-      <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-gray-900">
-        {title}
-        <br />
-        <span className="bg-gradient-to-r from-primary-600 to-emerald-500 bg-clip-text text-transparent">{highlight}</span>
-      </h2>
-      {subtitle && <p className="mt-5 text-lg text-gray-500 max-w-2xl mx-auto">{subtitle}</p>}
-    </div>
-  );
-}
-
-// ============================================================
 // FEATURES SECTION
 // ============================================================
 
+const FEATURES = [
+  {
+    icon: MapPin,
+    title: 'Find establishments',
+    description: 'See waste facilities, recycling centers and junk shops near you on a map.',
+  },
+  {
+    icon: Recycle,
+    title: 'Trade materials',
+    description: 'Buy and sell recyclable materials instead of throwing them away.',
+  },
+  {
+    icon: ShoppingBag,
+    title: 'Shop local',
+    description: 'Upcycled and reusable goods from verified businesses.',
+  },
+  {
+    icon: Leaf,
+    title: 'Track drop-offs',
+    description: 'Schedule a drop-off, follow its status and keep a record of what you recycled.',
+  },
+  {
+    icon: Users,
+    title: 'Ask the community',
+    description: 'Share tips and questions with other residents in the forum.',
+  },
+  {
+    icon: Shield,
+    title: 'Know who you deal with',
+    description: 'Moderators review every business. Pay with cash on pickup, or online in test mode.',
+  },
+];
+
 function FeaturesSection() {
-  const [ref, isVisible] = useInView();
-
-  const features = [
-    {
-      icon: MapPin,
-      title: 'Find Establishments',
-      description: 'Locate nearby waste management facilities, recycling centers, and junk shops on an interactive map with smart filters.',
-    },
-    {
-      icon: Recycle,
-      title: 'Material Exchange',
-      description: 'Buy and sell recyclable materials through the marketplace. Turn waste into value for your community.',
-    },
-    {
-      icon: ShoppingBag,
-      title: 'Eco Marketplace',
-      description: 'Discover upcycled products and sustainable goods from verified local businesses.',
-    },
-    {
-      icon: Users,
-      title: 'Community Forum',
-      description: 'Share sustainability tips with fellow residents and learn eco-friendly practices together.',
-    },
-    {
-      icon: Shield,
-      title: 'Verified & Secure',
-      description: 'Businesses are reviewed by moderators, and you can pay with cash on pickup or online in test mode.',
-    },
-    {
-      icon: Leaf,
-      title: 'Drop-off Tracking',
-      description: 'Schedule drop-offs, follow their status, and keep a record of the materials you have recycled.',
-    },
-  ];
-
   return (
-    <section id="features" ref={ref} className="py-28 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader
-          eyebrow="Features"
-          title="Everything you need for"
-          highlight="sustainable living"
-          subtitle="One platform for waste management, recycling, and building a greener Metro Cebu."
-          isVisible={isVisible}
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, index) => (
-            <div
-              key={feature.title}
-              className={`group p-7 rounded-2xl border border-gray-200 bg-white shadow-sm hover:shadow-xl hover:shadow-primary-900/5 hover:border-primary-300 transition-all duration-500 hover:-translate-y-1 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-              style={{ transitionDelay: `${index * 90}ms` }}
-            >
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100 mb-5 group-hover:bg-primary-600 group-hover:text-white group-hover:ring-primary-600 transition-colors">
-                <feature.icon className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">{feature.title}</h3>
-              <p className="text-gray-500 leading-relaxed">{feature.description}</p>
-            </div>
-          ))}
+    <section id="features" className="py-20 sm:py-28 bg-gray-50">
+      <div className={`${SECTION} grid lg:grid-cols-[5fr_7fr] gap-10 lg:gap-16`}>
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <h2 className={HEADING}>One place for things worth keeping</h2>
+          <p className="mt-5 text-lg text-gray-600 max-w-md">
+            Waste management, recycling and local shopping for Metro Cebu.
+          </p>
         </div>
+        <ul>
+          {FEATURES.map(({ icon: Icon, title, description }) => (
+            <li key={title} className="flex gap-5 sm:gap-7 py-6 sm:py-7 border-b border-gray-200 first:pt-0 last:border-0">
+              <Icon className="w-7 h-7 mt-0.5 shrink-0 text-primary-600" />
+              <div>
+                <h3 className="text-2xl font-semibold">{title}</h3>
+                <p className="mt-1.5 text-gray-600 text-lg leading-relaxed">{description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -185,53 +148,38 @@ function FeaturesSection() {
 // HOW IT WORKS
 // ============================================================
 
+const STEPS = [
+  { icon: MapPin, title: 'Find a place', description: 'Search for establishments that take your materials. Filter by type, location and rating.' },
+  { icon: Recycle, title: 'Drop off or shop', description: 'Schedule a drop-off, or buy and sell through the marketplace.' },
+  { icon: Leaf, title: 'See it add up', description: 'Follow each drop-off and share what you learn in the forum.' },
+];
+
 function HowItWorksSection() {
-  const [ref, isVisible] = useInView();
-
-  const steps = [
-    {
-      number: '01',
-      title: 'Discover',
-      description: 'Search for nearby establishments that accept your materials. Filter by type, location, and ratings.',
-      icon: MapPin,
-    },
-    {
-      number: '02',
-      title: 'Transact',
-      description: 'Schedule drop-offs, buy recyclable materials, or sell your items through the marketplace.',
-      icon: ShoppingBag,
-    },
-    {
-      number: '03',
-      title: 'Impact',
-      description: 'Follow your drop-offs, share what you learn, and join a community greening Metro Cebu.',
-      icon: Leaf,
-    },
-  ];
-
   return (
-    <section id="how-it-works" ref={ref} className="py-28 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader eyebrow="How it works" title="Three simple steps to" highlight="start recycling" isVisible={isVisible} />
+    <section id="how-it-works" className="py-20 sm:py-28 bg-white">
+      <div className={SECTION}>
+        <h2 className={`${HEADING} max-w-3xl`}>Three steps from clutter to reuse</h2>
 
-        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {steps.map((step, index) => (
-            <div
-              key={step.title}
-              className={`relative p-8 rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-              style={{ transitionDelay: `${index * 160}ms` }}
-            >
-              <span className="absolute top-6 right-7 text-6xl font-extrabold tracking-tight text-transparent [-webkit-text-stroke:1px_rgba(22,163,74,0.35)]">
-                {step.number}
+        {/* The green line fills from step to step as you scroll */}
+        <ol className="scroll-steps relative mt-14 grid md:grid-cols-3 gap-12 md:gap-8">
+          <li aria-hidden="true" className="absolute left-7 -translate-x-1/2 top-0 bottom-28 w-1 rounded-full bg-primary-100 md:hidden">
+            <span className="step-fill block w-full h-full rounded-full bg-primary-500 origin-top [--from-y:0]" />
+          </li>
+          <li aria-hidden="true" className="absolute left-0 right-[calc(33.33%-2rem)] top-7 -translate-y-1/2 h-1 rounded-full bg-primary-100 hidden md:block">
+            <span className="step-fill block w-full h-full rounded-full bg-primary-500 origin-left [--from-x:0]" />
+          </li>
+          {STEPS.map(({ icon: Icon, title, description }) => (
+            <li key={title} className="relative flex md:block gap-6">
+              <span className="w-14 h-14 shrink-0 rounded-full bg-primary-500 text-primary-950 ring-8 ring-white flex items-center justify-center">
+                <Icon className="w-6 h-6" />
               </span>
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-500 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-primary-500/25 mb-6">
-                <step.icon className="w-7 h-7" />
+              <div className="md:mt-7">
+                <h3 className="text-2xl sm:text-3xl font-semibold">{title}</h3>
+                <p className="mt-2 text-lg text-gray-600 leading-relaxed max-w-sm">{description}</p>
               </div>
-              <h3 className="text-2xl font-semibold text-gray-900 mb-3">{step.title}</h3>
-              <p className="text-gray-500 leading-relaxed">{step.description}</p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
@@ -241,82 +189,41 @@ function HowItWorksSection() {
 // WHO IT'S FOR
 // ============================================================
 
+const AUDIENCES = [
+  {
+    title: 'For residents',
+    panel: 'bg-primary-100',
+    points: ['Find drop-off points near you', 'Shop recycled and reusable goods', 'Schedule and track your drop-offs', 'Join the community forum'],
+    action: 'Create a free account',
+  },
+  {
+    title: 'For businesses',
+    panel: 'bg-white ring-1 ring-inset ring-gray-200',
+    points: ['Create your establishment profile', 'List products in your own shop', 'Manage orders and drop-offs', 'See your reviews and analytics'],
+    action: 'Join as a business',
+  },
+];
+
 function AudienceSection() {
-  const [ref, isVisible] = useInView();
-
-  const residentPoints = [
-    'Find drop-off points near you',
-    'Shop recyclables and eco products',
-    'Schedule and track your drop-offs',
-    'Join the community forum',
-  ];
-  const businessPoints = [
-    'Create your establishment profile',
-    'List products in your own shop',
-    'Manage orders and incoming drop-offs',
-    'See reviews and analytics',
-  ];
-
   return (
-    <section ref={ref} className="py-28 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeader eyebrow="Who it's for" title="Made for residents" highlight="and local businesses" isVisible={isVisible} />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-          {/* Residents */}
-          <div
-            className={`relative overflow-hidden flex flex-col p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-primary-600 via-primary-500 to-emerald-400 text-white shadow-xl shadow-primary-900/15 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-          >
-            <ContourArt className="absolute -right-20 -top-20 w-[360px] h-[360px] opacity-30 pointer-events-none" />
-            <div className="relative flex flex-col flex-1">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/20 ring-1 ring-white/30 mb-6">
-                <Home className="w-6 h-6" />
-              </div>
-              <h3 className="text-3xl font-extrabold tracking-tight">For residents</h3>
-              <p className="mt-2 text-white/85">Recycle smarter and shop greener, all in one place.</p>
-              <ul className="mt-6 space-y-3 flex-1">
-                {residentPoints.map((p) => (
-                  <li key={p} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-                    <span>{p}</span>
+    <section className="py-20 sm:py-28 bg-gray-50">
+      <div className={SECTION}>
+        <h2 className={HEADING}>Made for homes and shops</h2>
+        <div className="mt-12 grid md:grid-cols-2 gap-5">
+          {AUDIENCES.map(({ title, panel, points, action }) => (
+            <div key={title} className={`flex flex-col p-7 sm:p-11 rounded-[2rem] ${panel}`}>
+              <h3 className="text-3xl sm:text-4xl font-semibold">{title}</h3>
+              <ul className="mt-7 mb-10 space-y-3.5 text-lg flex-1">
+                {points.map((point) => (
+                  <li key={point} className="flex gap-3">
+                    <Check className="w-5 h-5 mt-1 shrink-0 text-primary-700" strokeWidth={3} />
+                    {point}
                   </li>
                 ))}
               </ul>
-              <Link
-                to="/register"
-                className="group mt-9 inline-flex items-center justify-center gap-2 self-start bg-white text-primary-700 font-semibold px-7 py-3 rounded-full hover:bg-primary-50 transition-colors"
-              >
-                Create a free account
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
+              <Link to="/register" className={`${BUTTON_DARK} self-start`}>{action}</Link>
             </div>
-          </div>
-
-          {/* Businesses */}
-          <div
-            className={`flex flex-col p-8 sm:p-10 rounded-3xl bg-white border border-gray-200 shadow-sm transition-all duration-700 delay-150 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-          >
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100 mb-6">
-              <Building2 className="w-6 h-6" />
-            </div>
-            <h3 className="text-3xl font-extrabold tracking-tight text-gray-900">For businesses</h3>
-            <p className="mt-2 text-gray-500">Reach customers who care about sustainability.</p>
-            <ul className="mt-6 space-y-3 flex-1">
-              {businessPoints.map((p) => (
-                <li key={p} className="flex items-start gap-3 text-gray-600">
-                  <CheckCircle2 className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" />
-                  <span>{p}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/register"
-              className="group mt-9 inline-flex items-center justify-center gap-2 self-start bg-primary-600 text-white font-semibold px-7 py-3 rounded-full hover:bg-primary-700 transition-colors"
-            >
-              Join as a business
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          </div>
+          ))}
         </div>
       </div>
     </section>
@@ -328,37 +235,17 @@ function AudienceSection() {
 // ============================================================
 
 function CTASection() {
-  const [ref, isVisible] = useInView();
-
   return (
-    <section ref={ref} className="py-24 bg-gray-50">
-      <div className={`relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-500 to-emerald-400 px-6 py-16 sm:px-16 sm:py-20 text-center shadow-2xl shadow-primary-900/20">
-          <ContourArt className="absolute -right-24 -top-24 w-[520px] h-[520px] opacity-40 pointer-events-none" />
-          <ContourArt className="absolute -left-32 -bottom-40 w-[460px] h-[460px] opacity-30 pointer-events-none" />
-          <div className="relative">
-            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
-              Ready to make a real impact?
-            </h2>
-            <p className="mt-5 text-lg text-white/85 max-w-2xl mx-auto leading-relaxed">
-              Join residents and businesses across Metro Cebu working together for a cleaner, greener future.
-            </p>
-            <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                to="/register"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-primary-700 font-semibold px-8 py-3.5 rounded-full hover:bg-primary-50 transition-colors shadow-lg shadow-primary-900/15"
-              >
-                Get started free
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-              <Link
-                to="/establishments"
-                className="w-full sm:w-auto inline-flex items-center justify-center border-2 border-white/70 text-white font-semibold px-8 py-3.5 rounded-full hover:bg-white hover:text-primary-700 transition-colors"
-              >
-                Find establishments
-              </Link>
-            </div>
-          </div>
+    // The map lines draw themselves as the section scrolls into view
+    <section className="scroll-draw relative overflow-hidden bg-primary-500 text-primary-950">
+      <ContourArt className="absolute -right-72 -bottom-96 sm:-right-40 sm:-bottom-32 w-[820px] h-[820px] opacity-60 pointer-events-none" />
+      <div className={`${SECTION} relative py-28 sm:py-40`}>
+        <h2 className="text-5xl sm:text-7xl font-semibold leading-[0.98] tracking-[-0.03em] max-w-3xl">
+          Start with one thing you don't need
+        </h2>
+        <div className="mt-10 flex flex-col sm:flex-row gap-3">
+          <Link to="/register" className={BUTTON_DARK}>Create a free account</Link>
+          <Link to="/establishments" className={BUTTON_LINE}>Find a drop-off point</Link>
         </div>
       </div>
     </section>
@@ -373,6 +260,7 @@ export default function Landing() {
   return (
     <main>
       <HeroSection />
+      <MarketplaceSection />
       <FeaturesSection />
       <HowItWorksSection />
       <AudienceSection />

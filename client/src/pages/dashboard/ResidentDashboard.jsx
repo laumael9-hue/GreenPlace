@@ -16,10 +16,10 @@ import { useCart } from '../../context/CartContext';
 import { formatStatus, formatDropOffStatus } from '../../lib/formatStatus';
 
 const quickActions = [
-  { to: '/establishments', icon: <MapPin className="w-5 h-5" />, label: 'Find Establishments', color: 'bg-blue-100 text-blue-600' },
-  { to: '/marketplace', icon: <ShoppingBag className="w-5 h-5" />, label: 'Marketplace', color: 'bg-purple-100 text-purple-600' },
-  { to: '/drop-offs/new', icon: <Package className="w-5 h-5" />, label: 'Schedule Drop-off', color: 'bg-amber-100 text-amber-600' },
-  { to: '/forum', icon: <Leaf className="w-5 h-5" />, label: 'Community Forum', color: 'bg-green-100 text-green-600' },
+  { to: '/establishments', icon: <MapPin className="w-5 h-5" />, label: 'Find Establishments' },
+  { to: '/marketplace', icon: <ShoppingBag className="w-5 h-5" />, label: 'Marketplace' },
+  { to: '/drop-offs/new', icon: <Package className="w-5 h-5" />, label: 'Schedule Drop-off' },
+  { to: '/forum', icon: <Leaf className="w-5 h-5" />, label: 'Community Forum' },
 ];
 
 const orderStatusVariant = {
@@ -107,7 +107,7 @@ function BecomeBusinessCard() {
   if (!business) {
     if (dismissed) return null;
     return (
-      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-gradient-to-r from-primary-50 to-green-50 rounded-2xl border border-primary-100">
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-primary-50 rounded-2xl border border-primary-100">
         <button
           onClick={dismiss}
           className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-white/60 rounded-lg transition-colors"
@@ -274,12 +274,10 @@ export default function ResidentDashboard() {
   return (
     <div className="space-y-8">
       {/* Hero: greeting + search */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-primary-600 via-primary-600 to-emerald-500 rounded-3xl p-6 sm:p-10 text-white shadow-lg shadow-primary-600/20">
-        <div className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 w-56 h-56 rounded-full bg-emerald-300/20 blur-3xl" />
-        <p className="relative text-primary-100 text-sm font-medium">Welcome back,</p>
+      <div className="relative overflow-hidden bg-primary-500 rounded-3xl p-6 sm:p-10 text-primary-950">
+        <p className="relative text-primary-950/80 text-sm font-medium">Welcome back,</p>
         <h1 className="relative text-2xl sm:text-4xl font-bold tracking-tight mt-1">{firstName}</h1>
-        <p className="relative text-primary-100 mt-1 text-sm sm:text-base">
+        <p className="relative text-primary-950/80 mt-1 text-sm sm:text-base">
           Find recyclable materials, eco-friendly products, and local green stores.
         </p>
         <form onSubmit={handleSearch} className="mt-6 relative max-w-xl">
@@ -289,7 +287,7 @@ export default function ResidentDashboard() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products, materials, stores..."
-            className="w-full pl-11 pr-28 py-3.5 rounded-full text-gray-900 text-sm bg-white shadow-md focus:ring-2 focus:ring-white/70 outline-none"
+            className="w-full pl-11 pr-28 py-3.5 rounded-full text-gray-900 text-sm bg-white shadow-md focus:ring-2 focus:ring-primary-950 outline-none"
           />
           <button
             type="submit"
@@ -305,7 +303,7 @@ export default function ResidentDashboard() {
               <Link
                 key={cat.id}
                 to={`/marketplace?category=${cat.id}`}
-                className="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 transition-colors whitespace-nowrap"
+                className="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white/35 hover:bg-white transition-colors whitespace-nowrap"
               >
                 {cat.name}
               </Link>
@@ -320,9 +318,9 @@ export default function ResidentDashboard() {
           <Link
             key={action.to}
             to={action.to}
-            className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-200/70 shadow-sm hover:border-primary-200 hover:shadow-md hover:-translate-y-0.5 transition-all group"
+            className="flex items-center gap-3 p-3 sm:p-4 bg-white rounded-2xl border border-gray-200 hover:border-primary-400 transition-colors group"
           >
-            <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${action.color}`}>
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-primary-100 text-primary-800">
               {action.icon}
             </div>
             <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">{action.label}</span>

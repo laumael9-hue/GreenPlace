@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ShoppingBag, Store, MapPin, Tag, Package, Minus, Plus, Loader2, Zap, Flag, Mail, Star, Archive, RotateCcw } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +25,7 @@ const CONDITION_LABELS = {
 export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { isAuthenticated, user, role } = useAuth();
   const isAdmin = role === 'admin';
   const { addItem, items: cartItems } = useCart();
@@ -231,9 +232,27 @@ export default function ProductDetail() {
   const availableQty = (listing?.quantity_available || 0) + (viewerHold?.quantity || 0);
 
   if (loading) {
+    // Same outer structure as the loaded page below, so the photo that grew out of the
+    // product card stays in place while the details arrive.
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-primary-600 animate-spin" />
+      <div className="min-h-screen bg-gray-50">
+        <div className="bg-white border-b border-gray-200 h-[45px]" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <div data-product-photo style={{ viewTransitionName: 'product-photo' }} className="bg-gray-100 rounded-3xl overflow-hidden">
+                <div className="relative aspect-square">
+                  {state?.photo ? <img src={state.photo} alt="" className="w-full h-full object-contain" /> : <div className="skeleton w-full h-full" />}
+                </div>
+              </div>
+            </div>
+            <div role="status" aria-label="Loading product" className="space-y-4 pt-2">
+              <div className="skeleton h-10 w-3/4 rounded-lg" />
+              <div className="skeleton h-8 w-1/4 rounded-lg" />
+              <div className="skeleton h-40 rounded-2xl" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -281,8 +300,8 @@ export default function ProductDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Image Gallery */}
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <div className="bg-white rounded-3xl border border-gray-200/70 shadow-sm overflow-hidden">
-              <div className="relative aspect-square bg-gray-100">
+            <div data-product-photo style={{ viewTransitionName: 'product-photo' }} className="bg-gray-100 rounded-3xl overflow-hidden">
+              <div className="relative aspect-square">
                 {images.length > 0 ? (
                   <>
                     <img
@@ -340,7 +359,7 @@ export default function ProductDetail() {
                 {listing.category && (
                   <Badge variant="neutral" className="mb-2">{listing.category.name}</Badge>
                 )}
-                <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900">{listing.title}</h1>
+                <h1 className="text-3xl sm:text-5xl font-semibold text-gray-900">{listing.title}</h1>
                 <div className="flex items-center gap-2 mt-2">
                   <StarRating value={parseFloat(listing.rating_avg) || 0} size="sm" />
                   <span className="text-sm font-medium text-gray-700">

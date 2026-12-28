@@ -242,7 +242,7 @@ export default function BusinessDetail() {
           {business.cover_image_url ? (
             <img src={business.cover_image_url} alt="" className="w-full h-40 sm:h-56 object-cover" />
           ) : (
-            <div className="w-full h-32 sm:h-40 bg-gradient-to-br from-primary-600 via-primary-600 to-emerald-500" />
+            <div className="w-full h-32 sm:h-40 bg-primary-500" />
           )}
           <div className="p-6 pt-0">
             <div className="flex items-start gap-4">

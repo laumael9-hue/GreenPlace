@@ -18,10 +18,10 @@ export default function Sidebar({ role = 'resident' }) {
           <Logo />
         </Link>
       </div>
-      <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+      <nav className="glide glide-block flex-1 px-3 py-4 space-y-4 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.label}>
-            <p className="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">{group.label}</p>
+            <p className="px-3 text-sm text-gray-500 mb-2">{group.label}</p>
             <div className="space-y-1">
               {group.items.map((item) => (
                 <NavItem key={item.to} {...item} />
@@ -31,7 +31,13 @@ export default function Sidebar({ role = 'resident' }) {
         ))}
       </nav>
       <div className="px-3 py-4 border-t border-gray-100">
-        <NavItem to={role === 'admin' ? '/admin' : '/dashboard'} icon={<Shield className="w-5 h-5" />} label="Back to App" />
+        <Link
+          to={role === 'admin' ? '/admin' : '/dashboard'}
+          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+        >
+          <Shield className="w-5 h-5" />
+          Back to App
+        </Link>
       </div>
     </aside>
   );

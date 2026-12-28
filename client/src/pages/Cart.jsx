@@ -169,18 +169,18 @@ export default function Cart() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-br from-primary-600 via-primary-600 to-emerald-500 text-white">
+      <div className="mx-3 sm:mx-6 lg:mx-8 xl:mx-auto max-w-[76rem] rounded-3xl bg-primary-500 text-primary-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Shopping Cart</h1>
-              <p className="mt-1 text-white/85">
+              <h1 className="text-3xl sm:text-5xl font-semibold text-primary-950">Shopping Cart</h1>
+              <p className="mt-1 text-primary-950/80">
                 {itemCount} {itemCount === 1 ? 'item' : 'items'} from {storeGroups.length} {storeGroups.length === 1 ? 'store' : 'stores'}
               </p>
             </div>
             <Link
               to="/marketplace"
-              className="flex items-center gap-2 text-sm text-white/90 hover:text-white font-medium"
+              className="flex items-center gap-2 text-sm text-primary-950/80 hover:text-primary-950 font-medium"
             >
               <ArrowLeft className="w-4 h-4" />
               Continue Shopping

@@ -218,7 +218,7 @@ export default function DropOffTracker() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr className="text-left text-xs font-medium text-gray-500">
                   <th className="px-4 py-3">Resident</th>
                   <th className="px-4 py-3">Material</th>
                   <th className="px-4 py-3">Weight</th>

@@ -205,14 +205,14 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-br from-primary-600 via-primary-600 to-emerald-500 text-white">
+      <div className="mx-3 sm:mx-6 lg:mx-8 xl:mx-auto max-w-[76rem] rounded-3xl bg-primary-500 text-primary-950">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Link to="/cart" className="flex items-center gap-2 text-sm text-white/90 hover:text-white font-medium mb-4">
+          <Link to="/cart" className="flex items-center gap-2 text-sm text-primary-950/80 hover:text-primary-950 font-medium mb-4">
             <ArrowLeft className="w-4 h-4" />
             Back to Cart
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">Checkout</h1>
-          <p className="mt-1 text-white/85">Review your order and confirm pickup details</p>
+          <h1 className="text-3xl sm:text-5xl font-semibold text-primary-950">Checkout</h1>
+          <p className="mt-1 text-primary-950/80">Review your order and confirm pickup details</p>
 
           <div className="flex items-center mt-6 max-w-xs">
             {[{ step: 1, label: 'Cart' }, { step: 2, label: 'Checkout' }, { step: 3, label: 'Confirmation' }].map(({ step, label }, idx) => {
@@ -222,15 +222,15 @@ export default function Checkout() {
                 <div key={step} className="flex items-center flex-1 last:flex-none">
                   <div className="flex flex-col items-center gap-1">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold
-                      ${done ? 'bg-white text-primary-700' : active ? 'bg-white text-primary-700 ring-4 ring-white/30' : 'bg-white/20 text-white/70'}`}>
+                      ${done ? 'bg-primary-950 text-white' : active ? 'bg-white text-primary-800 ring-4 ring-white/40' : 'bg-white/30 text-primary-950/80'}`}>
                       {done ? '✓' : step}
                     </div>
-                    <span className={`text-xs font-medium ${active ? 'text-white' : done ? 'text-white/85' : 'text-white/60'}`}>
+                    <span className={`text-xs font-medium ${active ? 'text-primary-950' : 'text-primary-950/80'}`}>
                       {label}
                     </span>
                   </div>
                   {idx < 2 && (
-                    <div className={`flex-1 h-0.5 mx-2 mb-5 ${done ? 'bg-white/80' : 'bg-white/25'}`} />
+                    <div className={`flex-1 h-0.5 mx-2 mb-5 ${done ? 'bg-primary-950' : 'bg-white/50'}`} />
                   )}
                 </div>
               );

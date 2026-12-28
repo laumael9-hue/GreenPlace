@@ -14,15 +14,15 @@ export default function NavItem({ to, icon, label, badge }) {
       to={to}
       end={to === '/dashboard' || to === '/admin'}
       className={({ isActive }) =>
-        `group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ease-out-expo active:scale-[0.98] ${
+        `group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-colors duration-200 ${
           (override ?? isActive)
-            ? 'bg-primary-600 text-white shadow-sm shadow-primary-600/20'
+            ? 'is-active bg-primary-600 text-white'
             : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
         }`
       }
     >
-      <span className="transition-transform duration-200 ease-out-expo group-hover:scale-110">{icon}</span>
-      <span className="flex-1 transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5">{label}</span>
+      <span>{icon}</span>
+      <span className="flex-1">{label}</span>
       {badge !== undefined && (
         <span key={badge} className="text-xs bg-primary-100 text-primary-700 px-2 py-0.5 rounded-full animate-pop-in">
           {badge}

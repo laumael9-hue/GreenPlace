@@ -48,7 +48,7 @@ export default function ContourArt({ className = '', tone = 'light' }) {
       <g fill="none" stroke={stroke} strokeLinejoin="round">
         <g strokeWidth="1.3">
           {rings.map((r, i) => (
-            <path key={i} d={r.d} opacity={r.opacity * 0.75} />
+            <path key={i} d={r.d} pathLength={1} opacity={r.opacity * 0.75} />
           ))}
         </g>
       </g>

@@ -76,7 +76,7 @@ export default function BusinessDashboard() {
         </div>
         <Card>
           <div className="text-center py-12">
-            <div className="w-16 h-16 bg-gradient-to-br from-primary-100 to-emerald-100 ring-8 ring-primary-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-primary-100 ring-8 ring-primary-50 rounded-full flex items-center justify-center mx-auto mb-4">
               <Building2 className="w-8 h-8 text-primary-600" />
             </div>
             <h2 className="text-xl font-semibold tracking-tight text-gray-900">Register Your Business</h2>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Filter, ChevronDown, ChevronUp, X, ShoppingBag, Loader2, Flag } from 'lucide-react';
+import { Search, Filter, ChevronDown, X, ShoppingBag, Loader2, Flag } from 'lucide-react';
 import api from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -34,6 +34,8 @@ const CONDITION_LABELS = {
   fair: 'Fair',
   used: 'Used',
 };
+
+const GRID = 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 sm:gap-x-5 gap-y-9';
 
 export default function Marketplace() {
   const { isAuthenticated, user } = useAuth();
@@ -177,58 +179,41 @@ export default function Marketplace() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Gradient hero — heading, search bar, category chips */}
-      <div className="relative bg-gradient-to-r from-primary-600 to-emerald-500 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,255,255,0.12)_0%,transparent_60%)] pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-          <div className="text-center mb-6">
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">Marketplace</h1>
-            <p className="mt-1 text-white/80 text-sm sm:text-base">
-              Browse recyclable materials and eco-friendly products from local sellers
-            </p>
-          </div>
-
-          {/* Prominent rounded search bar */}
-          <div className="max-w-2xl mx-auto mb-6">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+      {/* Green header: heading, search bar, category chips */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="bg-primary-500 text-primary-950 rounded-3xl px-5 sm:px-10 py-8 sm:py-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <h1 className="text-5xl sm:text-7xl font-semibold leading-none tracking-[-0.03em]">Marketplace</h1>
+              <p className="mt-3 sm:text-lg">Recycled materials and reusable goods from local sellers</p>
+            </div>
+            <div className="relative w-full lg:max-w-md">
+              <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
               <input
                 type="text"
+                aria-label="Search products"
                 placeholder="Search products, materials..."
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
-                className="w-full pl-12 pr-4 py-3.5 rounded-full shadow-lg border-0 focus:ring-2 focus:ring-white/50 outline-none text-gray-800 bg-white placeholder-gray-400 text-sm sm:text-base"
+                className="w-full pl-12 pr-5 h-14 rounded-full border-0 outline-none focus:ring-2 focus:ring-primary-950 text-gray-900 bg-white placeholder-gray-500"
               />
             </div>
           </div>
 
-          {/* Category chips — active = white fill, inactive = frosted */}
-          <div>
-            <div className="flex gap-2 justify-center flex-wrap">
+          {/* One swipeable row on phones, wrapped on larger screens */}
+          <div className="mt-7 -mx-5 px-5 sm:mx-0 sm:px-0 flex sm:flex-wrap gap-2 overflow-x-auto [scrollbar-width:none]">
+            {[{ id: '', name: 'All' }, ...categories].map((cat) => (
               <button
-                onClick={() => setSelectedCategory('')}
-                className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  !selectedCategory
-                    ? 'bg-white text-primary-700'
-                    : 'bg-white/20 text-white border border-white/30 hover:bg-white/30'
+                key={cat.id}
+                onClick={() => setSelectedCategory(selectedCategory === cat.id ? '' : cat.id)}
+                aria-pressed={selectedCategory === cat.id}
+                className={`flex-shrink-0 min-h-[44px] px-4 rounded-full text-[15px] font-medium whitespace-nowrap transition-colors duration-300 ${
+                  selectedCategory === cat.id ? 'bg-primary-950 text-white' : 'bg-white/35 hover:bg-white'
                 }`}
               >
-                All
+                {cat.name}
               </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(selectedCategory === cat.id ? '' : cat.id)}
-                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-                    selectedCategory === cat.id
-                      ? 'bg-white text-primary-700'
-                      : 'bg-white/20 text-white border border-white/30 hover:bg-white/30'
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -237,10 +222,14 @@ export default function Marketplace() {
 
         {/* Filter Bar */}
         <div className="mb-6">
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-gray-600" aria-live="polite">
+              {loading ? 'Searching...' : `${total} product${total !== 1 ? 's' : ''} found`}
+            </p>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2.5 border rounded-lg font-medium transition-colors ${
+              aria-expanded={showFilters}
+              className={`flex items-center gap-2 px-5 py-2.5 border rounded-full font-medium transition-colors ${
                 hasActiveFilters
                   ? 'border-primary-300 bg-primary-50 text-primary-700'
                   : 'border-gray-300 text-gray-700 hover:bg-gray-50'
@@ -253,13 +242,19 @@ export default function Marketplace() {
                   {[selectedCategory, selectedCity, selectedCondition, minPrice, maxPrice].filter(Boolean).length}
                 </span>
               )}
-              {showFilters ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${showFilters ? 'rotate-180' : ''}`} />
             </button>
           </div>
 
           {/* Filter Panel */}
-          {showFilters && (
-            <Card className="p-4">
+          <div
+            inert={!showFilters}
+            className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out-expo ${
+              showFilters ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+            }`}
+          >
+            <div className="overflow-hidden min-h-0">
+            <Card className="mt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
@@ -334,27 +329,19 @@ export default function Marketplace() {
                 )}
               </div>
             </Card>
-          )}
-        </div>
-
-        {/* Results Count */}
-        <div className="mb-4">
-          <p className="text-sm text-gray-500">
-            {loading ? 'Searching...' : `${total} product${total !== 1 ? 's' : ''} found`}
-          </p>
+            </div>
+          </div>
         </div>
 
         {/* Listings Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {/* Skeletons only for the first load; a new search dims the current results instead */}
+        {loading && listings.length === 0 ? (
+          <div className={`${GRID} animate-pulse`}>
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="bg-white rounded-xl border border-gray-200 overflow-hidden animate-pulse">
-                <div className="h-48 bg-gray-200" />
-                <div className="p-4 space-y-3">
-                  <div className="h-4 bg-gray-200 rounded w-3/4" />
-                  <div className="h-3 bg-gray-200 rounded w-1/2" />
-                  <div className="h-6 bg-gray-200 rounded w-1/3" />
-                </div>
+              <div key={i}>
+                <div className="aspect-[4/5] bg-gray-200 rounded-2xl" />
+                <div className="mt-4 h-4 bg-gray-200 rounded w-3/4" />
+                <div className="mt-2.5 h-5 bg-gray-200 rounded w-1/3" />
               </div>
             ))}
           </div>
@@ -373,7 +360,7 @@ export default function Marketplace() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 stagger-in">
+            <div key={listings.map((l) => l.id).join()} className={`${GRID} stagger-in transition-opacity duration-300 ${loading ? 'opacity-50' : ''}`}>
               {listings.map((listing) => (
                 <ListingCard
                   key={listing.id}
@@ -391,7 +378,7 @@ export default function Marketplace() {
                 <button
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-4 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-5 py-2.5 text-sm font-medium border border-gray-300 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
                 >
                   Previous
                 </button>
@@ -401,7 +388,7 @@ export default function Marketplace() {
                 <button
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="px-4 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                  className="px-5 py-2.5 text-sm font-medium border border-gray-300 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
                 >
                   Next
                 </button>

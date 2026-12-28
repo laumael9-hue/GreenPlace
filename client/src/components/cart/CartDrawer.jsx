@@ -6,8 +6,6 @@ export default function CartDrawer() {
   const { isCartOpen, closeCart, items, subtotal, itemCount, removeItem } = useCart();
   const navigate = useNavigate();
 
-  if (!isCartOpen) return null;
-
   const handleCheckout = () => {
     const ids = items.map(i => i.id);
     sessionStorage.setItem('checkoutItems', JSON.stringify(ids));
@@ -16,12 +14,12 @@ export default function CartDrawer() {
   };
 
   return (
-    <>
+    <div inert={!isCartOpen} className={`fixed inset-0 z-50 transition-[visibility] duration-300 ${isCartOpen ? 'visible' : 'invisible'}`}>
       <div
-        className="fixed inset-0 bg-black/40 z-50"
+        className={`fixed inset-0 bg-black/40 transition-opacity duration-300 ${isCartOpen ? 'opacity-100' : 'opacity-0'}`}
         onClick={closeCart}
       />
-      <div className="fixed right-0 top-0 h-full w-full sm:w-96 bg-white z-50 flex flex-col shadow-2xl">
+      <div className={`fixed right-0 top-0 h-full w-full sm:w-96 bg-white flex flex-col shadow-2xl transition-transform duration-500 ease-out-expo ${isCartOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-primary-600" />
@@ -34,6 +32,7 @@ export default function CartDrawer() {
           </div>
           <button
             onClick={closeCart}
+            aria-label="Close cart"
             className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
           >
             <X className="w-4 h-4" />
@@ -53,7 +52,7 @@ export default function CartDrawer() {
                 onClick={closeCart}
                 className="mt-4 text-sm text-primary-600 font-medium hover:underline"
               >
-                Browse marketplace →
+                Browse marketplace
               </Link>
             </div>
           ) : (
@@ -66,7 +65,7 @@ export default function CartDrawer() {
                       {listing.images?.[0] ? (
                         <img src={listing.images[0]} alt={listing.name} className="w-full h-full object-cover" />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-primary-50 to-emerald-50" />
+                        <div className="w-full h-full bg-primary-50" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -117,6 +116,6 @@ export default function CartDrawer() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
